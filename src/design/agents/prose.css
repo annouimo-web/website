@@ -1,0 +1,66 @@
+.prose h2 { margin-top: var(--ann-space-section); margin-bottom: var(--ann-space-heading); }
+.prose h3 { margin-top: 1.5rem; margin-bottom: var(--ann-space-heading); }
+.prose p, .prose ul, .prose ol { margin-block: var(--ann-space-content); }
+.prose :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--ann-space-heading); }
+.prose blockquote { margin: 1.25rem 0; padding: .1rem 0 .1rem 1.1rem; border-left: 3px solid var(--ann-border); }
+.prose blockquote p { margin: .5rem 0; }
+/* Only size content illustrations, never KaTeX's internal SVG glyphs. */
+.prose img, .prose svg:not(.katex svg) { max-width: 100%; height: auto; }
+.prose pre, .prose .katex-display, .prose .table-scroll { overflow-x: auto; max-width: 100%; }
+.prose pre { padding: .9rem 1rem; background: var(--ann-hover); border-radius: var(--ann-control-radius); font-size: .85rem; line-height: 1.6; }
+.prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+.prose pre code { font-size: inherit; }
+.prose :not(pre) > code { background: var(--ann-hover); padding: .1em .25em; border-radius: 3px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.prose th, .prose td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid var(--ann-border); }
+.prose .callout { margin: 1.25rem 0; padding: .8rem 1.1rem; background: var(--ann-hover); border-left: 2px solid var(--ann-border); }
+.callout-title { color: var(--ann-accent); font-size: .9rem; font-weight: 600; }
+.callout > :last-child { margin-bottom: 0; }
+.callout > p:first-of-type { margin-top: .4rem; }
+.article-toc { margin-block: 1.25rem; border-block: 1px solid var(--ann-border); font-size: .875rem; line-height: 1.55; }
+.article-toc summary, .prose details.callout > summary {
+  display: flex; align-items: center; gap: var(--ann-space-control);
+  min-height: var(--ann-control-height); list-style: none; cursor: pointer;
+}
+.article-toc summary { padding: .5rem .75rem; }
+.article-toc summary .meta { margin-inline-start: auto; }
+.article-toc summary::-webkit-details-marker,
+.prose details.callout > summary::-webkit-details-marker { display: none; }
+.article-toc summary::after, .prose details.callout > summary::after {
+  content: ""; flex: none; width: 16px; height: 16px;
+  background-color: var(--ann-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.article-toc details[open] > summary::after,
+.prose details.callout[open] > summary::after { transform: rotate(180deg); }
+.prose details.callout > summary::after { margin-inline-start: auto; }
+.prose details.callout { padding-block: 0; }
+.prose details.callout[open] { padding-block-end: .8rem; }
+.article-toc ul { margin: 0; padding: 0 .75rem .75rem; list-style: none; }
+.article-toc a { display: block; padding-block: .375rem; color: var(--ann-muted); overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  .article-toc summary::after, .prose details.callout > summary::after { background-color: ButtonText; forced-color-adjust: none; }
+}
+
+/* KaTeX uses the surrounding text color; wide displays scroll in place. */
+.prose .katex { font-size: 1.05em; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; margin: .85rem 0; }
+.prose .katex-display > .katex { width: max-content; min-width: 100%; }
+/* Shiki emits both token colors. CSS color-scheme follows the manual theme. */
+.prose pre.astro-code { background: var(--ann-hover) !important; }
+.prose .astro-code, .prose .astro-code span {
+  color: light-dark(var(--ann-code-light, var(--shiki-light, var(--ann-text))), var(--ann-code-dark, var(--shiki-dark, var(--ann-text))));
+  font-style: var(--shiki-light-font-style, normal);
+  font-weight: var(--shiki-light-font-weight, normal);
+  text-decoration: var(--shiki-light-text-decoration, none);
+}
+/* Calibrate the actual GitHub Light token colors against the warm background. */
+.prose .astro-code span[style*="--shiki-light:#6a737d" i],
+.prose .astro-code span[style*="--shiki-light: #6a737d" i],
+.prose .astro-code span[style*="--shiki-light:#6e7781" i],
+.prose .astro-code span[style*="--shiki-light: #6e7781" i] { --ann-code-light: #535e68; }
+.prose .astro-code span[style*="--shiki-light:#d73a49" i],
+.prose .astro-code span[style*="--shiki-light: #d73a49" i] { --ann-code-light: #ad293b; }
+
+.prose .astro-code span[style*="--shiki-dark:#6a737d" i],
+.prose .astro-code span[style*="--shiki-dark: #6a737d" i] { --ann-code-dark: #aeb8c2; }

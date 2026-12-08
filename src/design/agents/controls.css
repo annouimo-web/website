@@ -1,0 +1,80 @@
+button, input, select { font: inherit; color: inherit; }
+
+button, select, input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: var(--ann-control-height);
+  border: 1px solid var(--ann-control-border);
+  background: var(--ann-paper);
+  border-radius: var(--ann-control-radius);
+  padding: 8px var(--ann-control-padding);
+  line-height: 1.4;
+}
+button, select { cursor: pointer; }
+button:not(.primary):hover:not(:disabled), select:hover {
+  background: var(--ann-hover);
+}
+button.primary {
+  background: var(--ann-accent);
+  color: var(--ann-canvas);
+  border-color: var(--ann-accent);
+}
+button.primary:hover:not(:disabled) { background: var(--ann-accent); opacity: .88; }
+button:disabled {
+  cursor: default;
+  background: transparent;
+  color: var(--ann-muted);
+  border-color: var(--ann-border);
+}
+
+/* Use the existing border for focus; keep a distinct keyboard indicator. */
+input:focus, select:focus, button:focus-visible {
+  outline: none;
+  border-color: var(--ann-focus);
+  box-shadow: inset 0 0 0 1px var(--ann-focus);
+}
+button.primary:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ann-canvas);
+}
+
+input[type="checkbox"], input[type="radio"] {
+  accent-color: var(--ann-accent);
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+  margin: 0;
+  border: 1px solid var(--ann-control-border);
+  border-radius: 4px;
+  background: var(--ann-paper);
+}
+input[type="checkbox"]:checked {
+  background: var(--ann-accent);
+  border-color: var(--ann-accent);
+}
+input[type="checkbox"]:checked::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 11px;
+  border: solid var(--ann-canvas);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+input[type="checkbox"]:checked:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ann-canvas);
+}
+input[type="checkbox"]:disabled { cursor: default; opacity: .55; }
+input::placeholder { color: var(--ann-muted); }
+
+@media (forced-colors: active) {
+  input[type="checkbox"] { appearance: auto; -webkit-appearance: auto; }
+  input[type="checkbox"]::before { content: none; }
+  input:focus, select:focus, button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

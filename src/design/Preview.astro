@@ -1,0 +1,108 @@
+---
+import Mark from './mark.svg';
+import MarkdownExample, { getHeadings } from './agents/example.md';
+import 'katex/dist/katex.min.css';
+import Select from './agents/Select.astro';
+import './theme.css';
+import './agents/base.css';
+import './agents/prose.css';
+import './agents/controls.css';
+import './agents/preview.css';
+
+const headings = getHeadings().filter(heading => heading.depth === 2);
+const swatches = [
+  ['页面底色', 'canvas'], ['正文', 'text'], ['次要文字', 'muted'],
+  ['强调色', 'accent'], ['分隔线', 'border'], ['悬停背景', 'hover'], ['内容表面', 'paper'],
+];
+const sizes = [16, 32, 64, 128];
+const entries = [
+  { title: '关于学习与理解', category: '随笔', date: '2026-12-08' },
+  { title: '等离子体振荡的数值实验', category: '研究', date: '2026-12-06' },
+  { title: '一致连续：从图像到定义', category: '讲义', date: '2026-11-21' },
+];
+---
+<main id="top" class="reading-width design-preview">
+  <header class="preview-header">
+    <span class="brand"><Mark aria-hidden="true" /> Annouimo</span>
+    <Select
+      id="preview-theme"
+      label="主题"
+      value="system"
+      options={[
+        { value: 'system', label: '跟随系统' },
+        { value: 'light', label: '浅色' },
+        { value: 'dark', label: '深色' },
+      ]}
+    />
+  </header>
+
+  <section class="preview-section">
+    <h1>公共视觉设计</h1>
+    <p class="meta">恢复基线 · 使用真实主题与基础样式 · 非正式首页</p>
+    <ul class="swatches">
+      {swatches.map(([label, token]) => (
+        <li><div class="swatch" style={`--swatch: var(--ann-${token})`}></div>{label}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="preview-section">
+    <h2>品牌标识 · 循生</h2>
+    <div class="mark-sizes">
+      {sizes.map(size => (
+        <figure><Mark width={size} height={size} aria-hidden="true" /><figcaption class="meta">{size}px</figcaption></figure>
+      ))}
+    </div>
+    <p class="meta">A3 概念图的轮廓复绘，尚待视觉确认。</p>
+  </section>
+
+  <section class="preview-section">
+    <h2>列表</h2>
+    <ul class="publication-list">
+      {entries.map(entry => (
+        <li class="publication-entry">
+          <a href="#article-example">{entry.title}</a>
+          <span class="meta">{entry.category} · <time datetime={entry.date}>{entry.date}</time></span>
+        </li>
+      ))}
+    </ul>
+    <p class="meta">示例数据，仅用于观察布局。</p>
+  </section>
+
+  <section class="preview-section">
+    <h2>基础控件</h2>
+    <div class="control-row">
+      <button class="primary" type="button">主要操作</button>
+      <button type="button">次要操作</button>
+      <button type="button" disabled>不可用</button>
+      <label><input type="checkbox" /> 未选中</label>
+      <label><input type="checkbox" checked /> 已选中</label>
+    </div>
+    <p class="control-row">
+      <input type="text" aria-label="搜索示例" placeholder="搜索内容" />
+      <a href="#article-example">正文链接</a>
+    </p>
+  </section>
+
+  <article id="article-example" class="prose preview-section">
+    <header>
+      <p class="meta">随笔 · 2026-12-08</p>
+      <h1>从真实问题出发</h1>
+      <p class="meta">正文排版示例</p>
+    </header>
+    <nav class="article-toc" aria-label="示例目录">
+      <details><summary>目录 <span class="meta">{headings.length} 节</span></summary>
+        <ul>{headings.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+      </details>
+    </nav>
+    <MarkdownExample />
+  </article>
+  <footer class="preview-footer meta"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/revision.txt`}>当前预览对应提交</a></footer>
+</main>
+
+<script>
+  const theme = document.querySelector<HTMLElement>('#preview-theme');
+  theme?.addEventListener('change', () => {
+    document.documentElement.style.colorScheme = theme.dataset.value === 'system' ? 'light dark' : (theme.dataset.value ?? 'light dark');
+  });
+</script>

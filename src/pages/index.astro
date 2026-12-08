@@ -1,17 +1,17 @@
 ---
-import '../../agents/styles.css';
+import Preview from '../design/Preview.astro';
+import '../design/theme.css';
+import '../design/agents/base.css';
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
 ---
-
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Annouimo</title>
+    {isPreview && <meta name="robots" content="noindex, nofollow" />}
+    <title>{isPreview ? '公共视觉设计 · Annouimo' : 'Annouimo'}</title>
   </head>
   <body>
-    <main>
-      <h1>Annouimo</h1>
-      <p>Website · 工程初始化</p>
-    </main>
+    {isPreview ? <Preview /> : <main class="reading-width"><h1>Annouimo</h1><p>Website · 工程初始化</p></main>}
   </body>
 </html>
