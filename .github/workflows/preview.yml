@@ -32,6 +32,33 @@ jobs:
           python-version: '3.12'
       - name: Install writing importer dependencies
         run: python -m pip install -r src/sections/writing/agents/requirements.txt
+      - name: Verify production build before first release
+        run: |
+          npm run build:cloudflare
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          import xml.etree.ElementTree as ET
+          from urllib.parse import urlsplit
+          dist = Path("dist")
+          assert not (dist / "design/index.html").exists()
+          for path in ["index.html", "software/index.html", "research/index.html", "writing/index.html"]:
+              assert (dist / path).is_file(), path
+          home = (dist / "index.html").read_text()
+          assert 'href="https://gallery.annouimo.com/"' in home
+          assert 'href="/writing/"' in home
+          assert 'href="/software/"' in home
+          assert 'href="/research/"' in home
+          assert 'href="/website/' not in home
+          info = json.loads((dist / "build-info.json").read_text())
+          items = ET.parse(dist / "writing/index.xml").findall("./channel/item")
+          assert len(items) == info["articles"] > 0
+          for item in items:
+              url = urlsplit(item.findtext("link"))
+              assert url.netloc == "www.annouimo.com" and url.path.startswith("/writing/")
+              assert (dist / url.path.lstrip("/") / "index.html").is_file(), url.path
+          print(f"Verified production root paths and {len(items)} published articles; design preview excluded")
+          PY
       - name: Build static preview
         env:
           WEBSITE_PAGES_PREVIEW: '1'

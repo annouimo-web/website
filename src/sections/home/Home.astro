@@ -14,7 +14,7 @@ import { sections, sitePath } from '../index';
       <ul class="home-sections">
         {sections.map(section => (
           <li>
-            <a class="home-entry" href={sitePath(section.slug + '/')}>
+            <a class="home-entry" href={'externalHref' in section ? section.externalHref : sitePath(section.slug + '/')}>
               <span class="home-entry-name">{section.name}</span>
               <span class="home-entry-description">{section.description}</span>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">

@@ -12,7 +12,9 @@
     "preview": "astro preview",
     "content:sync": "python3 src/sections/writing/agents/import_writing.py",
     "prebuild": "npm run content:sync",
-    "predev": "npm run content:sync"
+    "predev": "npm run content:sync",
+    "build:cloudflare": "python3 -m pip install -r src/sections/writing/agents/requirements.txt && npm run build",
+    "deploy:cloudflare": "npx --yes cf@latest deploy ./dist"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.8",

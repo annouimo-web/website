@@ -2,7 +2,7 @@
 import Placeholder from '../../sections/Placeholder.astro';
 import { sections } from '../../sections/index';
 export function getStaticPaths() {
-  return sections.filter(section => section.slug !== 'writing').map(section => ({ params: { section: section.slug }, props: { section } }));
+  return sections.filter(section => section.slug !== 'writing' && !('externalHref' in section)).map(section => ({ params: { section: section.slug }, props: { section } }));
 }
 const { section } = Astro.props;
 ---
