@@ -49,7 +49,7 @@
 /* Shiki emits both token colors. CSS color-scheme follows the manual theme. */
 .prose pre.astro-code { background: var(--ann-hover) !important; }
 .prose .astro-code, .prose .astro-code span {
-  color: light-dark(var(--ann-code-light, var(--shiki-light, var(--ann-text))), var(--shiki-dark, var(--ann-text)));
+  color: light-dark(var(--ann-code-light, var(--shiki-light, var(--ann-text))), var(--ann-code-dark, var(--shiki-dark, var(--ann-text))));
   font-style: var(--shiki-light-font-style, normal);
   font-weight: var(--shiki-light-font-weight, normal);
   text-decoration: var(--shiki-light-text-decoration, none);
@@ -61,3 +61,6 @@
 .prose .astro-code span[style*="--shiki-light: #6e7781" i] { --ann-code-light: #535e68; }
 .prose .astro-code span[style*="--shiki-light:#d73a49" i],
 .prose .astro-code span[style*="--shiki-light: #d73a49" i] { --ann-code-light: #ad293b; }
+
+.prose .astro-code span[style*="--shiki-dark:#6a737d" i],
+.prose .astro-code span[style*="--shiki-dark: #6a737d" i] { --ann-code-dark: #aeb8c2; }
