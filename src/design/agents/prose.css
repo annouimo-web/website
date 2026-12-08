@@ -54,6 +54,10 @@
   font-weight: var(--shiki-light-font-weight, normal);
   text-decoration: var(--shiki-light-text-decoration, none);
 }
-/* GitHub Light comment gray needs more contrast on our warm code background. */
+/* Calibrate the actual GitHub Light token colors against the warm background. */
+.prose .astro-code span[style*="--shiki-light:#6a737d" i],
+.prose .astro-code span[style*="--shiki-light: #6a737d" i],
 .prose .astro-code span[style*="--shiki-light:#6e7781" i],
 .prose .astro-code span[style*="--shiki-light: #6e7781" i] { --ann-code-light: #535e68; }
+.prose .astro-code span[style*="--shiki-light:#d73a49" i],
+.prose .astro-code span[style*="--shiki-light: #d73a49" i] { --ann-code-light: #ad293b; }

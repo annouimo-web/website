@@ -80,6 +80,7 @@ jobs:
               assert(report.svg?.height > 1 && report.svg?.width > 1, 'KaTeX radical SVG has no size');
               assert(report.inputContrast >= 3, 'input border contrast');
               assert(report.commentContrast.length && report.commentContrast.every(x=>x>=4.5), 'comment contrast');
+              assert(report.minCodeContrast >= 4.5, 'code token contrast');
               assert(!report.overflow, 'desktop page overflow');
             }
             await choose('浅色');
