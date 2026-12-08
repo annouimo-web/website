@@ -1,0 +1,9 @@
+---
+import Reading from '../../../sections/writing/Reading.astro';
+import { articles } from '../../../sections/writing/index';
+export function getStaticPaths() {
+  return articles.map(article => ({ params: { category: article.category, slug: article.slug }, props: { article } }));
+}
+const { article } = Astro.props;
+---
+<Reading {article} />

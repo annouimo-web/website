@@ -2,7 +2,7 @@ name: Website preview
 
 on:
   push:
-    branches: [dev/home]
+    branches: [dev/writing]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   preview:
-    if: github.ref == 'refs/heads/dev/home'
+    if: github.ref == 'refs/heads/dev/writing'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
