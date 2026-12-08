@@ -2,12 +2,11 @@
 
 Annouimo 网站的统一前端工程。公开页面静态生成，内容与独立业务服务按需接入。
 
-- [主页预览](https://annouimo-web.github.io/website/) · [公共视觉设计预览](https://annouimo-web.github.io/website/design/) · [预览版本](https://annouimo-web.github.io/website/revision.txt)
-- [网站重构总纲](https://github.com/annouimo-web/.github/blob/main/docs/architecture.md)
-- [人与 AI 协作约定](https://github.com/annouimo-web/.github/blob/main/docs/collaboration.md)
+- [实际预览](https://annouimo-web.github.io/website/) · [写作](https://annouimo-web.github.io/website/writing/) · [设计](https://annouimo-web.github.io/website/design/) · [构建版本](https://annouimo-web.github.io/website/build-info.json)
+- [网站重构总纲](https://github.com/annouimo-web/.github/blob/main/docs/architecture.md) · [协作约定](https://github.com/annouimo-web/.github/blob/main/docs/collaboration.md)
 
-当前阶段：简洁主页（[真实页面](src/sections/home/Home.astro)、[一级栏目](src/sections/index.ts)）。初步分类为写作、软件、研究、陈列室，各栏目内部结构尚待讨论；讲义不设一级入口，内容去留待议。主页不保留题词、精选项目和动态列表。
+当前：主页、共享页面结构、写作完整归档与真实内容导入。软件和研究暂为占位，陈列室临时链接至旧站。
 
-公共视觉与 Markdown 渲染基础已合入 main；[主题参数](src/shared/design/theme.css)、[品牌标识](src/shared/design/mark.svg)、[设计预览](src/shared/design/Preview.astro) 继续作为审核入口。当前栏目页面是临时占位。
+日常开发与 GitHub Pages 预览跟随 `dev`，经人工确认的重要阶段合入 `main`。正式 Cloudflare 构建及部署命令已准备；管理员按 [部署说明](docs/deployment.md) 配置 Workers Builds 和域名切换。
 
-阶段预览由 [预览工作流](.github/workflows/preview.yml) 构建发布，进入新阶段时切换预览分支。生产部署尚未配置。
+本地开发需 Node.js 24、Python 3（`python3 -m pip install -r src/sections/writing/agents/requirements.txt`）及 Git。安装 npm 依赖后，`npm run dev` 或 `npm run build` 会拉取 writing/main 并导入显式公开的文章，生成内容不提交。具体规则见 [导入脚本](src/sections/writing/agents/import_writing.py)。

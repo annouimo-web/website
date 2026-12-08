@@ -1,0 +1,19 @@
+---
+import Page from '../../shared/design/Page.astro';
+import Article from '../../shared/design/Article.astro';
+import { categories, categoryHref, writing, type ArticleEntry } from './index';
+interface Props { article: ArticleEntry; }
+const { article } = Astro.props;
+const { Content } = article;
+---
+<Page section={writing} title={article.title}>
+  <Article title={article.title} headings={article.getHeadings()}>
+    <Fragment slot="meta">
+      <a href={categoryHref(article.category)}>{categories[article.category]}</a>
+      <span aria-hidden="true">·</span>
+      <time datetime={article.date}>{article.date}</time>
+    </Fragment>
+    {article.description && <Fragment slot="description">{article.description}</Fragment>}
+    <Content />
+  </Article>
+</Page>
