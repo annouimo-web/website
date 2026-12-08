@@ -12,13 +12,22 @@
   font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --ann-body-size: 17px;
   --ann-body-leading: 1.85;
-  --ann-title-size: clamp(1.875rem, 5vw, 2.5rem);
+  --ann-title-size: clamp(1.875rem, 5vw, 2.25rem);
   --ann-heading-size: 1.4rem;
   --ann-subheading-size: 1.1rem;
   --ann-meta-size: .875rem;
   --ann-reading-width: 720px;
   --ann-page-width: 1080px;
 
+  --ann-title-weight: 600;
+  --ann-heading-weight: 600;
+  --ann-list-size: 1.075rem;
+  --ann-space-section: 2.25rem;
+  --ann-space-heading: .65rem;
+  --ann-space-content: 1rem;
+  --ann-space-control: .75rem;
+
+  --ann-control-border: light-dark(#797c70, #85887c);
   --ann-control-height: 44px;
   --ann-control-radius: 6px;
   --ann-control-padding: 12px;

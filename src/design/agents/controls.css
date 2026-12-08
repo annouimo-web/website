@@ -2,7 +2,7 @@ button, input, select { font: inherit; color: inherit; }
 
 button, select, input:not([type="checkbox"]):not([type="radio"]) {
   min-height: var(--ann-control-height);
-  border: 1px solid var(--ann-border);
+  border: 1px solid var(--ann-control-border);
   background: var(--ann-paper);
   border-radius: var(--ann-control-radius);
   padding: 8px var(--ann-control-padding);
@@ -34,7 +34,6 @@ input:focus, select:focus, button:focus-visible {
 button.primary:focus-visible {
   box-shadow: inset 0 0 0 2px var(--ann-canvas);
 }
-select { border-color: var(--ann-muted); }
 
 input[type="checkbox"], input[type="radio"] {
   accent-color: var(--ann-accent);
@@ -49,7 +48,7 @@ input[type="checkbox"] {
   block-size: 20px;
   flex: none;
   margin: 0;
-  border: 1px solid var(--ann-muted);
+  border: 1px solid var(--ann-control-border);
   border-radius: 4px;
   background: var(--ann-paper);
 }

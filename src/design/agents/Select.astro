@@ -37,7 +37,7 @@ const selected = options.find(option => option.value === value) ?? options[0];
 </ann-select>
 
 <style>
-  .ann-select { display: inline-flex; align-items: center; gap: .65rem; max-width: 100%; }
+  .ann-select { display: inline-flex; align-items: center; gap: var(--ann-space-control); max-width: 100%; }
   .ann-select-label { color: var(--ann-muted); white-space: nowrap; }
   .ann-select-field { position: relative; min-width: 0; }
   .ann-select-trigger {
@@ -46,6 +46,7 @@ const selected = options.find(option => option.value === value) ?? options[0];
   }
   .ann-select-trigger[aria-expanded="true"] { border-color: var(--ann-focus); }
   .ann-select-trigger svg { flex: none; color: var(--ann-muted); }
+  .ann-select-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
   .ann-select-menu {
     position: absolute; z-index: 5; inset-inline-end: 0;
     inset-block-start: calc(100% + 4px); min-width: 100%; width: max-content;
