@@ -1,0 +1,11 @@
+---
+import Placeholder from '../../sections/Placeholder.astro';
+import { sections } from '../../sections/index';
+
+// Temporary routes until the individual sections are implemented.
+export function getStaticPaths() {
+  return sections.map(section => ({ params: { section: section.slug }, props: { section } }));
+}
+const { section } = Astro.props;
+---
+<Placeholder section={section} />

@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import markdown from './src/markdown/agents/config.mjs';
+import markdown from './src/shared/markdown/agents/config.mjs';
 
 export default defineConfig({
   output: 'static',

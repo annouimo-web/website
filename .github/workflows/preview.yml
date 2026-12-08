@@ -2,7 +2,7 @@ name: Website preview
 
 on:
   push:
-    branches: [dev/design-recovery]
+    branches: [dev/home]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   preview:
-    if: github.ref == 'refs/heads/dev/design-recovery'
+    if: github.ref == 'refs/heads/dev/home'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
