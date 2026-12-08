@@ -12,14 +12,18 @@ export type Category = keyof typeof categories;
 export const writing = { name: '写作', href: sitePath('writing/') };
 export const categoryHref = (category: Category) => sitePath(`writing/${category}/`);
 
-interface Frontmatter { title: string; date: string; category: Category; slug: string; description?: string; }
-const examples = import.meta.glob<MarkdownInstance<Frontmatter>>('./agents/examples/*.md', { eager: true });
-export const preview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
+interface Frontmatter {
+  title: string; subtitle?: string; date: string; lastmod?: string;
+  category: Category; slug: string; description?: string; summary?: string;
+}
+const sources = import.meta.glob<MarkdownInstance<Frontmatter>>('./agents/generated/*/*.md', { eager: true });
 
-// 临时演示数据仅进入预览构建；真实写作导入尚待讨论。
-export const articles = (preview ? Object.values(examples) : []).map(article => ({
+export const articles = Object.values(sources).map(article => ({
   ...article,
   ...article.frontmatter,
+  title: article.frontmatter.subtitle
+    ? `${article.frontmatter.title}：${article.frontmatter.subtitle}`
+    : article.frontmatter.title,
   href: sitePath(`writing/${article.frontmatter.category}/${article.frontmatter.slug}/`),
-})).sort((a, b) => b.date.localeCompare(a.date));
+})).sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 export type ArticleEntry = typeof articles[number];

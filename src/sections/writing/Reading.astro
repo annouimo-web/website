@@ -1,7 +1,7 @@
 ---
 import Page from '../../shared/design/Page.astro';
 import Article from '../../shared/design/Article.astro';
-import { categories, categoryHref, writing, preview, type ArticleEntry } from './index';
+import { categories, categoryHref, writing, type ArticleEntry } from './index';
 interface Props { article: ArticleEntry; }
 const { article } = Astro.props;
 const { Content } = article;
@@ -12,7 +12,6 @@ const { Content } = article;
       <a href={categoryHref(article.category)}>{categories[article.category]}</a>
       <span aria-hidden="true">·</span>
       <time datetime={article.date}>{article.date}</time>
-      {preview && <><span aria-hidden="true">·</span><span>预览示例</span></>}
     </Fragment>
     {article.description && <Fragment slot="description">{article.description}</Fragment>}
     <Content />
