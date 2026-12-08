@@ -1,23 +1,11 @@
 ---
-import Site from '../../layouts/Site.astro';
-import { sections, sitePath } from '../../site/sections';
+import Placeholder from '../../sections/Placeholder.astro';
+import { sections } from '../../sections/index';
 
-// 临时入口：仅让主页导航可体验，不定义任何栏目内部的产品设计。
+// Temporary routes until the individual sections are implemented.
 export function getStaticPaths() {
   return sections.map(section => ({ params: { section: section.slug }, props: { section } }));
 }
 const { section } = Astro.props;
 ---
-<Site title={`${section.name} · Annouimo`} noindex>
-  <main class="reading-width">
-    <nav aria-label="当前位置" class="meta">
-      <a href={sitePath()}>Annouimo</a> › <span aria-current="page">{section.name}</span>
-    </nav>
-    <h1>{section.name}</h1>
-    <p class="meta">栏目尚未建设。</p>
-  </main>
-</Site>
-<style>
-  main { padding-block: 2rem; }
-  nav { margin-block-end: var(--ann-space-section); }
-</style>
+<Placeholder section={section} />

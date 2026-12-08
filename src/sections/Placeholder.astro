@@ -1,0 +1,19 @@
+---
+import Site from '../shared/design/Site.astro';
+import { sitePath } from './index';
+interface Props { section: { name: string } }
+const { section } = Astro.props;
+---
+<Site title={`${section.name} · Annouimo`} noindex>
+  <main class="reading-width">
+    <nav aria-label="当前位置" class="meta">
+      <a href={sitePath()}>Annouimo</a> › <span aria-current="page">{section.name}</span>
+    </nav>
+    <h1>{section.name}</h1>
+    <p class="meta">栏目尚未建设。</p>
+  </main>
+</Site>
+<style>
+  main { padding-block: 2rem; }
+  nav { margin-block-end: var(--ann-space-section); }
+</style>
