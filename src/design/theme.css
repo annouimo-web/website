@@ -18,4 +18,9 @@
   --ann-meta-size: .875rem;
   --ann-reading-width: 720px;
   --ann-page-width: 1080px;
+
+  --ann-control-height: 44px;
+  --ann-control-radius: 6px;
+  --ann-control-padding: 12px;
+  --ann-focus: var(--ann-accent);
 }

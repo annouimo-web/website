@@ -1,5 +1,6 @@
 ---
 import Mark from './mark.svg';
+import Select from './agents/Select.astro';
 import './theme.css';
 import './agents/base.css';
 import './agents/prose.css';
@@ -20,13 +21,16 @@ const entries = [
 <main class="reading-width design-preview">
   <header class="preview-header">
     <span class="brand"><Mark aria-hidden="true" /> Annouimo</span>
-    <label class="meta">主题
-      <select id="preview-theme">
-        <option value="system">跟随系统</option>
-        <option value="light">浅色</option>
-        <option value="dark">深色</option>
-      </select>
-    </label>
+    <Select
+      id="preview-theme"
+      label="主题"
+      value="system"
+      options={[
+        { value: 'system', label: '跟随系统' },
+        { value: 'light', label: '浅色' },
+        { value: 'dark', label: '深色' },
+      ]}
+    />
   </header>
 
   <section class="preview-section">
@@ -103,8 +107,8 @@ const entries = [
 </main>
 
 <script>
-  const theme = document.querySelector<HTMLSelectElement>('#preview-theme');
+  const theme = document.querySelector<HTMLElement>('#preview-theme');
   theme?.addEventListener('change', () => {
-    document.documentElement.style.colorScheme = theme.value === 'system' ? 'light dark' : theme.value;
+    document.documentElement.style.colorScheme = theme.dataset.value === 'system' ? 'light dark' : (theme.dataset.value ?? 'light dark');
   });
 </script>
