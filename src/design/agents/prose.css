@@ -4,9 +4,10 @@
 .prose blockquote { margin: 1.5rem 0; padding: .1rem 0 .1rem 1.1rem; border-left: 3px solid var(--ann-border); }
 .prose blockquote p { margin: .5rem 0; }
 .prose img, .prose svg { max-width: 100%; height: auto; }
-.prose pre, .prose .math-display, .prose .table-scroll { overflow-x: auto; max-width: 100%; }
+.prose pre, .prose .katex-display, .prose .table-scroll { overflow-x: auto; max-width: 100%; }
 .prose pre { padding: .9rem 1rem; background: var(--ann-hover); border-radius: 6px; font-size: .85rem; line-height: 1.6; }
 .prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+.prose pre code { font-size: inherit; }
 .prose :not(pre) > code { background: var(--ann-hover); padding: .1em .25em; border-radius: 3px; }
 .prose table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 .prose th, .prose td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid var(--ann-border); }
@@ -18,3 +19,17 @@
 .article-toc summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: .75rem 1rem; cursor: pointer; }
 .article-toc ul { margin: 0; padding: 0 1rem .75rem; list-style: none; }
 .article-toc a { display: block; padding-block: .375rem; color: var(--ann-muted); overflow-wrap: anywhere; }
+
+/* KaTeX uses the surrounding text color; wide displays scroll in place. */
+.prose .katex { font-size: 1.05em; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: .4rem 0; margin: 1.4rem 0; }
+.prose .katex-display > .katex { min-width: max-content; }
+/* Shiki emits both token colors. CSS color-scheme also follows the preview's manual theme. */
+.prose pre.astro-code { background: var(--ann-hover) !important; }
+.prose .astro-code, .prose .astro-code span {
+  color: light-dark(var(--shiki-light, var(--ann-text)), var(--shiki-dark, var(--ann-text)));
+  font-style: var(--shiki-light-font-style, normal);
+  font-weight: var(--shiki-light-font-weight, normal);
+  text-decoration: var(--shiki-light-text-decoration, none);
+}
+.prose details.callout > summary { cursor: pointer; }

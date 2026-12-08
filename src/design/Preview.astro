@@ -1,5 +1,7 @@
 ---
 import Mark from './mark.svg';
+import MarkdownExample, { getHeadings } from './agents/example.md';
+import 'katex/dist/katex.min.css';
 import Select from './agents/Select.astro';
 import './theme.css';
 import './agents/base.css';
@@ -7,6 +9,7 @@ import './agents/prose.css';
 import './agents/controls.css';
 import './agents/preview.css';
 
+const headings = getHeadings().filter(heading => heading.depth === 2);
 const swatches = [
   ['页面底色', 'canvas'], ['正文', 'text'], ['次要文字', 'muted'],
   ['强调色', 'accent'], ['分隔线', 'border'], ['悬停背景', 'hover'], ['内容表面', 'paper'],
@@ -18,7 +21,7 @@ const entries = [
   { title: '一致连续：从图像到定义', category: '讲义', date: '2026-11-21' },
 ];
 ---
-<main class="reading-width design-preview">
+<main id="top" class="reading-width design-preview">
   <header class="preview-header">
     <span class="brand"><Mark aria-hidden="true" /> Annouimo</span>
     <Select
@@ -88,20 +91,11 @@ const entries = [
       <p class="meta">正文排版示例</p>
     </header>
     <nav class="article-toc" aria-label="示例目录">
-      <details><summary>目录 <span class="meta">2 节</span></summary>
-        <ul><li><a href="#understanding">理解与表达</a></li><li><a href="#practice">实践与验证</a></li></ul>
+      <details><summary>目录 <span class="meta">{headings.length} 节</span></summary>
+        <ul>{headings.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
       </details>
     </nav>
-    <h2 id="understanding">理解与表达</h2>
-    <p>从熟悉的现象出发，提出问题，再逐步形成新的认识。文字、图解和代码都可以成为理解的工具，但不必为了使用工具而增加不必要的复杂度。</p>
-    <blockquote><p>在实际使用中检验认识，并允许它继续改变。</p></blockquote>
-    <div class="callout"><div class="callout-title">说明</div><p>这是普通提示块的样式示例，正文与提示保持一致的阅读节奏。</p></div>
-    <h2 id="practice">实践与验证</h2>
-    <h3>公式与代码</h3>
-    <p>下式用于检查公式的空间与对齐；当前使用浏览器原生 MathML，不代表 Markdown 数学渲染已迁移。</p>
-    <div class="math-display"><math display="block"><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mfrac><mrow><mi>d</mi><mi>φ</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow></math></div>
-    <pre><code>position += velocity * dt;</code></pre>
-    <div class="table-scroll"><table><thead><tr><th>参数</th><th>含义</th></tr></thead><tbody><tr><td>dt</td><td>时间步长</td></tr><tr><td>velocity</td><td>速度</td></tr></tbody></table></div>
+    <MarkdownExample />
   </article>
   <footer class="preview-footer meta"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/revision.txt`}>当前预览对应提交</a></footer>
 </main>
