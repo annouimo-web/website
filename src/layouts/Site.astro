@@ -1,0 +1,22 @@
+---
+import '../design/theme.css';
+import '../design/agents/base.css';
+
+interface Props {
+  title?: string;
+  noindex?: boolean;
+}
+const { title = 'Annouimo', noindex = false } = Astro.props;
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    {(isPreview || noindex) && <meta name="robots" content="noindex, nofollow" />}
+    <title>{title}</title>
+  </head>
+  <body><slot /></body>
+</html>

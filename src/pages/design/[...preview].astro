@@ -1,0 +1,14 @@
+---
+import Site from '../../layouts/Site.astro';
+import Preview from '../../design/Preview.astro';
+
+// 仅在预览构建或本地开发中生成设计审核页。
+export function getStaticPaths() {
+  return process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV
+    ? [{ params: { preview: undefined } }]
+    : [];
+}
+---
+<Site title="公共视觉设计 · Annouimo" noindex>
+  <Preview />
+</Site>
