@@ -30,6 +30,10 @@ jobs:
           cache-dependency-path: package.json
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Export lockfile for initial setup
+        run: |
+          sha256sum package-lock.json
+          base64 -w 1200 package-lock.json | sed 's/^/LOCKFILE|/'
       - name: Build static preview
         env:
           WEBSITE_PAGES_PREVIEW: '1'
