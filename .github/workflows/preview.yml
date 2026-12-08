@@ -29,29 +29,13 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Export updated lockfile
-        run: |
-          sha256sum package-lock.json
-          base64 -w 1200 package-lock.json | sed 's/^/LOCKFILE|/'
+        run: npm ci --no-audit --no-fund
       - name: Build static preview
         env:
           WEBSITE_PAGES_PREVIEW: '1'
         run: |
           npm run build
           printf '%s\n' "$GITHUB_SHA" > dist/revision.txt
-      - name: Verify Markdown rendering (temporary migration check)
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          html = Path('dist/index.html').read_text()
-          for marker in ('katex-html', 'katex-display', 'katex-mathml', 'astro-code', '--shiki-light:', '--shiki-dark:', 'callout-title', 'table-scroll', '<table', '<details'):
-              assert marker in html, f'Missing rendered output: {marker}'
-          assert 'katex-error' not in html
-          assert len(re.findall(r'class="katex-display"', html)) >= 3
-          print('KaTeX, dual Shiki themes, Callout, and Markdown table verified in built HTML')
-          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
