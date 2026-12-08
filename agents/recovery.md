@@ -4,7 +4,7 @@
 
 ## 已有正式基线
 
-组织级总纲及协作约定在 [.github PR #3](https://github.com/annouimo-web/.github/pull/3)，Website 工程及预览在 [PR #1](https://github.com/annouimo-web/website/pull/1)。两者尚待合并。不能以旧记录中的候选架构覆盖当前共识。
+组织级总纲及协作约定在 [.github PR #3](https://github.com/annouimo-web/.github/pull/3)，Website 工程及预览在 [PR #1](https://github.com/annouimo-web/website/pull/1)。两者均已合入 main。不能以旧记录中的候选架构覆盖当前共识。
 
 ## 已定位的实际成果
 
@@ -21,10 +21,10 @@
 
 ## 未恢复或需核实
 
-- A3「循生」原始图稿未找到：历史记录确认暂用此方案，但不能仅凭文字重画后宣称恢复原稿。先找原图，后续再确认 SVG。
+- A3「循生」概念图由用户重新提供；已根据右侧推荐图形复绘 SVG，并保留 A3 区域的栅格参考。完整概念图暂未写入 Git，SVG 仍需视觉确认。
 - 旧工程其他非主分支已列出，尚未完成全量差异审查；特别注意 publishing 的导数预览与 review 分支、gallery 的后台和 shared-design 分支、notes 的各讲义预览与草稿。不能直接删除或归档。
 - 旧产品设计中的明确人工确认与实际实现需继续区分；不能把候选方案写为要求。
-- 现阶段只定位来源及工作范围，尚未迁入视觉代码、页面、内容或业务逻辑。
+- 公共视觉基础已迁入 src/design/，以实际预览供审核。尚未迁移产品页面、内容或业务逻辑。
 
 ## 建议整理顺序（待共同确认）
 

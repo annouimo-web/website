@@ -1,0 +1,20 @@
+.prose h2 { margin-top: 2.8rem; margin-bottom: 1rem; }
+.prose h3 { margin-top: 1.8rem; }
+.prose p, .prose ul, .prose ol { margin-block: 1.2em; }
+.prose blockquote { margin: 1.5rem 0; padding: .1rem 0 .1rem 1.1rem; border-left: 3px solid var(--ann-border); }
+.prose blockquote p { margin: .5rem 0; }
+.prose img, .prose svg { max-width: 100%; height: auto; }
+.prose pre, .prose .math-display, .prose .table-scroll { overflow-x: auto; max-width: 100%; }
+.prose pre { padding: .9rem 1rem; background: var(--ann-hover); border-radius: 6px; font-size: .85rem; line-height: 1.6; }
+.prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+.prose :not(pre) > code { background: var(--ann-hover); padding: .1em .25em; border-radius: 3px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.prose th, .prose td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid var(--ann-border); }
+.prose .callout { margin: 1.8rem 0; padding: 1rem 1.2rem; background: var(--ann-hover); border-left: 2px solid var(--ann-border); }
+.callout-title { color: var(--ann-accent); font-size: .9rem; font-weight: 600; }
+.callout > :last-child { margin-bottom: 0; }
+.callout > p:first-of-type { margin-top: .4rem; }
+.article-toc { margin-block: 1.5rem; border-block: 1px solid var(--ann-border); font-size: .875rem; line-height: 1.55; }
+.article-toc summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: .75rem 1rem; cursor: pointer; }
+.article-toc ul { margin: 0; padding: 0 1rem .75rem; list-style: none; }
+.article-toc a { display: block; padding-block: .375rem; color: var(--ann-muted); overflow-wrap: anywhere; }

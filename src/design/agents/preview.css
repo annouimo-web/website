@@ -1,0 +1,17 @@
+.design-preview { padding-block: 2rem 4rem; }
+.preview-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-bottom: 1.3rem; border-bottom: 1px solid var(--ann-border); }
+.brand { display: flex; align-items: center; gap: .65rem; font-weight: 650; }
+.brand svg { width: 40px; height: 40px; flex: none; }
+.preview-section { margin-top: 2.5rem; }
+.preview-section > h2 { border-bottom: 1px solid var(--ann-border); padding-bottom: .5rem; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: .7rem; list-style: none; padding: 0; }
+.swatches li { font-size: var(--ann-meta-size); }
+.swatch { height: 46px; border: 1px solid var(--ann-border); border-radius: 4px; background: var(--swatch); }
+.mark-sizes { display: flex; align-items: center; flex-wrap: wrap; gap: 1.4rem; }
+.mark-sizes figure { margin: 0; text-align: center; }
+.mark-sizes svg { display: block; margin-inline: auto; }
+.mark-sizes figcaption { margin-top: .3rem; }
+.control-row { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.control-row input[type="text"] { max-width: 100%; min-width: 0; }
+.control-row label { display: inline-flex; gap: .5rem; align-items: center; }
+.preview-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--ann-border); }

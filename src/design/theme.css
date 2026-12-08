@@ -1,0 +1,21 @@
+/* 继承旧公共设计的基础参数。当前是恢复基线，不是最终定稿。 */
+:root {
+  color-scheme: light dark;
+  --ann-canvas: light-dark(#f5f4ed, #20211e);
+  --ann-text: light-dark(#262824, #edede2);
+  --ann-muted: light-dark(#595d55, #b8b9ad);
+  --ann-accent: light-dark(#1b365d, #acc7eb);
+  --ann-border: light-dark(#d8d7cb, #41433b);
+  --ann-hover: light-dark(#edede3, #2b2d27);
+  --ann-paper: light-dark(#faf9f5, #292a25);
+
+  font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ann-body-size: 17px;
+  --ann-body-leading: 1.85;
+  --ann-title-size: clamp(1.875rem, 5vw, 2.5rem);
+  --ann-heading-size: 1.4rem;
+  --ann-subheading-size: 1.1rem;
+  --ann-meta-size: .875rem;
+  --ann-reading-width: 720px;
+  --ann-page-width: 1080px;
+}
