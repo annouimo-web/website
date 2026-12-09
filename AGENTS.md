@@ -2,7 +2,7 @@
 
 遵循组织级[协作约定](https://github.com/annouimo-web/.github/blob/main/docs/collaboration.md)与[网站重构总纲](https://github.com/annouimo-web/.github/blob/main/docs/architecture.md)。
 
-- `src/` 按应用分为 `public/`（公开站）、`admin/`（管理端）、`shared/`（共享设计、Markdown 等）、`preview/`（预览入口与设计展示）。各应用内部按需使用 `pages/`（路由入口）、`sections/`（高层页面与栏目实现）、`assets/`（静态资源）。管理端是独立应用，预览组合真实应用产物，不维护页面副本，不提前创建空模块。
+- `src/` 按应用分为 `public/`（公开站）、`admin/`（管理端）、`reader/`（仓库阅读器）、`shared/`（共享设计、Markdown 等）、`preview/`（预览入口与设计展示）。各应用内部按需使用 `pages/`（路由入口）、`sections/`（高层页面与栏目实现）、`assets/`（静态资源）。管理端和 Reader 是独立应用，预览组合真实应用产物，不维护页面副本，不提前创建空模块。
 - 先按职责组织代码，再按需将复杂实现放入对应模块的 `agents/`。工程级自治文档、调研与迁移记录置于 `docs/agents/`，不与运行代码混放。
 - 新建页面或控件前先检查共享布局、设计组件和已有业务模块。公共设计按职责分类，调用者使用明确的公共入口；已有能力不足时按实际需求完善，不另建平行实现。避免为几行相似代码提前抽象。
 - 涉及前端体验时，优先修改真实源码，使用 [GitHub Pages](https://annouimo-web.github.io/website/) 预览；核对 [预览版本](https://annouimo-web.github.io/website/revision.txt) 与 Git 提交。预览入口与公开站（public/）、管理端（admin/）、设计（design/）分开；复用真实页面，只使用可公开内容与模拟数据，绝不连接生产管理服务。入口只存在于预览构建。

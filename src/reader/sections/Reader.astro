@@ -1,0 +1,45 @@
+---
+import Select from '../../shared/design/controls/Select.astro';
+import Topbar from '../../shared/design/layout/Topbar.astro';
+import Navigation from './navigation/Navigation.astro';
+import Reading from './reading/Reading.astro';
+import './agents/reader.css';
+import snapshots from './agents/generated/snapshots.json';
+const repositories = [...new Set(snapshots.map(s => s.repo))];
+const organizations = [...new Set(repositories.map(repo=>repo.split('/')[0]))];
+const firstOrg=organizations[0];
+const repoOptions = repositories.filter(repo=>repo.startsWith(firstOrg+'/')).map(repo=>({value:repo,label:repo.split('/')[1]}));
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const preview=process.env.WEBSITE_PAGES_PREVIEW==='1';
+---
+<!-- 导航路径是唯一状态；树与列是同一工程结构的不同展示密度。 -->
+<div class="reader" data-reader>
+  <div class="reader-toolbar">
+    <Topbar breadcrumb={[{name:'Annouimo',href:preview?base.replace(/\/reader$/,'')+'/':'https://www.annouimo.com/'},{name:'Reader'}]} />
+    <!-- 只有多个可选项才显示切换控件。 -->
+    <div class="reader-context">
+      <div data-org hidden={organizations.length<=1}><Select id="reader-org" label="组织" options={organizations.map(value=>({value,label:value}))} value={firstOrg} compact /></div>
+      <span class="reader-single-version meta" data-single-org hidden={organizations.length>1}>{firstOrg}</span>
+      <span class="reader-separator" aria-hidden="true">/</span>
+      <div data-repository><Select id="reader-repository" label="仓库" options={repoOptions} value={repositories[0]} compact /></div>
+      <span class="reader-single-repository" data-single-repository hidden></span>
+      <span class="reader-separator" aria-hidden="true">·</span>
+      <div data-version hidden><Select id="reader-version" label="版本" options={[{value:'dev',label:'dev'}]} value="dev" compact /></div>
+      <span class="reader-single-version meta" data-single-version hidden></span>
+    </div>
+    <nav data-breadcrumb aria-label="工程路径" hidden></nav>
+    <div class="reader-actions">
+      <a data-github hidden target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button type="button" data-reset>根目录</button>
+    </div>
+  </div>
+  <div class="reader-stage" data-stage>
+    <Navigation />
+    <Reading />
+  </div>
+  <footer class="reader-status meta"><span data-status>公开仓库固定快照 · 原型</span><span>仅阅读 · 无实时同步</span></footer>
+</div>
+<script>
+  import { mountReader } from './agents/reader';
+  document.querySelectorAll<HTMLElement>('[data-reader]').forEach(mountReader);
+</script>

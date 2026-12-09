@@ -1,0 +1,32 @@
+---
+import { Code } from 'astro:components';
+import '../../../shared/design/content/agents/prose.css';
+import 'katex/dist/katex.min.css';
+import snapshots from '../agents/generated/snapshots.json';
+const documents = import.meta.glob('../agents/generated/*.md', { eager:true }) as Record<string, any>;
+const samples = snapshots.flatMap(snapshot => Object.entries(snapshot.samples).map(([path,sample]) => ({path,...sample})));
+const language = (path:string) => ({astro:'astro',ts:'typescript',mjs:'javascript',js:'javascript',py:'python',h:'c',json:'json',md:'markdown'} as Record<string,string>)[path.split('.').at(-1) || ''] || 'text';
+---
+<section class="reader-reading" data-reading aria-label="文件阅读" hidden>
+  <header class="reader-reading-head">
+    <div><strong data-filename></strong><div class="meta" data-filemeta></div></div>
+    <div class="reader-reading-actions">
+      <button type="button" data-source hidden>源码</button>
+      <button type="button" data-wrap hidden>换行</button>
+      <button type="button" data-full>全屏</button>
+      <button type="button" data-close aria-label="关闭文件">关闭</button>
+    </div>
+  </header>
+  <div class="reader-file" data-file tabindex="0"></div>
+</section>
+<!-- 固定样本在构建期渲染，使用公共 Markdown 与公式样式。 -->
+{samples.map(sample => {
+  const doc = documents['../agents/generated/' + sample.id + '.md'];
+  const Content = doc?.Content;
+  return <>
+    {Content && <template data-sample={sample.id} data-format="markdown"><div class="prose reader-prose"><Content /></div></template>}
+    {sample.kind !== 'image' && <template data-sample={sample.id} data-format="source">
+      <div class="reader-code"><Code code={sample.raw} lang={language(sample.path)} theme="github-light" /></div>
+    </template>}
+  </>;
+})}
