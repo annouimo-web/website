@@ -10,7 +10,7 @@ export type Active = () => boolean;
 // baseline 是本次比较的起点，可能不同于设置中保存的基准。
 export class ReadingSession {
   readonly settings = loadPreferences();
-  owner = this.settings.lastReading?.repo.split('/')[0] ?? this.settings.owners[0] ?? '';
+  owner = '';
   repo = '';
   tracked = '';
   tip = '';
@@ -118,12 +118,9 @@ export class ReadingSession {
     return [...this.remembered.keys()].reverse().find(repo=>repo.startsWith(owner+'/'));
   }
 
-  // 待实现设计：取消关注只修改关注名单，保留当前阅读、历史位置和缓存。
-  // 取消关注会清除相关阅读位置，但不会删除 Core 中的公开文件缓存。
+  // 取消关注只修改关注名单，保留当前阅读、历史位置和缓存。
   unfollow(owner:string) {
     this.settings.owners=this.settings.owners.filter(value=>value!==owner);
-    if(this.settings.lastReading?.repo.startsWith(owner+'/'))this.settings.lastReading=undefined;
-    for(const name of this.remembered.keys())if(name.startsWith(owner+'/'))this.remembered.delete(name);
     savePreferences(this.settings);
   }
   clearOwner() {

@@ -6,8 +6,9 @@ import { mountReaderView } from './view';
 import { mountDialogs } from './dialogs';
 import { errorMessage } from './preferences';
 import type { Node } from './navigation/model';
+import { readingTarget } from './links';
 
-// 待实现设计：Reader 不再预设任何仓库。用户可以直接打开公开仓库，关注只是为了方便日后切换。
+// Reader 不再预设任何仓库。用户可以直接打开公开仓库，关注只是为了方便日后切换。
 // 通过链接进入时打开链接指定的内容，否则恢复上次阅读（无需关注）。
 // 没有阅读记录时显示空白工作区，等待用户打开仓库，不请求 GitHub。
 // 会话保存阅读状态，view 更新界面，git 管理版本，dialogs 负责设置和搜索。
@@ -64,17 +65,23 @@ export function mountReader(root: HTMLElement, core: Reader) {
 
   // Esc 优先交给弹窗，再关闭 Git 面板、退出全屏或返回目录。
   view.bind({
-    settings:dialogs.showSettings, search:dialogs.showSearch, endComparison:git.endComparison,
+    settings:dialogs.showSettings, search:dialogs.showSearch, openRepository:dialogs.showOpen, endComparison:git.endComparison,
     escape:()=>{
       if(dialogs.open||git.close())return;
       if(session.full){session.full=false;render(true);}
       else closeFile();
     },
   });
-  // 待实现设计：链接可以指定仓库（repo）、追踪分支（branch）、完整提交 SHA（commit）和文件路径（path）。
+  // 链接可以指定仓库（repo）、追踪分支（branch）、完整提交 SHA（commit）和文件路径（path）。
   // 链接有误就提示原因，不恢复其他阅读记录。阅读中不改变地址栏，刷新时按原链接重新打开。
-  void customElements.whenDefined('ann-select').then(()=>
-    session.owner?run(active=>browseOwner(session,session.owner,active)):render());
+  void customElements.whenDefined('ann-select').then(()=>{
+    try {
+      const target=readingTarget(location.search);
+      if(target)void run(active=>browseRepository(session,target.repo,active,target));
+      else if(session.settings.lastReading)void run(active=>browseRepository(session,session.settings.lastReading!.repo,active));
+      else render();
+    }catch(error){notice(errorMessage(error));render();}
+  });
 }
 
 // 正式入口只初始化真实阅读会话；模拟数据由设计预览页面单独加载。

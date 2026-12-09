@@ -4,6 +4,8 @@ import type { AnnSelect } from '../../../../shared/design/controls/agents/select
 import { FileView } from './reading/view';
 import { fileKind, githubUrl } from './reading/reading';
 import { mountNavigation } from './navigation/navigation';
+import { readingLink } from './links';
+import { errorMessage } from './preferences';
 
 type Actions = {
   select:(node:Node,fragment?:string)=>void;
@@ -41,10 +43,10 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
 
  // 顶部显示当前仓库和阅读版本。只有多个候选时才显示选择框。
  // GitHub 链接指向实际阅读的版本，删除项指向比较基准。
- // 待实现设计：当前所有者和仓库始终显示，即使没有关注或已被筛选条件隐藏。
- // 复制阅读链接时，与 GitHub 链接指向同一固定版本和路径（包括已删除文件所在的旧版本），不带比较状态。
+ // 当前所有者和仓库始终显示，即使没有关注或已被筛选条件隐藏。
+ // 复制阅读链接时，与 GitHub 链接指向同一固定版本和路径（包括已删除文件所在的旧版本），不带比较状态或追踪分支。
  function updateToolbar() {
-  const {path,settings,owner,repo,tracked,snapshot,baseline,difference,busy}=s;
+  const {path,settings,owner,repo,tracked,snapshot,baseline,busy}=s;
   const crumb = $('[data-breadcrumb]');
   crumb.replaceChildren();
   for (const node of path.filter(node => node.kind !== 'org')) {
@@ -57,20 +59,25 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
    crumb.append(button(node.name, () => actions.select(node)));
   }
   crumb.scrollLeft = crumb.scrollWidth;
-  setChoices('org', organization, settings.owners.map(value => ({value,label:value})), owner);
-  setChoices('repository', repository, s.visibleRepos().map(item => ({value: item.fullName, label: item.fullName.split('/')[1]})), repo);
+  const owners=[...new Set([...settings.owners,...(owner?[owner]:[])])].map(value=>({value,label:value}));
+  if(!owner&&owners.length)owners.unshift({value:'',label:'选择所有者'});
+  setChoices('org',organization,owners,owner);
+  const repos=s.visibleRepos().map(item=>({value:item.fullName,label:item.fullName.split('/')[1]}));
+  if(repo&&!repos.some(item=>item.value===repo))repos.unshift({value:repo,label:repo.split('/')[1]});
+  if(!repo&&repos.length)repos.unshift({value:'',label:'选择仓库'});
+  setChoices('repository',repository,repos,repo);
+  $('[data-context]').hidden=!owners.length&&!repo;
+  const separators=root.querySelectorAll<HTMLElement>('.reader-context .reader-separator');
+  separators[0].hidden=!owner||!repos.length;separators[1].hidden=!tracked;
   $('[data-tracked-label]').textContent=tracked;
   const link = $<HTMLAnchorElement>('[data-github]');
-  link.hidden = !snapshot;
-  if (snapshot) {
-   const target = difference?.path ?? current()?.path;
-   const deleted = difference && !difference.after;
-   const tree = difference ? (difference.after ?? difference.before)?.type === 'tree' : current()?.kind !== 'file';
-   link.href = githubUrl(deleted && baseline ? baseline : snapshot, target, tree);
-  }
+  const copy=$<HTMLButtonElement>('[data-copy-link]');
+  link.hidden=copy.hidden=!snapshot;copy.disabled=busy;
+  const target=linkTarget();
+  if(target)link.href=githubUrl(target.snapshot,target.path,target.tree);
   $('[data-status]').textContent = snapshot
    ? repo + ' · ' + tracked + ' · ' + snapshot.commit.slice(0, 7)
-   : (owner || '公开仓库');
+   : (owner || '尚未打开仓库');
   for (const selector of ['[data-reset]', '[data-search-open]']) {
    $<HTMLButtonElement>(selector).disabled = busy || !snapshot;
   }
@@ -78,9 +85,19 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   exit.hidden=!baseline;exit.disabled=busy;
   const empty = $('[data-empty]');
   empty.hidden = !!snapshot;
-  empty.textContent = busy ? '正在载入公开仓库…' : '从设置中关注所有者或刷新仓库列表。';
+  $('[data-empty-message]').textContent=busy?'正在载入公开仓库…':'打开 GitHub 公开仓库';
+  $<HTMLButtonElement>('[data-empty-open]').disabled=busy;
+  crumb.hidden=!path.length;
  }
 
+
+ function linkTarget(){
+  const {snapshot,baseline,difference}=s;
+  if(!snapshot)return;
+  return {snapshot:difference&&!difference.after&&baseline?baseline:snapshot,
+   path:difference?.path??current()?.path??'',
+   tree:difference?(difference.after??difference.before)?.type==='tree':current()?.kind!=='file'};
+ }
 
  // 只有仓库、提交、文件、正文模式或比较基准改变时才重新读取文件。
  // 换行和全屏仅更新显示，页内锚点可直接滚动到对应标题。
@@ -126,9 +143,18 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
     version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??''),animate,marks:s.baseline?s.marks:undefined});
  }
  function render(animate:boolean){updateToolbar();drawFile();drawNav(animate);}
- function bind(commands:{settings:()=>void;search:()=>void;endComparison:()=>void;escape:()=>void}){
-  repository.addEventListener('change',()=>actions.browseRepository(repository.value));
-  organization.addEventListener('change',()=>actions.browseOwner(organization.value));
+ function bind(commands:{settings:()=>void;search:()=>void;openRepository:()=>void;endComparison:()=>void;escape:()=>void}){
+  repository.addEventListener('change',()=>{if(repository.value)actions.browseRepository(repository.value);});
+  organization.addEventListener('change',()=>{if(organization.value)actions.browseOwner(organization.value);});
+  $('[data-open-repository]').onclick=$('[data-empty-open]').onclick=commands.openRepository;
+  $('[data-copy-link]').onclick=async()=>{
+   const target=linkTarget();
+   if(!target)return;
+   try{
+    await navigator.clipboard.writeText(readingLink({repo:target.snapshot.repository,commit:target.snapshot.commit,path:target.path}));
+    s.notice('已复制阅读链接。');
+   }catch(error){s.notice('无法复制阅读链接：'+errorMessage(error));}
+  };
   $('[data-reset]').onclick=()=>actions.followPath('');
   $('[data-close]').onclick=actions.closeFile;
   $('[data-source]').onclick=()=>{s.source=!s.source;drawFile();};

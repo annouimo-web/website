@@ -65,3 +65,6 @@
 .reader .reader-change-counts > .change-added{color:var(--reader-added)}
 .reader .reader-change-counts > .change-modified{color:var(--reader-modified)}
 .reader .reader-change-counts > .change-deleted{color:var(--reader-deleted)}
+
+.reader-placeholder{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.reader-placeholder button{font:inherit;color:var(--ann-text);background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);padding:6px 12px;cursor:pointer}

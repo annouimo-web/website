@@ -24,7 +24,7 @@ const breadcrumb = [
   <div class="reader-toolbar">
     <Topbar breadcrumb={breadcrumb} />
 
-    <div class="reader-context">
+    <div class="reader-context" data-context>
       {gitDemo ? (
         <>
           <strong>demo / reader</strong>
@@ -51,10 +51,12 @@ const breadcrumb = [
     <nav data-breadcrumb aria-label="工程路径" hidden></nav>
 
     <!-- 模拟预览只提供 Git 交互，不显示不可用的真实仓库操作。 -->
-    <!-- 待实现设计：“打开仓库”始终可用；打开后才提供“复制阅读链接”。空工作区也提供打开入口，不另建首页。 -->
+    <!-- “打开仓库”始终可用；打开后才提供“复制阅读链接”。空工作区也提供打开入口，不另建首页。 -->
     <div class="reader-actions">
       {!gitDemo && (
         <>
+          <button type="button" data-open-repository>打开仓库</button>
+          <button type="button" data-copy-link hidden>复制阅读链接</button>
           <a data-github hidden target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <button type="button" data-reset>根目录</button>
           <button type="button" data-search-open>路径搜索</button>
@@ -74,13 +76,15 @@ const breadcrumb = [
     <div class="reader-stage" data-stage>
       <Navigation />
       <Reading />
-      <div class="reader-placeholder" data-empty hidden></div>
+      <div class="reader-placeholder" data-empty hidden>
+        {!gitDemo && <><p data-empty-message></p><button type="button" data-empty-open>打开仓库</button></>}
+      </div>
     </div>
     <GitPanel demo={gitDemo} />
   </div>
 
   <footer class="reader-status meta">
-    <span data-status>正在载入公开仓库…</span>
+    <span data-status>{gitDemo ? "正在载入模拟数据…" : "尚未打开仓库"}</span>
     {gitDemo ? (
       <button type="button" data-demo-exit hidden>退出比较</button>
     ) : (

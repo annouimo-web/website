@@ -57,6 +57,11 @@ try {
   let liveTip = first, revoked = false, unavailable = false;
   const requests = [], historyRequests = [];
   const appUrl = process.env.READER_PREVIEW_URL || base + 'public/software/reader/';
+  const linked = (params={}) => {
+    const url=new URL(appUrl);
+    url.search=new URLSearchParams({repo,...params}).toString();
+    return url.href;
+  };
 
   if (process.env.READER_LIVE === '1') {
     // No routing or fixtures. Record the request cost and the API-reported quota.
@@ -67,7 +72,7 @@ try {
         quota.push([new URL(response.url()).pathname, response.status(), headers['x-ratelimit-limit'], headers['x-ratelimit-remaining']]);
       }
     });
-    await page.goto(appUrl);
+    await page.goto(linked({branch:'dev'}));
     await page.locator('[data-node="annouimo-web/website/README.md"]').first().click({ timeout: 25_000 });
     await page.locator('[data-file] .prose h1').waitFor();
     assert.equal(await page.locator('[data-file] .prose h1').first().textContent(), 'Website');
@@ -125,9 +130,50 @@ try {
     const waitText = (selector, text) => page.waitForFunction(([selector, text]) =>
       document.querySelector(selector)?.textContent?.includes(text), [selector, text]);
 
-    // 待实现设计：验证首次打开无请求、直接打开与恢复未关注仓库、指定版本及错误链接、关注变更和分享链接。
-    // 原有回归场景改为明确指定测试仓库和分支，不再依赖默认关注。
+    // 首次打开无请求；直接打开与恢复不依赖关注，错误链接不改变阅读目标。
+    const preferences=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')??'{}'));
     await page.goto(appUrl);
+    await page.locator('[data-empty]').waitFor({state:'visible'});
+    assert.equal(requests.length,0);
+    assert.deepEqual((await preferences()).owners??[],[]);
+    await page.goto(appUrl+'?branch=dev');
+    await waitText('[data-notice]','请输入 GitHub 仓库');
+    assert.equal(requests.length,0);
+    await page.locator('[data-empty-open]').click();
+    await page.getByLabel('仓库',{exact:true}).fill('https://github.com/'+repo);
+    await button('打开').click();
+    await waitText('[data-status]','main · 3333333');
+    assert.deepEqual((await preferences()).owners,[]);
+    await button('设置').click();
+    await page.getByLabel('关注所有者').fill('annouimo-web');
+    await button('关注').click();
+    await button('取消关注 annouimo-web').waitFor();
+    assert.equal((await preferences()).lastReading.commit,third);
+    await button('取消关注 annouimo-web').click();
+    await button('取消关注 annouimo-web').waitFor({state:'detached'});
+    assert.deepEqual((await preferences()).owners,[]);
+    assert.equal((await preferences()).lastReading.commit,third);
+    await page.getByLabel('website',{exact:true}).check();
+    await page.locator('[data-panel-close]').click();
+    assert.deepEqual((await preferences()).hidden,[repo]);
+    assert.equal(await page.locator('[data-single-repository]').textContent(),'website');
+    await page.goto(linked({branch:'does-not-exist'}));
+    await waitText('[data-notice]','找不到指定分支');
+    assert.equal((await preferences()).lastReading.commit,third);
+    await page.goto(linked({branch:'dev',commit:'4'.repeat(40)}));
+    await waitText('[data-notice]','404');
+    assert.equal((await preferences()).lastReading.commit,third);
+    await page.goto(linked({branch:'dev',commit:first,path:'src/missing.js'}));
+    await waitText('[data-notice]','找不到指定路径');
+    assert.equal((await preferences()).lastReading.path,'');
+    await page.goto(linked({branch:'dev',commit:first,path:'README.md'}));
+    await waitText('[data-file] h1','Fixed snapshot');
+    assert.equal((await preferences()).lastReading.path,'README.md');
+    await page.goto(appUrl);
+    await waitText('[data-file] h1','Fixed snapshot');
+    assert.deepEqual((await preferences()).owners,[]);
+    assert.match(await page.locator('[data-status]').textContent(),/dev · 1111111/);
+    // 原有回归场景从未关注仓库的恢复位置继续。
     // File types and compressed agents directories use distinct, local SVGs.
     const icon = path => page.locator('[data-node=' + JSON.stringify(repo + '/' + path) + ']:visible').first();
     await icon('README.md').waitFor();
@@ -236,6 +282,14 @@ try {
     await click(repo+'/src/legacy.js');
     await waitText('[data-file] .is-removed','const legacy');
     assert.ok((await page.locator('[data-github]').getAttribute('href')).endsWith('/blob/'+first+'/src/legacy.js'));
+    await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+    await button('复制阅读链接').click();
+    await waitText('[data-notice]','已复制阅读链接');
+    const share=new URL(await page.evaluate(()=>navigator.clipboard.readText()));
+    assert.equal(share.searchParams.get('repo'),repo);
+    assert.equal(share.searchParams.get('commit'),first);
+    assert.equal(share.searchParams.get('path'),'src/legacy.js');
+    assert.equal(new URL(page.url()).search,'');
     await click(repo+'/src/main.js');
     await waitText('[data-file] .is-added','new content');
 
@@ -279,7 +333,10 @@ try {
     await button('设置').click();
     await page.getByLabel('关注所有者').fill('octocat');
     await button('关注').click();
-    await waitText('[data-status]', 'octocat');
+    await button('取消关注 octocat').waitFor();
+    assert.ok((await preferences()).owners.includes('octocat'));
+    await page.locator('[data-panel-close]').click();
+    assert.notEqual(await page.locator('[data-status]').textContent(),'octocat');
 
     assert.deepEqual(errors, []);
     // Preview route reuses Reader components and must not use the GitHub API.

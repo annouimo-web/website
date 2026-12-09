@@ -1,6 +1,7 @@
 import { searchPaths } from '@annouimo-web/reader';
 import type { ReadingSession, Active } from './session';
-import { browseOwner } from './repositories';
+import { browseOwner, browseRepository } from './repositories';
+import { repositoryName } from './links';
 import { errorMessage, savePreferences } from './preferences';
 
 // 设置和路径搜索共用一个原生 dialog；会改变仓库的操作交给应用统一处理。
@@ -41,10 +42,26 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   void actions.run(work);
  }
 
- // 关注前先确认能读取公开仓库列表。取消关注、隐藏仓库和显示归档仓库都会更新本地设置。
+ // 用独立弹窗打开仓库，接受 GitHub 仓库主页地址或 owner/repository。
+ // 打开失败时保留原有阅读。
+ function showOpen() {
+  const body=panel('打开仓库');
+  const {wrapper,input}=field('仓库','https://github.com/owner/repository');
+  const form=document.createElement('form'),open=button('打开',()=>{});
+  open.type='submit';form.append(wrapper,open);body.append(form);
+  const feedback=message(body,'');feedback.setAttribute('role','status');
+  form.onsubmit=event=>{
+   event.preventDefault();
+   try{
+    const repo=repositoryName(input.value,true);
+    mutation(active=>browseRepository(s,repo,active,{repo}));
+   }catch(error){feedback.textContent=errorMessage(error);}
+  };
+  input.focus();
+ }
+
+ // 关注前先确认能读取公开仓库列表，只添加到名单，不切换仓库。
  // 清除缓存只影响 Core 中已下载的公开内容，不删除阅读设置。
- // 待实现设计：用独立弹窗打开仓库，接受 GitHub 仓库主页地址或 owner/repository。
- // 打开失败时保留原有阅读。设置中关注新的所有者时，只添加到名单，不切换仓库。
  function showSettings() {
   const {owner,repo,repos}=s;
   const body = panel('Reader 设置');
@@ -66,18 +83,14 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
     if (!form.isConnected || !dialog.open) return;
     if (!settings.owners.includes(target)) settings.owners.push(target);
     savePreferences(settings);
-    mutation(active => browseOwner(s,target, active));
+    actions.render();showSettings();
    } catch (error) { feedback.textContent = errorMessage(error); }
    finally { add.disabled = false; }
   };
   for (const item of settings.owners) {
    body.append(button('取消关注 ' + item, () => {
     s.unfollow(item);
-    if(item!==owner){actions.render();showSettings();return;}
-    mutation(async active=>{
-     if(settings.owners[0])await browseOwner(s,settings.owners[0],active);
-     else s.clearOwner();
-    });
+    actions.render();showSettings();
    }));
   }
   const archive = field('显示已归档仓库', '', 'checkbox');
@@ -85,7 +98,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   archive.input.onchange = () => {
    settings.archived = archive.input.checked;
    savePreferences(settings);
-   mutation(active => browseOwner(s,owner, active));
+   actions.render();
   };
   if (owner) body.append(archive.wrapper, button('刷新仓库列表', () => mutation(active => browseOwner(s,owner, active, true))));
   const visible = document.createElement('fieldset');
@@ -99,7 +112,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
     settings.hidden = settings.hidden.filter(value => value !== item.fullName);
     if (hidden.input.checked) settings.hidden.push(item.fullName);
     savePreferences(settings);
-    mutation(active => browseOwner(s,owner, active));
+    actions.render();
    };
    visible.append(hidden.wrapper);
   }
@@ -141,5 +154,5 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
 
 
  $('[data-panel-close]').onclick=()=>dialog.close();
- return {showSettings,showSearch,get open(){return dialog.open;}};
+ return {showOpen,showSettings,showSearch,get open(){return dialog.open;}};
 }
