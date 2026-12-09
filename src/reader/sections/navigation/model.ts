@@ -1,5 +1,6 @@
 import type { Snapshot } from '@annouimo-web/reader';
 
+/** 目录节点：压缩目录保留别名，因此任意原路径仍可定位。 */
 export type Node = {
   id: string;
   name: string;
@@ -10,8 +11,10 @@ export type Node = {
   muted?: boolean;
   aux?: boolean;
 };
+// 配置和锁文件仍可阅读，只在导航中紧凑呈现。
 const auxiliary = /^(\.gitignore|\.gitattributes|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|.*\.lock)$/;
 
+/** 将固定快照投影为导航树：目录优先；agents 弱化且不自动穿透。 */
 export function makeTree(repo: string, snapshot: Snapshot): Node[] {
   const [owner, name] = repo.split('/');
   const project: Node = { id: repo, name, kind: 'repo', path: '', children: [] };
@@ -65,6 +68,8 @@ export function getLevels(path: Node[]) {
     .map(node => ({ id: node.id, title: node.name, items: node.children }));
 }
 
+/** 窄屏阅读独占空间；宽屏优先保留逐级目录列，空间不足才压缩为树。
+ * 220px 为目录列宽、280px 为压缩树宽、700px 为阅读目标宽度。 */
 export function layout(width: number, count: number, reading: boolean, full: boolean) {
   if (!count || (reading && (full || width < 700))) return { cut: count, cols: 0, tree: false };
   if (width < 700) return { cut: count - 1, cols: 1, tree: false };

@@ -23,7 +23,7 @@
     "test:gallery-integration": "node --test scripts/agents/gallery-integration.test.mjs"
   },
   "dependencies": {
-    "@annouimo-web/reader": "github:annouimo-web/reader#09d217ac9fb351d9e5d26036b7da6e82687176d7",
+    "@annouimo-web/reader": "github:annouimo-web/reader#2ef018f783aa811103e6dab6459352fad4f81e22",
     "@astrojs/markdown-remark": "7.3.8",
     "@mdit/plugin-katex": "1.2.1",
     "astro": "7.4.11",

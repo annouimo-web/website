@@ -1,6 +1,6 @@
 import type { Reader, Branch, Commit } from '@annouimo-web/reader';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
-import { changeCountsElement, type ChangeCounts } from '../../agents/navigation';
+import { changeCountsElement, type ChangeCounts } from '../../navigation/agents/navigation';
 import { renderCommitGraph } from './graph';
 
 type Active = () => boolean;

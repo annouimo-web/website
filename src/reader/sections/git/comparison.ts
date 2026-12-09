@@ -1,6 +1,7 @@
 import { compare, type Snapshot, type TreeEntry } from '@annouimo-web/reader';
-import type { ChangeCounts, ChangeKind, NodeMark } from '../../agents/navigation';
+import type { ChangeCounts, ChangeKind, NodeMark } from '../navigation/agents/navigation';
 
+/** 目录显示两版本的路径并集；删除项仍可定位，目录统计按实际文件变化汇总。 */
 export function comparisonView(current:Snapshot, baseline?:Snapshot) {
   const changes=baseline?compare(baseline,current):[];
   const entries=new Map(current.entries.map(entry=>[entry.path,entry]));

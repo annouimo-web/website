@@ -1,9 +1,10 @@
 import type { Snapshot, TreeEntry } from '@annouimo-web/reader';
-import { makeTree, findPath, type Node } from '../../agents/model';
-import { mountNavigation, changeCountsElement } from '../../agents/navigation';
-import { comparisonView } from './comparison';
+import { makeTree, findPath, type Node } from '../../navigation/model';
+import { mountNavigation, changeCountsElement } from '../../navigation/agents/navigation';
+import { comparisonView } from '../comparison';
 import { renderCommitGraph } from './graph';
-import { FileView, fileKind } from '../../agents/content';
+import { FileView } from '../../reading/agents/content';
+import { fileKind } from '../../reading/reading';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
 
 // Only this design route uses synthetic data. No network or persistent settings.

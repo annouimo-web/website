@@ -1,0 +1,140 @@
+import type { ReadingSession } from '../session';
+import type { Node } from '../navigation/model';
+import type { AnnSelect } from '../../../shared/design/controls/agents/select';
+import { FileView } from '../reading/agents/content';
+import { fileKind, githubUrl } from '../reading/reading';
+import { mountNavigation } from '../navigation/agents/navigation';
+
+type Actions = {
+  select:(node:Node,fragment?:string)=>void;
+  followPath:(target:string,fragment?:string)=>boolean;
+  render:(animate?:boolean)=>void; closeFile:()=>void;
+  browseRepository:(target:string)=>void; browseOwner:(target:string)=>void;
+};
+
+export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Actions){
+ const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
+ const stage=$('[data-stage]'),reading=$('[data-reading]'),file=$('[data-file]');
+ const repository=$<AnnSelect>('#reader-repository'),organization=$<AnnSelect>('#reader-org');
+ const fileView=new FileView(file,actions.followPath);
+ const navigation=mountNavigation(root,actions.select);
+ let displayed='',lastWidth=0;
+ const current=()=>s.current;
+ function button(label:string,action:()=>void){
+  const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=action;return el;
+ }
+ function setChoices(key: string, control: AnnSelect, choices: {value: string; label: string}[], selected: string) {
+  const single = $('[data-single-' + key + ']');
+  $('[data-' + key + ']').hidden = choices.length <= 1;
+  single.hidden = choices.length !== 1;
+  single.textContent = choices[0]?.label ?? '';
+  const signature = JSON.stringify(choices);
+  if (typeof control.setOptions !== 'function') return;
+  if (control.dataset.signature !== signature) {
+   control.setOptions(choices, selected);
+   control.dataset.signature = signature;
+  } else if (control.value !== selected) control.value = selected;
+ }
+
+
+ function updateToolbar() {
+  const {path,settings,owner,repo,tracked,snapshot,baseline,difference,busy}=s;
+  const crumb = $('[data-breadcrumb]');
+  crumb.replaceChildren();
+  for (const node of path.filter(node => node.kind !== 'org')) {
+   if (crumb.childElementCount) {
+    const separator = document.createElement('span');
+    separator.textContent = '›';
+    separator.setAttribute('aria-hidden', 'true');
+    crumb.append(separator);
+   }
+   crumb.append(button(node.name, () => actions.select(node)));
+  }
+  crumb.scrollLeft = crumb.scrollWidth;
+  setChoices('org', organization, settings.owners.map(value => ({value,label:value})), owner);
+  setChoices('repository', repository, s.visibleRepos().map(item => ({value: item.fullName, label: item.fullName.split('/')[1]})), repo);
+  $('[data-tracked-label]').textContent=tracked;
+  const link = $<HTMLAnchorElement>('[data-github]');
+  link.hidden = !snapshot;
+  if (snapshot) {
+   const target = difference?.path ?? current()?.path;
+   const deleted = difference && !difference.after;
+   const tree = difference ? (difference.after ?? difference.before)?.type === 'tree' : current()?.kind !== 'file';
+   link.href = githubUrl(deleted && baseline ? baseline : snapshot, target, tree);
+  }
+  $('[data-status]').textContent = snapshot
+   ? repo + ' · ' + tracked + ' · ' + snapshot.commit.slice(0, 7)
+   : (owner || '公开仓库');
+  for (const selector of ['[data-reset]', '[data-search-open]']) {
+   $<HTMLButtonElement>(selector).disabled = busy || !snapshot;
+  }
+  const exit=$<HTMLButtonElement>('[data-compare-exit]');
+  exit.hidden=!baseline;exit.disabled=busy;
+  const empty = $('[data-empty]');
+  empty.hidden = !!snapshot;
+  empty.textContent = busy ? '正在载入公开仓库…' : '从设置中关注所有者或刷新仓库列表。';
+ }
+
+
+ function drawFile() {
+  const {repo,snapshot,baseline,difference,changes,full,source,wrap,anchor}=s;
+  const node = current();
+  const target = difference?.path ?? node?.path;
+  const open = !!snapshot && !!target && (node?.kind === 'file' || !!difference);
+  reading.hidden = !open;
+  reading.classList.toggle('is-full', full || stage.clientWidth < 700);
+  if (!open || !snapshot || !target) {
+   if (displayed) fileView.clear();
+   displayed = '';
+   return;
+  }
+  const kind = fileKind(target);
+  const entry = snapshot.entries.find(item => item.path === target) ?? difference?.before;
+  $('[data-filename]').textContent = target.split('/').at(-1) ?? target;
+  $('[data-filemeta]').textContent = target + (entry?.size === undefined ? '' : ' · ' + entry.size.toLocaleString() + ' B');
+  $('[data-source]').hidden = kind !== 'markdown' || !!difference;
+  $('[data-source]').textContent = source ? '预览' : '源码';
+  $('[data-diff]').hidden = !baseline || !changes.some(item => item.path === target) ||
+   (!!difference && (!difference.after || node?.path !== target));
+  $('[data-diff]').textContent = difference ? '正文' : '差异';
+  $('[data-wrap]').hidden = !difference && kind !== 'text' && !source;
+  $('[data-wrap]').textContent = wrap ? '不换行' : '换行';
+  $('[data-full]').textContent = full ? '退出全屏' : '全屏';
+  $('[data-full]').hidden = stage.clientWidth < 700;
+  file.classList.toggle('is-wrapped', wrap);
+  const key = JSON.stringify([repo, snapshot.commit, target, source, difference && baseline?.commit]);
+  if (key === displayed) {
+   if (anchor) fileView.scrollTo(anchor);
+  } else {
+   displayed = key;
+   void fileView.show(snapshot, target, source, difference && baseline ? { baseline, change: difference } : undefined, anchor);
+  }
+  s.anchor = undefined;
+ }
+
+
+ function drawNav(animate:boolean){
+  navigation({path:s.path,reading:s.current?.kind==='file'||!!s.difference,full:s.full,
+    version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??''),animate,marks:s.baseline?s.marks:undefined});
+ }
+ function render(animate:boolean){updateToolbar();drawFile();drawNav(animate);}
+ function bind(commands:{settings:()=>void;search:()=>void;endComparison:()=>void;escape:()=>void}){
+  repository.addEventListener('change',()=>actions.browseRepository(repository.value));
+  organization.addEventListener('change',()=>actions.browseOwner(organization.value));
+  $('[data-reset]').onclick=()=>actions.followPath('');
+  $('[data-close]').onclick=actions.closeFile;
+  $('[data-source]').onclick=()=>{s.source=!s.source;drawFile();};
+  $('[data-wrap]').onclick=()=>{s.wrap=!s.wrap;drawFile();};
+  $('[data-full]').onclick=()=>{s.full=!s.full;actions.render(true);};
+  $('[data-diff]').onclick=()=>{s.difference=s.difference?undefined:s.changes.find(change=>change.path===s.currentPath);actions.render(true);};
+  $('[data-settings-open]').onclick=commands.settings;
+  $('[data-search-open]').onclick=commands.search;
+  $('[data-compare-exit]').onclick=commands.endComparison;
+  root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)commands.escape();});
+  new ResizeObserver(()=>{
+   const width=stage.clientWidth;if(width===lastWidth)return;lastWidth=width;
+   drawFile();drawNav(true);
+  }).observe(stage);
+ }
+ return {render,bind};
+}

@@ -1,4 +1,4 @@
-import { getLevels, layout, type Node } from './model';
+import { getLevels, layout, type Node } from '../model';
 
 import { iconKind, nodeIcon } from './icons';
 

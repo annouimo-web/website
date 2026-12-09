@@ -52,7 +52,7 @@ const preview = process.env.WEBSITE_PAGES_PREVIEW === '1';
   </dialog>
 </div>
 <script>
-  import { mountReader } from './agents/reader';
+  import { mountReader } from './reader';
   import { mountGitDemo } from './git/agents/demo';
   document.querySelectorAll<HTMLElement>('[data-reader]').forEach(root => {
     if (root.hasAttribute('data-git-demo')) mountGitDemo(root);
