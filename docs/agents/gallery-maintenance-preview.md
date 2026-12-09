@@ -4,4 +4,4 @@
 
 当前仅模拟：使用独立虚构快照和预设结果，不写入浏览器的阅读记录、D1 或 GitHub；模拟提交哈希不是实际链接。输入只支持示例快照，模拟校验不替代 Gallery 运行时校验。真实接入时使用 GalleryAdmin 的 previewPlan/confirmPlan/backupNow，复用同一个界面，移除模拟示例控制；真实结果展示可访问的备份提交链接，所有错误及不确定状态按后端契约处理。差异中的作品名称应按当前和候选快照解析，保留 ID 辨别同名对象。清单 Markdown 解析遵循 Gallery 的引用规则；当前预览不加载原始 HTML 或远程资源。
 
-正式管理端仍未开放。前端设计审核后再由 Codex 集中接入 API，保持 GitHub Pages 模拟预览。
+正式管理端仍未开放。初版已获人工认可，细节优化延后；按 [联调交接](gallery-integration-handoff.md) 由 Codex 集中接入 API，保持 GitHub Pages 模拟预览。
