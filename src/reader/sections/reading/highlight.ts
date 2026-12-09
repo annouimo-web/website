@@ -45,6 +45,9 @@ async function createHighlighter() {
 }
 let highlighter: ReturnType<typeof createHighlighter> | undefined;
 
+// 待实现设计：将完整源码的高亮结果用于比较视图和注释阅读中展开的源码。
+// 先识别完整文件的语法，再按原有行或代码段取出高亮结果；
+// 不对零散差异行独立解析，不引入第二套高亮机制。
 // 源码和 Markdown 代码块先显示纯文本，再异步着色。
 // 维持原有 100,000 UTF-16 码元上限，并限制单行高亮长度为 2,000；
 // 不支持的语言、加载失败或着色异常均保留原文。

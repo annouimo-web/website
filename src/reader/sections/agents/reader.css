@@ -55,6 +55,10 @@
 .reader-reading-head .meta{font-size:11px}
 .reader-reading-actions{flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .reader-file{flex:1;min-height:0;overflow:auto;padding:18px 22px}
+/* 待实现设计：注释阅读接近普通文档，不呈现为一组折叠控件。
+   保留原始段落及缩进，展开代码自然插入正文；仅在交互时显示轻量反馈。
+   比较时新增、删除注释采用低饱和度差异提示；
+   注释未变而源码有变更时以细线提示，不添加重复说明文字。 */
 .reader-file .reader-prose{max-width:var(--ann-reading-width);margin-inline:auto;font-size:var(--ann-body-size);line-height:var(--ann-body-leading);overflow-wrap:anywhere}
 .reader-file img{max-width:100%;height:auto}
 .reader-file .reader-code{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
@@ -82,6 +86,9 @@
 .reader dialog input[type=checkbox]{order:-1}
 .reader-results{display:grid;gap:4px;min-width:0}
 .reader-results button{text-align:start;overflow-wrap:anywhere}
+/* 待实现设计：比较视图沿用普通源码的字体及语法配色。
+   增删通过行首 + / − 与适合明暗主题的柔和背景表达，不覆盖语法颜色；
+   未修改行与普通源码一致。 */
 .reader-diff{font-size:12px}
 .reader-diff .is-added{color:#18632d;background:#ddf4e4}
 .reader-diff .is-removed{color:#941f25;background:#fbe3e5}

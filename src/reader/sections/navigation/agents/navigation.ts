@@ -33,7 +33,11 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   el.dataset.iconKind=iconKind(n);
   el.querySelector('[data-icon]')!.innerHTML=nodeIcon(n);
   el.querySelector('[data-name]')!.textContent=n.name;
-  const mark = marks?.get(n.id);
+   // 待实现设计：只在当前可见导航的最低层级显示变更。
+  // 文件保留自己的增删改标记；折叠目录暂时显示其未展开的后代变更，
+  // 展开后提示下移到可见子节点，父目录不重复显示同一变更或统计。
+  // 压缩树与逐级目录列合在一起判断可见层级，Git 面板的全局统计不变。
+ const mark = marks?.get(n.id);
   if (typeof mark==='string') {
    el.dataset.change=mark;el.classList.add(tones[mark]);
    const label=document.createElement('span');label.className='reader-change-mark';label.textContent=mark;
