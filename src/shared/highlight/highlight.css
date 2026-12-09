@@ -1,0 +1,19 @@
+/* Astro 构建期使用 astro-code，Reader 运行时使用 shiki。
+   两者共用主题变量和网站背景；明暗模式随 color-scheme 自动切换。 */
+pre:is(.astro-code, .shiki) { background: var(--ann-hover) !important; }
+pre:is(.astro-code, .shiki), pre:is(.astro-code, .shiki) span {
+  color: light-dark(var(--ann-code-light, var(--shiki-light, var(--ann-text))), var(--ann-code-dark, var(--shiki-dark, var(--ann-text))));
+  font-style: var(--shiki-light-font-style, normal);
+  font-weight: var(--shiki-light-font-weight, normal);
+  text-decoration: var(--shiki-light-text-decoration, none);
+}
+/* 保留公共 GitHub 主题对暖色背景的对比度校准。 */
+pre:is(.astro-code, .shiki) span[style*="--shiki-light:#6a737d" i],
+pre:is(.astro-code, .shiki) span[style*="--shiki-light: #6a737d" i],
+pre:is(.astro-code, .shiki) span[style*="--shiki-light:#6e7781" i],
+pre:is(.astro-code, .shiki) span[style*="--shiki-light: #6e7781" i] { --ann-code-light: #535e68; }
+pre:is(.astro-code, .shiki) span[style*="--shiki-light:#d73a49" i],
+pre:is(.astro-code, .shiki) span[style*="--shiki-light: #d73a49" i] { --ann-code-light: #ad293b; }
+
+pre:is(.astro-code, .shiki) span[style*="--shiki-dark:#6a737d" i],
+pre:is(.astro-code, .shiki) span[style*="--shiki-dark: #6a737d" i] { --ann-code-dark: #aeb8c2; }

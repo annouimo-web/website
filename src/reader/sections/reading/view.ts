@@ -3,7 +3,7 @@
 import { resolvePath, type Snapshot } from '@annouimo-web/reader';
 import { readContent, githubUrl, extension, imageTypes, compareLines, type Comparison } from './reading';
 import { markdown, imageLoadMargin } from './markdown';
-import { highlightText, languageFor } from './highlight';
+import { highlightBlock } from './highlight';
 
 // 一个视图维护当前阅读任务、图片临时 URL、标题锚点及图片观察器；
 // 路径跳转交给外部阅读会话，不自行修改仓库或版本。
@@ -54,7 +54,7 @@ export class FileView {
       }
 
       // 普通阅读按类型呈现：图片用临时 URL；Markdown 渲染后可定位标题；
-      // 源码按扩展名尝试高亮，不支持时显示纯文本。
+      // 源码先显示纯文本，再按扩展名异步高亮；不支持或失败时仍保留原文。
       this.element.replaceChildren();
       if (content.kind === 'image') {
         const img = document.createElement('img');
@@ -68,13 +68,10 @@ export class FileView {
         const pre = document.createElement('pre');
         pre.className = 'reader-code';
         const code = document.createElement('code');
-        const text = content.text;
-        const lang = extension(path);
-        const rendered = highlightText(text, languageFor[lang] ?? lang);
-        if (rendered) code.innerHTML = rendered;
-        else code.textContent = text;
+        code.textContent = content.text;
         pre.append(code);
         this.element.append(pre);
+        void highlightBlock(pre, extension(path));
       }
     // 读取或渲染失败时提供错误信息及固定版本 GitHub 链接；
     // 已删除文件的比较链接指向基准版本。
@@ -120,6 +117,14 @@ export class FileView {
     this.bindSnapshotLinks(prose, snapshot, path);
     this.element.append(prose);
     this.observeSnapshotImages(prose, snapshot, path, generation);
+
+    // Markdown 先完成安全渲染，再按围栏指定的语言增强代码块；
+    // 无语言标记的代码块不猜测语法。
+    for (const pre of prose.querySelectorAll<HTMLPreElement>('pre')) {
+      const code = pre.querySelector('code');
+      const language = [...(code?.classList ?? [])].find(name => name.startsWith('language-'));
+      if (language) void highlightBlock(pre, language.slice('language-'.length));
+    }
   }
 
   // 页内链接定位标题，HTTP(S) 和 mailto 外链在新窗口打开。

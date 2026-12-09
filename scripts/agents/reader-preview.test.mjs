@@ -40,7 +40,8 @@ try {
   const repo = 'annouimo-web/website';
   const first = '1'.repeat(40), second = '2'.repeat(40), third = '3'.repeat(40);
   const files = {
-    readme: '# Fixed snapshot\n\n[Script](src/main.js) · [Unsafe](javascript:alert%281%29)\n\n![Diagram](assets/diagram.svg)\n\n$x^2$\n\n<script>window.fixtureScriptExecuted = true</script>',
+    readme: '# Fixed snapshot\n\n[Script](src/main.js) · [Unsafe](javascript:alert%281%29)\n\n![Diagram](assets/diagram.svg)\n\n$x^2$\n\n```astro\n---\nconst title: string = "Reader";\n---\n<h1>{title}</h1>\n```\n\n<script>window.fixtureScriptExecuted = true</script>',
+    astro: '---\n// Reader fixture\nconst title: string = "Reader";\n---\n<h1>{title}</h1>\n',
     svg: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"><script>window.fixtureSvgExecuted=true</script><rect width="80" height="20" fill="green"/></svg>',
     old: 'const version = "old content";\n',
     new: 'const version = "new content";\n',
@@ -94,8 +95,8 @@ try {
         [prefix + '/commits/' + first]: { sha: first, commit: { tree: { sha: 'one' } } },
         [prefix + '/commits/' + second]: { sha: second, commit: { tree: { sha: 'two' } } },
         [prefix + '/commits/' + third]: { sha: third, commit: { tree: { sha: 'one' } } },
-        [prefix + '/git/trees/one']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src', 'tree'), entry('src/main.js', 'old'), entry('src/legacy.js','legacy'), entry('snippet.html', 'other'), entry('notes', 'notes', 'tree'), entry('notes/agents', 'agents', 'tree'), entry('notes/agents/task.md', 'readme'), entry('data.csv', 'old'), entry('settings.toml', 'old'), entry('package-lock.json', 'old'), entry('.gitignore', 'old')] },
-        [prefix + '/git/trees/two']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src2', 'tree'), entry('src/main.js', 'new'), entry('src/diagnostics.js','added'), entry('snippet.html', 'other'), entry('notes', 'notes', 'tree'), entry('notes/agents', 'agents', 'tree'), entry('notes/agents/task.md', 'readme'), entry('data.csv', 'old'), entry('settings.toml', 'old'), entry('package-lock.json', 'old'), entry('.gitignore', 'old')] },
+        [prefix + '/git/trees/one']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src', 'tree'), entry('src/main.js', 'old'), entry('src/legacy.js','legacy'), entry('snippet.html', 'other'), entry('component.astro', 'astro'), entry('notes', 'notes', 'tree'), entry('notes/agents', 'agents', 'tree'), entry('notes/agents/task.md', 'readme'), entry('data.csv', 'old'), entry('settings.toml', 'old'), entry('package-lock.json', 'old'), entry('.gitignore', 'old')] },
+        [prefix + '/git/trees/two']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src2', 'tree'), entry('src/main.js', 'new'), entry('src/diagnostics.js','added'), entry('snippet.html', 'other'), entry('component.astro', 'astro'), entry('notes', 'notes', 'tree'), entry('notes/agents', 'agents', 'tree'), entry('notes/agents/task.md', 'readme'), entry('data.csv', 'old'), entry('settings.toml', 'old'), entry('package-lock.json', 'old'), entry('.gitignore', 'old')] },
       };
       if(pathname===prefix+'/commits'){
         const start=searchParams.get('sha'), pageNumber=Number(searchParams.get('page'));
@@ -144,6 +145,25 @@ try {
     assert.match(await page.locator('[data-file] img').getAttribute('src'), /^blob:/);
     assert.equal(await page.locator('[data-file] .katex').count(), 1);
     assert.equal(await page.locator('[data-file] script,[data-file] svg').count(), 0);
+    // Astro 围栏和独立文件都应高亮前置脚本，并在同一 DOM 中切换明暗颜色。
+    const verifyAstro = async () => {
+      const pre = page.locator('[data-file] pre.shiki').first();
+      await pre.waitFor({ timeout: 30_000 });
+      const keyword = pre.locator('span[style]').filter({ hasText: /^\s*const\s*$/ }).first();
+      await keyword.waitFor();
+      await page.emulateMedia({ colorScheme: 'light' });
+      const light = await keyword.evaluate(el => getComputedStyle(el).color);
+      await page.emulateMedia({ colorScheme: 'dark' });
+      const dark = await keyword.evaluate(el => getComputedStyle(el).color);
+      assert.notEqual(light, dark);
+      assert.match(await pre.textContent(), /const title: string/);
+      assert.equal(await pre.locator('h1').count(), 0);
+      await page.emulateMedia({ colorScheme: 'light' });
+    };
+    await verifyAstro();
+    await click(repo + '/component.astro');
+    await verifyAstro();
+    await click(repo + '/README.md');
     await page.getByRole('link', { name: 'Script' }).click();
     await waitText('[data-file] pre', 'old content');
     await button('全屏').click();
