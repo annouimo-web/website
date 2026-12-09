@@ -1,18 +1,6 @@
 name: Gallery integration
 
 on:
-  push:
-    branches: [dev]
-    paths:
-      - '.github/workflows/gallery-integration.yml'
-      - 'workers/**'
-      - 'wrangler.*.jsonc'
-      - 'scripts/agents/gallery-*'
-      - 'src/admin/**'
-      - 'src/public/**'
-      - 'src/shared/**'
-      - 'astro.config.mjs'
-      - 'package*.json'
   workflow_dispatch:
 
 permissions:

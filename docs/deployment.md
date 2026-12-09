@@ -2,6 +2,13 @@
 
 公开网站为 Astro 静态站点，部署对象为新建的 Workers Static Assets Worker `annouimo-website`（与 package.json 的 name 一致）。先用 workers.dev 地址验收，再切换 www.annouimo.com；保留旧 Worker annouimo-home 供回退。
 
+## 开发预览与发布前验证
+
+- `Website preview`：dev / feature/* 推送仅安装依赖、静态构建及发布 GitHub Pages。测试失败不得阻塞开发预览。
+- `Website release check`：正式发布候选提交按需运行，或在面向 main 的 PR 中触发。保留原预览工作流的单元测试、预览产物断言与浏览器测试，全部通过后再执行独立生产目标构建和 Worker dry-run；不发布生产。
+- `Gallery integration`：涉及 Gallery Worker/D1 的改动另按需进行隔离联调，不再随 dev 推送自动执行。
+- 正式发布前核对候选提交的检查结果，未通过不得批准合入 main。Cloudflare Workers Builds 仍由 main 触发，不改变生产配置；上述约定依靠人工批准，未配置 GitHub 必需状态检查。新增手动工作流须进入默认分支后才可从 Actions 手动选择运行，合入前可通过 PR 触发或本地运行相同测试。
+
 ## Workers Builds 设置
 
 | 项目 | 值 |
