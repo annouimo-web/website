@@ -1,7 +1,4 @@
-.design-preview { padding-block: 2rem 4rem; }
-.preview-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-bottom: 1.3rem; border-bottom: 1px solid var(--ann-border); }
-.brand { display: flex; align-items: center; gap: .65rem; font-weight: 650; }
-.brand svg { width: 40px; height: 40px; flex: none; }
+.preview-theme { display:flex; justify-content:flex-end; }
 .preview-section { margin-top: var(--ann-space-section); }
 .preview-section > h2 { margin-bottom: var(--ann-space-heading); }
 .preview-section > h1 + .meta, .preview-section > h2 + .meta { margin-block-start: var(--ann-space-heading); }

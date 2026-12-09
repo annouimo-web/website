@@ -1,0 +1,167 @@
+// 使用构建后的真实页面，在同一浏览器中走通清单、首页、详情和公开目录。
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
+import assert from 'node:assert/strict';
+const root=resolve('dist/preview');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{
+  try {
+    const url=new URL(req.url,'http://localhost');
+    if(!url.pathname.startsWith('/website/')) throw Error('outside preview');
+    let path=resolve(root,decodeURIComponent(url.pathname.slice('/website/'.length)));
+    if(path!==root&&!path.startsWith(root+'/')) throw Error('outside root');
+    if(url.pathname.endsWith('/')) path+='/index.html';
+    res.setHeader('Content-Type',mime[extname(path)]??'application/octet-stream');
+    res.end(await readFile(path));
+  } catch { res.statusCode=404; res.end('not found'); }
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port+'/website/';
+let browser;
+try {
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  // 两个独立应用入口使用相同主页组件，而非栏目内部顶栏。
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    await page.goto(base+'public/');
+    assert.equal(await page.locator('.home-identity h1').textContent(),'Annouimo');
+    const publicGeometry=await page.locator('.home').boundingBox();
+    const publicEntry=await page.locator('.home-entry').first().boundingBox();
+    await page.goto(base+'admin/');
+    assert.equal(await page.locator('.home-identity h1').textContent(),'管理端');
+    const adminGeometry=await page.locator('.home').boundingBox();
+    const adminEntry=await page.locator('.home-entry').first().boundingBox();
+    assert.equal(adminGeometry.x,publicGeometry.x);
+    assert.equal(adminGeometry.width,publicGeometry.width);
+    assert.equal(adminEntry.y,publicEntry.y);
+    assert.equal(adminEntry.width,publicEntry.width);
+    await page.getByRole('navigation',{name:'管理应用'}).getByRole('link',{name:'陈列室 作品与进度管理'}).click();
+    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'陈列室');
+  }
+  // 所有栏目共享单行顶栏；默认视图由面包屑返回。
+  async function checkTopbar(width,path) {
+    const geometry=await page.evaluate(()=>{
+      const crumbs=document.querySelector('.topbar-breadcrumb').getBoundingClientRect();
+      const navEl=document.querySelector('.topbar-navigation');
+      const nav=navEl.getBoundingClientRect();
+      const row=document.querySelector('.topbar-inner').getBoundingClientRect();
+      return {sameRow:Math.abs((crumbs.top+crumbs.bottom)/2-(nav.top+nav.bottom)/2)<2,
+        rightAligned:Math.abs(nav.right-row.right)<2, nonoverlap:crumbs.right<=nav.left+1,
+        itemsFit:navEl.scrollWidth<=navEl.clientWidth+2};
+    });
+    assert.deepEqual(geometry,{sameRow:true,rightAligned:true,nonoverlap:true,itemsFit:true},'navigation at '+width+' '+path);
+  }
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    await page.goto(base+'public/writing/');
+    let nav=page.getByRole('navigation',{name:'栏目导航'});
+    assert.deepEqual(await nav.getByRole('link').allTextContents(),['随笔','社会','个人经历','研究']);
+    assert.equal(await nav.locator('[aria-current]').count(),0);
+    await checkTopbar(width,'writing');
+    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'写作');
+    await nav.getByRole('link',{name:'随笔',exact:true}).click();
+    assert.equal(await nav.locator('[aria-current]').textContent(),'随笔');
+    await checkTopbar(width,'writing category');
+    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'随笔');
+    await page.getByRole('navigation',{name:'当前位置'}).getByRole('link',{name:'写作',exact:true}).click();
+    assert.equal(await nav.locator('[aria-current]').count(),0);
+    const first=page.locator('.publication-entry a').first();
+    await first.waitFor();
+    const articleTitle=await first.textContent();
+    await first.click();
+    assert.equal(await nav.locator('[aria-current="location"]').count(),1);
+    assert.equal(await page.locator('main article h1').textContent(),articleTitle);
+    await checkTopbar(width,'article');
+    await page.goto(base+'public/gallery/');
+    nav=page.getByRole('navigation',{name:'栏目导航'});
+    assert.equal(await nav.getByRole('button',{name:'全部',exact:true}).count(),0);
+    await checkTopbar(width,'public gallery');
+    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'陈列室');
+    const all=await page.locator('[data-work]:visible').count();
+    await nav.getByRole('button',{name:'图书',exact:true}).click();
+    assert.equal(await nav.locator('[aria-pressed="true"]').textContent(),'图书');
+    assert.ok(await page.locator('[data-work]:visible').count()<all);
+    await page.getByRole('navigation',{name:'当前位置'}).getByRole('link',{name:'陈列室',exact:true}).click();
+    assert.equal(await nav.locator('[aria-pressed="true"]').count(),0);
+    assert.equal(await page.locator('[data-work]:visible').count(),all);
+  }
+  // 管理页面的功能选择与具体对象保持独立。
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    for(const [path,active] of [['',null],['library/','作品库'],['collections/','清单'],['collections/example/','清单'],['work/?id=demo-02',null]]){
+      await page.goto(base+'admin/gallery/'+path);
+      const nav=page.getByRole('navigation',{name:'栏目导航'});
+      assert.deepEqual(await nav.getByRole('link').allTextContents(),['作品库','清单']);
+      await checkTopbar(width,path);
+      const selected=nav.locator('[aria-current]');
+      assert.equal(await selected.count(),active?1:0);
+      if(active) assert.equal(await selected.textContent(),active);
+      if(path.startsWith('work/')){
+        await page.waitForFunction(()=>document.querySelector('#gallery-object-crumb')?.textContent==='科学革命的结构');
+        assert.equal(await page.locator('#gallery-object-crumb').isVisible(),width>700);
+        assert.equal(await page.locator('[data-source-nav]').isVisible(),false);
+      }
+      const expectedTitle=path==='library/'?'作品库':path==='collections/'?'清单':path==='collections/example/'?'阅读清单示例':path.startsWith('work/')?'科学革命的结构':'陈列室';
+      assert.equal(await page.locator('main .page-heading h1:visible').textContent(),expectedTitle);
+    }
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'admin/gallery/');
+  await page.locator('progress-control[data-work-id="demo-02"] [data-cells] button').first().waitFor();
+  await page.getByRole('link',{name:'清单',exact:true}).click();
+  await page.getByRole('link',{name:'阅读清单示例'}).click();
+  await page.getByRole('link',{name:'物理世界奇遇记',exact:true}).first().click();
+  assert.equal(await page.locator('[data-start-form]').count(),0);
+  await page.locator('[data-start]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-feedback]').textContent==='已模拟开始');
+  await page.getByRole('link',{name:'陈列室',exact:true}).click();
+  const control=page.locator('progress-control[data-work-id="demo-03"]');
+  await control.locator('[data-position="3"]').click();
+  await page.waitForFunction(()=>document.querySelector('progress-control[data-work-id="demo-03"] [data-number]').textContent==='3');
+  await control.locator('[data-undo]').click();
+  await page.waitForFunction(()=>document.querySelector('progress-control[data-work-id="demo-03"] [data-number]').textContent==='0');
+  await control.locator('[data-position="3"]').click();
+  await control.getByRole('link',{name:'物理世界奇遇记'}).click();
+  await page.locator('[data-history] dd').first().waitFor();
+  assert.equal(await page.locator('[data-history] dd').first().textContent(),'3 章');
+  await page.goto(base+'public/gallery/');
+  const item=page.locator('[data-work]').filter({hasText:'物理世界奇遇记'});
+  await item.waitFor();
+  assert.match(await item.textContent(),/3 \/ 12 章/);
+  await page.goto(base+'admin/gallery/work/?id=demo-03');
+  await page.locator('[data-complete]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-feedback]').textContent.includes('已模拟完成'));
+  await page.goto(base+'admin/gallery/');
+  await page.locator('[data-simple-template]').waitFor({state:'attached'});
+  await page.locator('[data-home-works] article').filter({hasText:'物理世界奇遇记'}).getByText('✓ 已完成').waitFor();
+  await page.goto(base+'public/gallery/');
+  await item.waitFor();
+  assert.equal(await item.locator('.work-progress').isVisible(),false);
+  await page.goto(base+'admin/gallery/work/?id=demo-03');
+  await page.getByRole('button',{name:'移出首页',exact:true}).click();
+  await page.getByRole('button',{name:'再次开始',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('[data-feedback]').textContent==='已模拟开始');
+  assert.equal(await page.locator('[data-experiences] details').count(),2);
+  assert.equal(await page.getByRole('button',{name:'移出首页',exact:true}).count(),1);
+  await page.goto(base+'admin/gallery/');
+  await page.locator('progress-control[data-work-id="demo-03"]').waitFor();
+  assert.deepEqual(JSON.parse(await page.locator('progress-control[data-work-id="demo-03"]').getAttribute('data-scale')),{unit:'章',total:12});
+  assert.equal(await page.locator('progress-control[data-work-id="demo-03"] [data-number]').textContent(),'0');
+  await page.goto(base+'admin/gallery/work/?id=demo-07');
+  await page.getByRole('button',{name:'再次开始',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('[data-feedback]').textContent==='已模拟开始');
+  assert.equal(await page.getByRole('button',{name:'记录进度',exact:true}).count(),0);
+  await page.goto(base+'admin/gallery/');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('[data-reset]').click();
+  await page.goto(base+'public/gallery/');
+  await page.waitForFunction(()=>document.querySelector('[data-count]').textContent.includes('部作品'));
+  assert.equal(await item.count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('Gallery browser workflow passed');
+} finally { await browser?.close(); await new Promise(r=>server.close(r)); }

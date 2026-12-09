@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { currentProgress, startExperience, recordProgress, type DetailExperience } from './detail-model.ts';
+import { demoWorks } from '../../../../shared/gallery/agents/demo-data.ts';
+test('进度按作品计量，允许小数，不重复记录，不自动完成', () => {
+  const experience: DetailExperience = { startedAt:'2026-12-01', completedAt:null, records:[] };
+  const scale={unit:'章',total:15};
+  assert.equal(currentProgress(experience), null);
+  assert.equal(recordProgress(experience,scale,'7.5','2026-12-08'),true);
+  assert.equal(recordProgress(experience,scale,'7.5','2026-12-08'),false);
+  assert.equal(recordProgress(experience,scale,'16','2026-12-08'),false);
+  assert.equal(recordProgress(experience,scale,'15','2026-12-08'),true);
+  assert.equal(experience.completedAt,null);
+  experience.completedAt = '2026-12-09';
+  assert.equal(recordProgress(experience,scale,'12','2026-12-09'),false);
+});
+test('开始及再次开始自动加入首页，计量方式不变，旧经历保留', () => {
+  const work=structuredClone(demoWorks.find(w=>w.id==='demo-03')!);
+  assert.deepEqual(work.progressScale,{unit:'章',total:12});
+  assert.equal(startExperience(work,'2026-12-09'),true);
+  assert.equal(work.inHome,true);
+  assert.equal(startExperience(work,'2026-12-10'),false);
+  assert.equal(recordProgress(work.experiences[0],work.progressScale,'3','2026-12-09'),true);
+  work.experiences[0].completedAt='2026-12-10';
+  work.inHome=false;
+  assert.equal(startExperience(work,'2026-12-11'),true);
+  assert.equal(work.inHome,true);
+  assert.equal(work.experiences.length,2);
+  assert.equal(currentProgress(work.experiences[0]),3);
+  assert.equal(currentProgress(work.experiences[1]),null);
+  assert.deepEqual(work.progressScale,{unit:'章',total:12});
+  assert.equal('scale' in work.experiences[1],false);
+});
+test('允许未知总量及无计量方式；无计量也可开始',()=>{
+  const work=structuredClone(demoWorks.find(w=>w.id==='demo-07')!);
+  assert.equal(work.progressScale,null);
+  assert.equal(startExperience(work,'2026-12-09'),true);
+  const experience=work.experiences.at(-1)!;
+  assert.equal(recordProgress(experience,null,'1','2026-12-09'),false);
+  assert.equal(recordProgress(experience,{unit:'章',total:null},'999','2026-12-09'),true);
+});

@@ -30,6 +30,11 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           python -m pip install -r src/public/sections/writing/agents/requirements.txt
+      - name: Gallery progress unit tests
+        continue-on-error: true
+        run: node --test src/admin/sections/gallery/agents/progress.test.ts
+      - name: Gallery reference, detail and library tests
+        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts src/admin/sections/gallery/agents/demo-store.test.ts
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
@@ -60,8 +65,69 @@ jobs:
           assert (dist / "revision.txt").read_text().strip() == os.environ["GITHUB_SHA"]
           assert not (dist / "admin/writing/index.html").exists()
           assert not (dist / "public/admin/index.html").exists()
-          print(f"Verified preview entry, {len(items)} published routes, RSS and build info")
+          collection = (dist / "admin/gallery/collections/example/index.html").read_text()
+          import re
+          assert re.search(r'<strong>\s*<span\b[^>]*data-work-id="demo-01"[^>]*>', collection), "compiled work reference inside strong"
+          assert len(re.findall(r'data-work-id="demo-0[1-7]"', collection)) == 9
+          assert not (dist / "public/gallery/collections/example/index.html").exists()
+          detail = (dist / "admin/gallery/work/index.html").read_text()
+          assert "data-work-detail" in detail
+          assert not (dist / "public/gallery/work/index.html").exists()
+          home = (dist / "admin/gallery/index.html").read_text()
+          assert "data-progress-template" in home and "data-home-works" in home
+          assert "gallery-scenario" not in home
+          assert "/website/admin/gallery/collections/" in home
+          assert "/website/public/gallery/" in home
+          directory = (dist / "admin/gallery/collections/index.html").read_text()
+          assert "/website/admin/gallery/collections/example/" in directory
+          assert "/website/admin/gallery/collections/" in collection
+          boundary = (dist / "design/gallery-progress/index.html").read_text()
+          assert "gallery-scenario" in boundary and "progress-control" in boundary
+          assert not (dist / "public/gallery/collections/index.html").exists()
+          library = (dist / "admin/gallery/library/index.html").read_text()
+          assert "data-library" in library and "data-search" in library
+          assert re.search(r'<ann-select[^>]*id="library-type"', library)
+          assert re.search(r'<ann-select[^>]*id="library-experience"', library)
+          assert "<select" not in library
+          for page in (home, library, detail, collection, directory):
+              assert len(re.findall(r"<main\b", page)) == 1, "one shared main layout"
+              assert "topbar-inner" in page and "管理端" in page
+              assert "topbar-breadcrumb" in page and 'aria-label="栏目导航"' in page
+          assert "/website/admin/gallery/library/" in home
+          assert not (dist / "public/gallery/library/index.html").exists()
+          public_gallery = (dist / "public/gallery/index.html").read_text()
+          assert "data-public-gallery" in public_gallery and "work-index" in public_gallery
+          assert 'aria-label="栏目导航"' in public_gallery
+          assert "data-nav-value" in public_gallery and "gallery-filters" not in public_gallery
+          assert "gallery-root-crumb" in public_gallery
+          for route in ("public/writing", "public/writing/blog", "public/writing/society", "public/writing/about", "public/writing/research", "design"):
+              html = (dist / route / "index.html").read_text()
+              assert 'aria-label="栏目导航"' in html, route
+              assert len(re.findall(r"<main\b", html)) == 1, route
+          for item in items:
+              path = urlsplit(item.findtext("link")).path
+              html = (dist / path.removeprefix("/website/") / "index.html").read_text()
+              assert 'aria-label="栏目导航"' in html
+          for route in ("public", "admin"):
+              html = (dist / route / "index.html").read_text()
+              assert all(name in html for name in ("home-identity", "home-sections", "home-entry-description")), route
+              assert "topbar-inner" not in html, route
+          assert "/website/admin/gallery/" in (dist / "admin/index.html").read_text()
+          for route in ("admin/gallery", "admin/gallery/library", "admin/gallery/collections", "public/gallery", "public/writing", "public/writing/blog", "public/software", "public/research", "design", "design/gallery-progress"):
+              html = (dist / route / "index.html").read_text()
+              assert "page-heading" in html and "navigation-title" not in html, route
+          assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery
+          assert "物理世界奇遇记" not in public_gallery and "月亮与六便士" not in public_gallery
+          assert "科学革命的结构" in public_gallery and "海底两万里" in public_gallery
+          assert "2026-12-01" not in public_gallery
+          assert "/website/public/gallery/" in (dist / "public/index.html").read_text()
+          print(f"Verified preview entry, {len(items)} published routes, RSS, build info and compiled collection")
           PY
+      - name: Website navigation and Gallery browser integration
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          node scripts/agents/gallery-preview.test.mjs
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
         with:

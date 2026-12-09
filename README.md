@@ -5,7 +5,9 @@ Annouimo 网站的统一前端工程。公开页面静态生成，内容与独�
 - [预览总入口](https://annouimo-web.github.io/website/) · [公开网站](https://annouimo-web.github.io/website/public/) · [管理端](https://annouimo-web.github.io/website/admin/) · [写作](https://annouimo-web.github.io/website/public/writing/) · [设计](https://annouimo-web.github.io/website/design/) · [构建版本](https://annouimo-web.github.io/website/build-info.json)
 - [网站重构总纲](https://github.com/annouimo-web/.github/blob/main/docs/architecture.md) · [协作约定](https://github.com/annouimo-web/.github/blob/main/docs/collaboration.md)
 
-当前：主页、共享页面结构、写作完整归档与真实内容导入。软件和研究暂为占位，陈列室临时链接至旧站。Pages 预览入口、公开站、管理端与设计预览分开，管理端暂为占位；下一步共同设计陈列室页面。
+当前：主页、共享页面结构、写作归档及真实内容导入已完成；软件与研究暂为占位。陈列室公开目录、管理首页、作品库、清单及作品详情的第一轮前端设计已通过人工审核和浏览器测试。预览使用共享虚构数据及浏览器本地存储，支持开始、再次开始、记录进度、撤销、完成及首页维护；作品统一持有计量方式。正式公开站仍链接旧陈列室，管理端不连接真实数据。
+
+陈列室前端本阶段收尾，后续由 [Gallery](https://github.com/annouimo-web/gallery) 独立建设 D1、业务接口及备份恢复。后端验证后再接入 Website；GitHub Pages 保持模拟数据，供其他栏目的前端开发继续使用。
 
 日常开发以 `dev` 为集成分支；`dev` 与 `feature/*` 推送均构建并发布到同一 GitHub Pages 预览，入口显示当前分支及提交。重要阶段经人工确认后合入 `main`。正式公开站沿用 Cloudflare Workers Builds；管理端独立 Worker 待实现，不部署占位应用。[部署说明](docs/deployment.md)。
 

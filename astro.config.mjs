@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
-import markdown from './src/shared/markdown/agents/config.mjs';
+import createMarkdownConfig from './src/shared/markdown/agents/config.mjs';
+import remarkWorkReference from './src/admin/sections/gallery/agents/remark-work-reference.mjs';
 
 // 三个源码目标：正式公开站、独立管理端、仅供开发使用的预览入口。
 const target = process.env.WEBSITE_TARGET || 'public';
@@ -14,7 +15,10 @@ const output = isPreview
 
 export default defineConfig({
   output: 'static',
-  markdown,
+  // 作品引用只在管理端构建时启用，不改变公开文章语义。
+  markdown: createMarkdownConfig({
+    remarkPlugins: target === 'admin' ? [remarkWorkReference] : [],
+  }),
   srcDir: './src/' + target,
   publicDir: './src/' + target + '/assets',
   outDir: output,

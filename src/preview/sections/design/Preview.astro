@@ -1,12 +1,10 @@
 ---
-import Mark from './mark.svg';
+import Mark from '../../../shared/design/mark.svg';
 import MarkdownExample, { getHeadings } from './agents/example.md';
 import 'katex/dist/katex.min.css';
-import Select from './agents/Select.astro';
-import './theme.css';
-import './agents/base.css';
-import './agents/prose.css';
-import './agents/controls.css';
+import Select from '../../../shared/design/controls/Select.astro';
+import '../../../shared/design/content/agents/prose.css';
+import '../../../shared/design/controls/controls.css';
 import './agents/preview.css';
 
 const headings = getHeadings().filter(heading => heading.depth === 2);
@@ -21,9 +19,8 @@ const entries = [
   { title: '一致连续：从图像到定义', category: '讲义', date: '2026-11-21' },
 ];
 ---
-<main id="top" class="reading-width design-preview">
-  <header class="preview-header">
-    <span class="brand"><Mark aria-hidden="true" /> Annouimo</span>
+<div id="top" class="design-preview">
+  <div class="preview-theme">
     <Select
       id="preview-theme"
       label="主题"
@@ -34,10 +31,10 @@ const entries = [
         { value: 'dark', label: '深色' },
       ]}
     />
-  </header>
+  </div>
 
   <section class="preview-section">
-    <h1>公共视觉设计</h1>
+    <h2>公共视觉设计</h2>
     <p class="meta">恢复基线 · 使用真实主题与基础样式 · 非正式首页</p>
     <ul class="swatches">
       {swatches.map(([label, token]) => (
@@ -98,11 +95,12 @@ const entries = [
     <MarkdownExample />
   </article>
   <footer class="preview-footer meta"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/revision.txt`}>当前预览对应提交</a></footer>
-</main>
+</div>
 
 <script>
-  const theme = document.querySelector<HTMLElement>('#preview-theme');
+  import type { AnnSelect } from '../../../shared/design/controls/agents/select';
+  const theme = document.querySelector<AnnSelect>('#preview-theme');
   theme?.addEventListener('change', () => {
-    document.documentElement.style.colorScheme = theme.dataset.value === 'system' ? 'light dark' : (theme.dataset.value ?? 'light dark');
+    document.documentElement.style.colorScheme = theme.value === 'system' ? 'light dark' : (theme.value ?? 'light dark');
   });
 </script>

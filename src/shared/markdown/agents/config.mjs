@@ -20,14 +20,18 @@ function rehypeTableScroll() {
   return visit;
 }
 
-export default {
-  processor: unified({
-    remarkPlugins: [remarkMath, remarkCallouts],
-    rehypePlugins: [rehypeKatex, rehypeTableScroll],
-  }),
-  syntaxHighlight: 'shiki',
-  shikiConfig: {
-    themes: { light: 'github-light', dark: 'github-dark' },
-    defaultColor: false,
-  },
-};
+// 业务扩展由构建入口传入；公共模块不依赖具体栏目。
+export default function createMarkdownConfig({ remarkPlugins = [] } = {}) {
+  return {
+    processor: unified({
+      remarkPlugins: [remarkMath, remarkCallouts, ...remarkPlugins],
+      rehypePlugins: [rehypeKatex, rehypeTableScroll],
+    }),
+    syntaxHighlight: 'shiki',
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: false,
+    },
+  };
+}
+
