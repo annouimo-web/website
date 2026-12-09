@@ -13,3 +13,7 @@
 ## 第三轮布局试验
 
 公共 Select 统一为无边框触发按钮，不引入样式变体；弹层仍有边界，按左侧锚定并根据视口调整位置与上下方向。Reader 独立选择组织、仓库、分支，单一候选以文本显示；按组织记忆仓库，按仓库记忆浏览节点。桌面将品牌顶栏与操作区合并，窄屏换行，取消可见列标题。影响范围包括 Reader、管理端作品库、设计预览主题及陈列室进度设计场景，保留已有选择逻辑。
+
+## 阶段认可与交接
+
+研究者已认可整体布局，余下为使用细节；决定先接入真实 GitHub 数据，再按实际体验迭代。当前固定快照原型为前端基线，不是最终产品。对应原型提交 5817e1ddfa67e65cfb4597949c73eadda99ceaed 的构建、浏览器集成测试和 Pages 部署已通过（[运行记录](https://github.com/annouimo-web/website/actions/runs/48248116710)）。Core 归 [reader](https://github.com/annouimo-web/reader/tree/dev/core)，当前设计见 [design.md](https://github.com/annouimo-web/reader/blob/dev/core/docs/design.md)。接口尚未确定，暂不接入真实数据，不重复维护前端设计文档。
