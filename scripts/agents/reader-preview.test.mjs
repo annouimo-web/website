@@ -11,7 +11,7 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => errors.push(error.stack || error.message));
   const base = 'http://127.0.0.1:' + server.address().port + '/website/';
   const repo = 'annouimo-web/website';
   const first = '1'.repeat(40), second = '2'.repeat(40);
@@ -170,10 +170,14 @@ try {
     const git = page.locator('[data-git-panel]');
     await git.waitFor();
     await git.locator('[data-commit="d400001"]').click();
+    assert.equal(await git.locator('[data-commit="d400001"]').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(errors, []);
     assert.match(await page.locator('[data-status]').textContent(), /d900001/);
     await git.getByRole('button', {name:'阅读此版本', exact:true}).click();
     assert.match(await page.locator('[data-status]').textContent(), /d400001/);
     await git.locator('[data-commit="d900001"]').click();
+    assert.equal(await git.locator('[data-commit="d900001"]').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(errors, []);
     await git.getByRole('button', {name:'阅读此版本', exact:true}).click();
     await git.getByRole('button', {name:'比较基准与当前', exact:true}).click();
     await git.getByRole('button', {name:'关闭 Git 面板'}).click();

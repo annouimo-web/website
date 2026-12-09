@@ -71,7 +71,7 @@ export function mountGitDemo(root:HTMLElement){
   function setPanel(open:boolean){panel.hidden=!open;$('[data-git-toggle]').setAttribute('aria-expanded',String(open));}
   function graph(){
     const container=$('[data-git-history]'), scroll=container.scrollTop;
-    const graph=document.createElement('div');graph.className='git-graph';
+    const graphElement=document.createElement('div');graphElement.className='git-graph';
     const svg=svgElement('svg',{width:64,height:rowHeight*commits.length,viewBox:'0 0 64 '+rowHeight*commits.length,'aria-hidden':'true'});
     for(const [i,c] of commits.entries())for(const p of c.parents){
       const j=commits.findIndex(v=>v.id===p), parent=commits[j];
@@ -89,9 +89,9 @@ export function mountGitDemo(root:HTMLElement){
       for(const [name,id] of Object.entries(refs))if(id===c.id)label(name,'git-ref');
       if(c.id===current)label('阅读中','git-current');
       if(c.id===baselines[tracked])label('基准','git-base');
-      button.append(title,meta);button.onclick=()=>{selected=c.id;renderPanel();graph();container.querySelector<HTMLElement>('[data-commit="'+c.id+'"]')?.focus({preventScroll:true});};graph.append(button);
+      button.append(title,meta);button.onclick=()=>{selected=c.id;renderPanel();graph();container.querySelector<HTMLElement>('[data-commit="'+c.id+'"]')?.focus({preventScroll:true});};graphElement.append(button);
     }
-    graph.append(svg);container.replaceChildren(graph);container.scrollTop=scroll;
+    graphElement.append(svg);container.replaceChildren(graphElement);container.scrollTop=scroll;
   }
   function renderPanel(){
     $('[data-git-selected]').textContent=selected;
