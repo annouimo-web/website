@@ -1,11 +1,6 @@
 import { getLevels, layout, type Node } from './model';
 
-const icons:Record<string,string>={
- org:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M3 14V2h10v12M1 14h14M6 5h1m2 0h1M6 8h1m2 0h1M7 14v-3h2v3"/></svg>',
- repo:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M3 2h10v12H4a2 2 0 0 1-2-2V4a2 2 0 0 1 1-2ZM3 11h10M5 5h5"/></svg>',
- dir:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1.5 4h5l2 2h6v7H1.5z" stroke-linejoin="round"/></svg>',
- file:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M4 1.5h5l4 4v9H4zM9 2v4h4M6 9h5M6 11h4"/></svg>'
-};
+import { iconKind, nodeIcon } from './icons';
 
 type View = { path: Node[]; reading: boolean; full: boolean; version?: string; animate: boolean };
 
@@ -19,7 +14,8 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
  function makeNode(n:Node,depth=0,compressed=false){
   const el=$<HTMLTemplateElement>('[data-node-template]').content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
   el.dataset.node=n.id;el.title=n.name;el.style.setProperty('--depth',String(depth));
-  el.querySelector('[data-icon]')!.innerHTML=icons[n.kind];
+  el.dataset.iconKind=iconKind(n);
+  el.querySelector('[data-icon]')!.innerHTML=nodeIcon(n);
   el.querySelector('[data-name]')!.textContent=n.name;
   el.querySelector('[data-arrow]')!.textContent=n.kind==='file'?'':compressed&&path.some(p=>p.id===n.id)?'⌄':'›';
   el.classList.toggle('is-muted',!!n.muted);

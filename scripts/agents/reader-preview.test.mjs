@@ -68,8 +68,8 @@ try {
         [prefix + '/commits/' + first]: { sha: first, commit: { tree: { sha: 'one' } } },
         [prefix + '/commits/' + second]: { sha: second, commit: { tree: { sha: 'two' } } },
         [prefix + '/commits']: [{ sha: second, commit: { message: 'Second revision' } }, { sha: first, commit: { message: 'First revision' } }],
-        [prefix + '/git/trees/one']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src', 'tree'), entry('src/main.js', 'old'), entry('snippet.html', 'other')] },
-        [prefix + '/git/trees/two']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src2', 'tree'), entry('src/main.js', 'new'), entry('snippet.html', 'other')] },
+        [prefix + '/git/trees/one']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src', 'tree'), entry('src/main.js', 'old'), entry('snippet.html', 'other'), entry('notes', 'notes', 'tree'), entry('notes/agents', 'agents', 'tree'), entry('notes/agents/task.md', 'readme'), entry('data.csv', 'old'), entry('settings.toml', 'old'), entry('package-lock.json', 'old'), entry('.gitignore', 'old')] },
+        [prefix + '/git/trees/two']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src2', 'tree'), entry('src/main.js', 'new'), entry('snippet.html', 'other'), entry('notes', 'notes', 'tree'), entry('notes/agents', 'agents', 'tree'), entry('notes/agents/task.md', 'readme'), entry('data.csv', 'old'), entry('settings.toml', 'old'), entry('package-lock.json', 'old'), entry('.gitignore', 'old')] },
       };
       const blob = pathname.startsWith(prefix + '/git/blobs/') ? files[pathname.split('/').at(-1)] : undefined;
       const data = blob ? { encoding: 'base64', content: Buffer.from(blob).toString('base64') } : paths[pathname];
@@ -86,6 +86,19 @@ try {
       document.querySelector(selector)?.textContent?.includes(text), [selector, text]);
 
     await page.goto(appUrl);
+    // File types and compressed agents directories use distinct, local SVGs.
+    const icon = path => page.locator('[data-node=' + JSON.stringify(repo + '/' + path) + ']:visible').first();
+    await icon('README.md').waitFor();
+    for (const [path, kind] of [
+      ['README.md', 'markdown'], ['notes/agents', 'agents'], ['assets', 'dir'],
+      ['snippet.html', 'web'], ['data.csv', 'table'], ['settings.toml', 'data'],
+      ['package-lock.json', 'lock'], ['.gitignore', 'git'],
+    ]) {
+      assert.equal(await icon(path).getAttribute('data-icon-kind'), kind);
+      assert.equal(await icon(path).locator('[data-icon] svg').count(), 1);
+    }
+    await click(repo + '/src');
+    assert.equal(await icon('src/main.js').getAttribute('data-icon-kind'), 'javascript');
     await click(repo + '/README.md');
     await waitText('[data-file] h1', 'Fixed snapshot');
     await page.waitForFunction(() => document.querySelector('[data-file] img')?.naturalWidth === 80);
