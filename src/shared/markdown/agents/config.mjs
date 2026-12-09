@@ -1,3 +1,6 @@
+// 待实现设计：将 Shiki 明暗主题配置抽至 shared 的公共高亮模块，
+// Astro 构建期与 Reader 运行时共用配置，不统一两者的高亮调用流程。
+
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';

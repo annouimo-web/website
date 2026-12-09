@@ -46,6 +46,9 @@
 .prose .katex { font-size: 1.05em; }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; margin: .85rem 0; }
 .prose .katex-display > .katex { width: max-content; min-width: 100%; }
+/* 待实现设计：将高亮配色及背景适配样式抽至 shared 公共高亮样式，
+   同时覆盖公开站代码块及 Reader 源码、Markdown 代码块。
+   明暗主题跟随网站主题，不维护 Reader 专用配色。 */
 /* Shiki emits both token colors. CSS color-scheme follows the manual theme. */
 .prose pre.astro-code { background: var(--ann-hover) !important; }
 .prose .astro-code, .prose .astro-code span {
