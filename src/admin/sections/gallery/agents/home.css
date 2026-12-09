@@ -1,0 +1,11 @@
+.gallery-home [hidden] { display: none !important; }
+.gallery-work { padding-block:.85rem; }
+.gallery-work + .gallery-work { border-top:1px solid var(--ann-border); }
+.gallery-preview { border-top:1px solid var(--ann-border); padding-top:1rem; margin-top:1.5rem; }
+.gallery-preview p { margin:.5rem 0 0; }
+
+
+.gallery-simple { display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; }
+.gallery-simple h2 { margin:0; font-size:1.1rem; overflow-wrap:anywhere; }
+
+.gallery-home-order { display:flex; justify-content:flex-end; gap:.4rem; }

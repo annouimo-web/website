@@ -1,0 +1,34 @@
+---
+import Page from '../../../shared/design/layout/Page.astro';
+import Heading from '../../../shared/design/layout/Heading.astro';
+import { writingNavigation } from './navigation';
+import { articles, categories, writing, type Category } from './index';
+interface Props { category?: Category; }
+const { category } = Astro.props;
+const entries = category ? articles.filter(article => article.category === category) : articles;
+const years = [...new Set(entries.map(article => article.date.slice(0, 4)))];
+const title = category ? categories[category] : writing.name;
+---
+<Page {...writingNavigation(category)} {title}>
+  <Heading title={title} />
+  {years.map(year => (
+    <section class="year-group" aria-labelledby={`year-${year}`}>
+      <h2 id={`year-${year}`} class="year">{year}</h2>
+      <ul class="publication-list">
+        {entries.filter(article => article.date.startsWith(year)).map(article => (
+          <li class="publication-entry">
+            <a href={article.href}>{article.title}</a>
+            <span class="meta">{!category && <>{categories[article.category]} · </>}<time datetime={article.date}>{article.date.slice(5)}</time></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  {!entries.length && <p class="meta">暂无已发布文章。</p>}
+  {!category && <a slot="footer" href={writing.href + "index.xml"}>RSS</a>}
+</Page>
+<style>
+  .year-group + .year-group { margin-block-start: var(--ann-space-section); }
+  .year { font-size: var(--ann-subheading-size); font-weight: var(--ann-heading-weight); color: var(--ann-muted); }
+  .publication-list { margin-block: 0; }
+</style>

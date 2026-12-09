@@ -1,0 +1,4 @@
+/* Gallery 的普通进度条：两个页面共享视觉及减少动态效果的偏好。 */
+.gallery-progress-bar { height:3px; background:var(--ann-border); overflow:hidden; border-radius:2px; }
+.gallery-progress-bar > span { display:block; height:100%; background:var(--ann-accent); transition:width 200ms ease; }
+@media(prefers-reduced-motion:reduce) { .gallery-progress-bar > span { transition:none; } }

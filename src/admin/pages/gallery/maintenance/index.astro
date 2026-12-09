@@ -1,0 +1,12 @@
+---
+import { galleryNavigation } from '../../../sections/gallery/navigation';
+import Page from '../../../../shared/design/layout/Page.astro';
+import Heading from '../../../../shared/design/layout/Heading.astro';
+import Maintenance from '../../../sections/gallery/Maintenance.astro';
+export const prerender = true;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Page {...galleryNavigation(base,'maintenance')} title="维护" noindex>
+  <Heading title="维护" />
+  <Maintenance />
+</Page>

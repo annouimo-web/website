@@ -1,0 +1,18 @@
+---
+import '../../../shared/design/content/agents/prose.css';
+import 'highlight.js/styles/github.css';
+import 'katex/dist/katex.min.css';
+---
+<section class="reader-reading" data-reading aria-label="文件阅读" hidden>
+  <header class="reader-reading-head">
+    <div><strong data-filename></strong><div class="meta" data-filemeta></div></div>
+    <div class="reader-reading-actions">
+      <button type="button" data-diff hidden>差异</button>
+      <button type="button" data-source hidden>源码</button>
+      <button type="button" data-wrap hidden>换行</button>
+      <button type="button" data-full>全屏</button>
+      <button type="button" data-close aria-label="关闭文件">关闭</button>
+    </div>
+  </header>
+  <div class="reader-file" data-file tabindex="0"></div>
+</section>

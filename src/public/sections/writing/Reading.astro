@@ -1,0 +1,18 @@
+---
+import { writingNavigation } from './navigation';
+import Page from '../../../shared/design/layout/Page.astro';
+import Article from '../../../shared/design/content/Article.astro';
+import { type ArticleEntry } from './index';
+interface Props { article: ArticleEntry; }
+const { article } = Astro.props;
+const { Content } = article;
+---
+<Page {...writingNavigation(article.category,article.title)} title={article.title}>
+  <Article title={article.title} headings={article.getHeadings()}>
+    <Fragment slot="meta">
+      <time datetime={article.date}>{article.date}</time>
+    </Fragment>
+    {article.description && <Fragment slot="description">{article.description}</Fragment>}
+    <Content />
+  </Article>
+</Page>

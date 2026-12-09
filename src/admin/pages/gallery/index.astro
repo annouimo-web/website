@@ -1,0 +1,13 @@
+---
+import { galleryNavigation } from '../../sections/gallery/navigation';
+import Page from '../../../shared/design/layout/Page.astro';
+import Heading from '../../../shared/design/layout/Heading.astro';
+import Home from '../../sections/gallery/Home.astro';
+
+export const prerender = true;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Page {...galleryNavigation(base,'home')} title="陈列室" noindex>
+  <Heading title="陈列室" />
+  <Home />
+</Page>

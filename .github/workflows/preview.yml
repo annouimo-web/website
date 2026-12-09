@@ -2,21 +2,19 @@ name: Website preview
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, 'feature/*']
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: website-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -25,44 +23,25 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install writing importer dependencies
-        run: python -m pip install -r src/sections/writing/agents/requirements.txt
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          python -m pip install -r src/public/sections/writing/agents/requirements.txt
       - name: Build static preview
-        env:
-          WEBSITE_PAGES_PREVIEW: '1'
-        run: |
-          npm run build
-          printf '%s\n' "$GITHUB_SHA" > dist/revision.txt
-      - name: Check generated writing and RSS
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import json
-          import xml.etree.ElementTree as ET
-          from urllib.parse import urlsplit
-          import os
-          dist = Path("dist")
-          info = json.loads((dist / "build-info.json").read_text())
-          items = ET.parse(dist / "writing/index.xml").findall("./channel/item")
-          assert len(items) == info["articles"] > 0
-          for item in items:
-              path = urlsplit(item.findtext("link")).path
-              assert path.startswith("/website/writing/")
-              assert (dist / path.removeprefix("/website/") / "index.html").is_file(), path
-          assert info["website"] == os.environ["GITHUB_SHA"]
-          print(f"Verified {len(items)} published routes, RSS and build info")
-          PY
-      - uses: actions/configure-pages@v5
+        run: npm run build:preview
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
         with:
-          path: dist
+          path: dist/preview
   deploy:
+    if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages

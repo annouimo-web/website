@@ -1,0 +1,50 @@
+name: Gallery integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  local-integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: website
+      - uses: actions/checkout@v6
+        with:
+          repository: annouimo-web/gallery
+          ref: a14d4f952c484c5406d7aa9b63e741b096378377
+          path: gallery
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and build Gallery
+        working-directory: gallery
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Build separate Website targets
+        run: |
+          npm ci --no-audit --no-fund
+          python -m pip install -r src/public/sections/writing/agents/requirements.txt
+          npm run build:public
+          npm run build:admin
+          npm run build:preview
+          npm run build:workers
+      - name: Browser tests with local Workers and D1
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:gallery-integration

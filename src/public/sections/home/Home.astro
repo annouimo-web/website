@@ -1,0 +1,15 @@
+---
+import Site from '../../../shared/design/layout/Site.astro';
+import Home from '../../../shared/design/layout/Home.astro';
+import { sections, sitePath } from '../index';
+const entries=sections.map(section=>({
+  name:section.name,
+  description:section.description,
+  href:'externalHref' in section ? section.externalHref : sitePath(section.slug+'/'),
+}));
+---
+<Site>
+  <Home title="Annouimo" {entries} navigationLabel="网站栏目">
+    <a slot="footer" href="https://github.com/Annouimo">GitHub</a>
+  </Home>
+</Site>

@@ -1,0 +1,16 @@
+---
+import { galleryNavigation } from '../../../sections/gallery/navigation';
+import Page from '../../../../shared/design/layout/Page.astro';
+import LiveCollections from '../../../sections/gallery/LiveCollections.astro';
+import Heading from '../../../../shared/design/layout/Heading.astro';
+export const prerender = true;
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Page {...galleryNavigation(base,'collections')} title="清单" noindex>
+  {isPreview ? <><Heading title="清单" />
+  <ul class="publication-list">
+    <li class="publication-entry"><a href={base+'/gallery/collections/example/'}>阅读清单示例</a></li>
+  </ul>
+  <p class="meta">模拟清单，仅用于体验；清单由 Markdown 维护。</p></> : <LiveCollections />}
+</Page>

@@ -1,0 +1,30 @@
+---
+import Site from '../../shared/design/layout/Site.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const branch = process.env.WEBSITE_PREVIEW_BRANCH || '未知';
+const revision = process.env.WEBSITE_PREVIEW_REVISION || '未知';
+const entries = [
+  { path: 'public/', name: '公开网站' },
+  { path: 'admin/', name: '管理端' },
+  { path: 'design/', name: '设计预览' },
+  { path: 'reader/', name: 'Reader' },
+  { path: 'reader/git-preview/', name: 'Reader · Git 面板设计预览' },
+];
+---
+<Site title="网站工程预览 · Annouimo" noindex>
+  <main class="reading-width preview-entry">
+    <h1>网站工程预览</h1>
+    <p class="meta">{branch} · <a href={base + '/revision.txt'}>{revision.slice(0, 7)}</a></p>
+    <nav aria-label="预览入口">
+      <ul>
+        {entries.map(entry => <li><a href={base + '/' + entry.path}>{entry.name}</a></li>)}
+      </ul>
+    </nav>
+    <p class="meta"><a href={base + '/revision.txt'}>构建版本</a> · <a href={base + '/build-info.json'}>构建信息</a></p>
+  </main>
+</Site>
+<style>
+  .preview-entry { padding-block: 3rem; }
+  ul { padding-inline-start: 1.25rem; }
+  li { margin-block: .75rem; }
+</style>

@@ -1,0 +1,102 @@
+---
+import Page from '../../../shared/design/layout/Page.astro';
+import Heading from '../../../shared/design/layout/Heading.astro';
+import { sitePath } from '../index';
+import { getPreviewWorks } from './agents/preview-data';
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
+const works=isPreview ? getPreviewWorks() : [];
+const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+---
+<Page breadcrumb={[{name:'Annouimo',href:sitePath()},{name:'陈列室',href:sitePath('gallery/'),id:'gallery-root-crumb'}]} navigation={isPreview ? types.map(type=>({name:type,value:type})) : [{name:'',value:''}]} title="陈列室" noindex={isPreview}>
+  <Heading title="陈列室" />
+  <div data-public-gallery>
+    <ul class="work-index" aria-label="作品目录">
+      {works.map(work=><li data-work data-type={work.type}>
+        <span class="work-name">{work.title}</span>
+        {work.marker && <span class="work-progress" aria-label={work.previouslyCompleted?'曾经完成；本次进度 '+work.marker.replace('✓','').trim():work.marker==='◐'?'尚未完成，无进度记录':'尚未完成，进度 '+work.marker}>{work.marker}</span>}
+        {work.completed && <span class="sr-only">已完成</span>}
+      </li>)}
+    </ul>
+    <template data-work-template><li data-work><span class="work-name"></span><span class="work-progress" hidden></span><span class="sr-only" hidden>已完成</span></li></template>
+    <p class="meta" data-count role="status">{isPreview ? works.length + ' 部作品' : '正在读取陈列室…'}</p>
+    {isPreview && <p class="meta">虚构经历，仅用于设计预览；与本浏览器中的管理端模拟记录同步。</p>}
+  </div>
+</Page>
+<style>
+  .work-index { display:flex; flex-wrap:wrap; align-items:baseline; gap:.55rem 1.5rem; margin:0; padding:0; list-style:none; }
+  .work-index li { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .35rem; min-width:0; max-width:100%; font-size:var(--ann-list-size); line-height:1.6; }
+  .work-index [hidden] { display:none; }
+  .work-name { font-weight:500; overflow-wrap:anywhere; }
+  .work-progress { font-size:.76em; color:var(--ann-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  [data-count] { margin-block:var(--ann-space-section) .3rem; }
+  @media(max-width:480px) { .work-index { column-gap:1.1rem; } }
+</style>
+<script>
+  import { galleryPreview, readCatalog } from '../../../shared/gallery/agents/api';
+  import { formatProgress } from '../../../shared/gallery/progress';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-public-gallery]')) {
+    const nav = document.querySelector<HTMLElement>('.topbar-navigation')!;
+    const buttons = () => [...nav.querySelectorAll<HTMLButtonElement>('button[data-nav-value]')];
+    const list = root.querySelector<HTMLUListElement>('.work-index')!;
+    const template = root.querySelector<HTMLTemplateElement>('[data-work-template]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const reset = document.getElementById('gallery-root-crumb')?.closest('a');
+    let selected = '';
+    const buttonTemplate = buttons()[0]?.cloneNode(true) as HTMLButtonElement | undefined;
+    if (!galleryPreview) nav.replaceChildren();
+    function filter() {
+      for (const button of buttons()) button.setAttribute('aria-pressed', String(button.dataset.navValue === selected));
+      if (selected) reset?.removeAttribute('aria-current'); else reset?.setAttribute('aria-current', 'page');
+      const items = [...list.querySelectorAll<HTMLElement>('[data-work]')];
+      for (const item of items) item.hidden = !!selected && item.dataset.type !== selected;
+      count.textContent = items.filter(item => !item.hidden).length + ' 部作品';
+    }
+    async function render() {
+      try {
+        const works = galleryPreview ? (await import('./agents/preview-data')).getPreviewWorks() : await readCatalog().then(data => {
+          if (buttonTemplate) {
+            nav.replaceChildren(...data.types.map(type => {
+              const button = buttonTemplate.cloneNode(true) as HTMLButtonElement;
+              button.dataset.navValue = type.id;
+              button.textContent = type.name;
+              return button;
+            }));
+          }
+          if (!data.types.some(type => type.id === selected)) selected = '';
+          return data.works.map(work => ({
+            ...work, type: work.typeId,
+            marker: work.completed ? '' : (work.previouslyCompleted ? '✓ ' : '') +
+              (work.progress ? formatProgress(work.progress.value, work.progress.scale) : '◐'),
+          }));
+        });
+        const fragment = document.createDocumentFragment();
+        for (const work of works) {
+          const item = template.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+          item.dataset.type = work.type;
+          item.querySelector('.work-name')!.textContent = work.title;
+          const mark = item.querySelector<HTMLElement>('.work-progress')!;
+          mark.hidden = !work.marker;
+          mark.textContent = work.marker;
+          if (work.marker) mark.setAttribute('aria-label', work.previouslyCompleted ? '曾经完成；本次进度 ' +
+            work.marker.replace('✓','').trim() : work.marker === '◐' ? '尚未完成，无进度记录' : '尚未完成，进度 ' + work.marker);
+          item.querySelector<HTMLElement>('.sr-only')!.hidden = !work.completed;
+          fragment.append(item);
+        }
+        list.replaceChildren(fragment);
+        filter();
+      } catch (error) {
+        count.textContent = '无法读取陈列室：' + (error as Error).message;
+      }
+    }
+    nav.onclick = event => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-nav-value]');
+      if (button) { selected = button.dataset.navValue ?? ''; filter(); }
+    };
+    void render();
+    window.addEventListener('pageshow', event => { if (event.persisted) void render(); });
+    if (galleryPreview) window.addEventListener('storage', event => {
+      if (event.key === 'annouimo-gallery-preview-v2') void render();
+    });
+  }
+</script>

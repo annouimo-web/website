@@ -1,0 +1,27 @@
+---
+import ProgressControl from './ProgressControl.astro';
+import '../../../shared/design/controls/controls.css';
+import './agents/home.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const previewBase = base.replace(/\/admin$/, '');
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
+---
+<div class="gallery-home" data-gallery-home data-base={base}>
+  <section data-home-works aria-label="当前关注"></section>
+  <p class="meta" data-home-empty hidden>首页暂无作品。可从作品库或清单加入。</p>
+  <p class="meta" data-home-error role="alert"></p>
+  {isPreview && <footer class="gallery-preview meta">
+    <p>模拟数据保存在当前浏览器，不连接生产服务。{process.env.WEBSITE_PAGES_PREVIEW === '1' && <> · <a href={previewBase + '/public/gallery/'}>公开陈列室</a></>}</p>
+    <button type="button" data-reset disabled>重置模拟记录</button>
+  </footer>}
+  <template data-progress-template>
+    <article class="gallery-work"><ProgressControl title="" scale={{unit:'章',total:null}} initial={0} detailHref="#" /></article>
+  </template>
+  <template data-simple-template>
+    <article class="gallery-work"><div class="gallery-simple"><h2><a data-title></a></h2><span class="meta" data-state></span></div></article>
+  </template>
+</div>
+<script>
+  import { mountGallery } from './agents/home';
+  document.querySelectorAll<HTMLElement>('[data-gallery-home]').forEach(mountGallery);
+</script>

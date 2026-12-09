@@ -1,0 +1,13 @@
+---
+import { galleryNavigation } from '../../../sections/gallery/navigation';
+import Page from '../../../../shared/design/layout/Page.astro';
+import Heading from '../../../../shared/design/layout/Heading.astro';
+import Library from '../../../sections/gallery/Library.astro';
+
+export const prerender = true;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Page {...galleryNavigation(base,'library')} title="作品库" noindex>
+  <Heading title="作品库" />
+  <Library />
+</Page>
