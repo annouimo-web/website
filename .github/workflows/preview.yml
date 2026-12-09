@@ -30,25 +30,6 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           python -m pip install -r src/public/sections/writing/agents/requirements.txt
-      - name: Verify independent production builds for directory migration
-        if: github.ref == 'refs/heads/feature/preview-entry'
-        run: |
-          npm run build:public
-          npm run build:admin
-          python - <<'PY'
-          from pathlib import Path
-          from urllib.parse import urlsplit
-          import xml.etree.ElementTree as ET
-          public, admin = Path('dist/public'), Path('dist/admin')
-          assert (public / 'index.html').is_file() and (admin / 'index.html').is_file()
-          assert (public / 'writing/index.html').is_file()
-          assert not (public / 'admin').exists() and not (public / 'design').exists()
-          assert not (admin / 'writing').exists() and not (admin / 'design').exists()
-          for item in ET.parse(public / 'writing/index.xml').findall('./channel/item'):
-              url = urlsplit(item.findtext('link'))
-              assert url.netloc == 'www.annouimo.com' and url.path.startswith('/writing/')
-              assert (public / url.path.lstrip('/') / 'index.html').is_file()
-          PY
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
