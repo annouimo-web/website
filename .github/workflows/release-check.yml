@@ -40,12 +40,19 @@ jobs:
           from urllib.parse import urlsplit
           import os
           dist = Path("dist/preview")
-          for route in ("", "public", "admin", "design", "reader", "public/writing"):
+          for route in ("", "public", "admin", "design", "public/software/reader", "design/reader-git", "public/writing"):
               assert (dist / route / "index.html").is_file(), route
           entry = (dist / "index.html").read_text()
-          for route in ("public", "admin", "design", "reader"):
+          for route in ("public", "admin", "design", "public/software/reader", "design/reader-git"):
               assert f'href="/website/{route}/"' in entry, route
           assert not (dist / "public/design/index.html").exists()
+          assert not (dist / "reader").exists()
+          reader = (dist / "public/software/reader/index.html").read_text()
+          demo = (dist / "design/reader-git/index.html").read_text()
+          assert "data-reader" in reader and "data-git-demo" not in reader
+          assert "data-reader" in demo and "data-git-demo" in demo
+          assert 'href="/website/public/software/"' in reader
+          assert 'href="/website/public/software/"' in demo
           assert not (dist / "writing/index.html").exists()
           info = json.loads((dist / "build-info.json").read_text())
           items = ET.parse(dist / "public/writing/index.xml").findall("./channel/item")
@@ -130,5 +137,19 @@ jobs:
         run: |
           npm run build:public
           npm run build:admin
-          npm run build:reader
           npm run build:workers
+      - name: Check Reader production boundary
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          dist = Path("dist/public")
+          reader = (dist / "software/reader/index.html").read_text()
+          assert "data-reader" in reader and "data-git-demo" not in reader
+          assert 'href="/software/"' in reader
+          assert not (dist / "reader").exists()
+          assert not (dist / "design").exists()
+          assert not (dist / "software/reader/git-preview").exists()
+          # 模拟会话由 preview 页面单独导入，正式公开站不得包含其数据。
+          for asset in dist.rglob("*.js"):
+              assert "demo/reader" not in asset.read_text(), asset
+          PY

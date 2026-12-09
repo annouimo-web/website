@@ -1,9 +1,9 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// 公开内容只由 public 构建导入；管理端与预览入口不读取 writing。
+// public 一次构建公开内容与软件；只有这个目标导入已发表的 Writing 内容。
 const target = process.argv[2] || 'public';
-if (!['public', 'admin', 'reader', 'preview'].includes(target)) throw new Error('Unknown build target: ' + target);
+if (!['public', 'admin', 'preview'].includes(target)) throw new Error('Unknown build target: ' + target);
 
 const revision = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
 const branch = process.env.GITHUB_REF_NAME
@@ -27,7 +27,6 @@ if (target === 'preview') {
   build('preview', true);
   build('public', true);
   build('admin', true);
-  build('reader', true);
   const root = 'dist/preview';
   const info = JSON.parse(readFileSync(root + '/public/build-info.json', 'utf8'));
   writeFileSync(root + '/build-info.json', JSON.stringify({ ...info, branch }, null, 2) + '\n');

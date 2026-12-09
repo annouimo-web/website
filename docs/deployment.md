@@ -1,6 +1,8 @@
 # Cloudflare 正式部署
 
-公开网站为 Astro 静态站点，部署对象为新建的 Workers Static Assets Worker `annouimo-website`（与 package.json 的 name 一致）。先用 workers.dev 地址验收，再切换 www.annouimo.com；保留旧 Worker annouimo-home 供回退。
+public 承载个人内容与公开软件（包括 `/software/reader/`），统一由 Astro 静态构建。Reader 在浏览器中读取公开 GitHub 仓库，无独立 Worker 或服务端仓库接口。其模拟会话只由 preview 的设计页面加载，不进入公开生产构建。
+
+公开网站的部署对象为新建的 Workers Static Assets Worker `annouimo-website`（与 package.json 的 name 一致）。先用 workers.dev 地址验收，再切换 www.annouimo.com；保留旧 Worker annouimo-home 供回退。
 
 ## 开发预览与发布前验证
 
@@ -31,7 +33,7 @@
 
 ## 切换前
 
-1. 构建成功后打开新 Worker 的 workers.dev 地址，检查主页、写作归档及正文、软件和研究占位、陈列室与实际环境相符的目录入口、/writing/index.xml、/build-info.json。RSS 的正式 URL 固定使用 www.annouimo.com。
+1. 构建成功后打开新 Worker 的 workers.dev 地址，检查主页、写作归档及正文、软件和研究占位、Reader、陈列室与实际环境相符的目录入口、/writing/index.xml、/build-info.json。RSS 的正式 URL 固定使用 www.annouimo.com。
 2. 确认 build-info 的 website SHA 对应 main，writing SHA 对应此次构建所取内容；不得出现 /website/ 或 /public/ 的预览前缀；预览入口、/design/ 及管理端预览不得进入公开生产产物。
 3. 在控制台将 www.annouimo.com 的 Custom Domain 从 annouimo-home 转移至 annouimo-website。保持原根域名跳转至 www，其他子域名不动；若失败则恢复原绑定。先不要删除旧 Worker。
 4. 正式域名验证后，再决定是否关闭 workers.dev 入口。后续 main 更新触发正式构建；writing 提交本身不触发，可在 Cloudflare 控制台重建。未来按需添加 Deploy Hook 与 admin。

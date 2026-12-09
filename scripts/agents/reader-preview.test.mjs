@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
-import { layoutGraph } from '../../src/reader/sections/git/graph-layout.ts';
+import { layoutGraph } from '../../src/public/sections/software/reader/git/graph-layout.ts';
 
 // Loaded ancestry, rather than timestamps or branch names, determines the order and lanes.
 {
@@ -56,7 +56,7 @@ try {
   });
   let liveTip = first, revoked = false, unavailable = false;
   const requests = [], historyRequests = [];
-  const appUrl = process.env.READER_PREVIEW_URL || base + 'reader/';
+  const appUrl = process.env.READER_PREVIEW_URL || base + 'public/software/reader/';
 
   if (process.env.READER_LIVE === '1') {
     // No routing or fixtures. Record the request cost and the API-reported quota.
@@ -283,7 +283,7 @@ try {
     // Preview route reuses Reader components and must not use the GitHub API.
     const requestCount = requests.length;
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(base + 'reader/git-preview/');
+    await page.goto(base + 'design/reader-git/');
     const git = page.locator('[data-git-panel]');
     await git.waitFor();
     // The SVG rail and text occupy distinct grid tracks, with matching row centers.

@@ -1,7 +1,7 @@
 // Reader 在浏览器中使用 Shiki，和公开站共用主题与配色，但不共用高亮流程。
 // 使用 JavaScript 正则引擎，不下载 WebAssembly；Astro 使用 Shiki 自带的语法规则。
 // 第一次需要高亮时才初始化引擎和主题，之后重复使用；每种语言也在需要时才加载。
-import { codeThemes } from '../../../shared/highlight/themes.mjs';
+import { codeThemes } from '../../../../../shared/highlight/themes.mjs';
 
 const languages = {
   astro: () => import('@shikijs/langs/astro'),

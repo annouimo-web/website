@@ -1,5 +1,5 @@
 import type { Reader, Branch, Commit } from '@annouimo-web/reader';
-import type { AnnSelect } from '../../../shared/design/controls/agents/select';
+import type { AnnSelect } from '../../../../../shared/design/controls/agents/select';
 import { changeCountsElement } from '../navigation/navigation';
 import type { ChangeCounts } from './comparison';
 import { renderCommitGraph } from './graph';

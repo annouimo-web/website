@@ -17,7 +17,6 @@
     "predev": "npm run content:sync",
     "build:cloudflare": "python3 -m pip install -r src/public/sections/writing/agents/requirements.txt && npm run build:public",
     "deploy:cloudflare": "wrangler deploy -c wrangler.public.jsonc",
-    "build:reader": "node scripts/build.mjs reader",
     "build:workers": "wrangler deploy --dry-run -c wrangler.public.jsonc --outdir .wrangler/public && wrangler deploy --dry-run -c wrangler.admin.jsonc --outdir .wrangler/admin",
     "dev:gallery": "node scripts/agents/gallery-local.mjs",
     "test:gallery-integration": "node --test scripts/agents/gallery-integration.test.mjs"

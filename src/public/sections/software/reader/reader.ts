@@ -1,5 +1,4 @@
 import { Reader } from '@annouimo-web/reader';
-import { mountGitDemo } from '../demo/git-demo';
 import { ReadingSession, type Active } from './session';
 import { browseRepository, browseOwner } from './repositories';
 import { mountGit } from './git/git';
@@ -73,11 +72,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
     session.owner?run(active=>browseOwner(session,session.owner,active)):render());
 }
 
-// 正常入口使用 Reader Core；模拟预览使用独立的本地数据。
-for (const root of document.querySelectorAll<HTMLElement>('[data-reader]')) {
-  if (root.hasAttribute('data-git-demo')) {
-    mountGitDemo(root);
-  } else {
-    mountReader(root, new Reader());
-  }
+// 正式入口只初始化真实阅读会话；模拟数据由设计预览页面单独加载。
+for (const root of document.querySelectorAll<HTMLElement>('[data-reader]:not([data-git-demo])')) {
+  mountReader(root, new Reader());
 }
