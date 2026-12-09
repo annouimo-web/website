@@ -9,9 +9,10 @@ const icons:Record<string,string>={
 export function mountReader(root:HTMLElement){
  const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
  const stage=$('[data-stage]'),navigation=$('[data-navigation]'),tree=$('[data-tree]'),columns=$('[data-columns]'),reading=$('[data-reading]'),file=$('[data-file]');
- const version=$<AnnSelect>('#reader-version');
+ const version=$<AnnSelect>('#reader-version'),repository=$<AnnSelect>('#reader-repository');
  const versions=new Map<string,string>();for(const s of snapshots)if(!versions.has(s.repo))versions.set(s.repo,s.branch);
- let roots=makeTree(versions),path:Node[]=[],full=false,source=false,wrap=false;
+ let roots=makeTree(versions),path:Node[]=findPath(roots,snapshots[0].repo),full=false,source=false,wrap=true;
+ const remembered=new Map<string,string>();
  let displayed='',lastRepo='',lastLayout='',lastWidth=0;
  const scroll=new Map<string,number>();
  const base=import.meta.env.BASE_URL.replace(/\/$/,'');
@@ -39,8 +40,10 @@ export function mountReader(root:HTMLElement){
   if(aux.length){const row=document.createElement('div');row.className='reader-aux';row.style.setProperty('--depth',String(depth));for(const n of aux)row.append(makeNode(n));parent.append(row)}
  }
  function drawNav(animate:boolean){
-  const levels=getLevels(roots,path);
+  const levels=getLevels(path);
   const state=layout(stage.clientWidth,levels.length,current()?.kind==='file',full);
+  // 只有目录列不足以表达完整路径时才显示面包屑。
+  $('[data-breadcrumb]').hidden=!(stage.clientWidth<700||state.cut>0&&!state.tree);
   const signature=JSON.stringify([path.map(n=>n.id),state,Array.from(versions)]);
   if(lastLayout===signature)return;
   lastLayout=signature;
@@ -52,8 +55,10 @@ export function mountReader(root:HTMLElement){
   tree.hidden=!state.tree;navigation.hidden=!state.tree&&!state.cols;
   if(state.tree){
    tree.dataset.scrollKey='tree';
-   const title=document.createElement('div');title.className='reader-column-title';title.textContent='工程';tree.append(title);
-   list(tree,roots,0,new Set(path.slice(0,Math.max(0,state.cut-1)).map(n=>n.id)));
+   const project=path.find(n=>n.kind==='repo')!;
+   const title=document.createElement('div');title.className='reader-column-title';title.textContent=project.name;tree.append(title);
+   const dirs=path.filter(n=>n.kind==='dir');
+   list(tree,project.children,0,new Set(dirs.slice(0,Math.max(0,state.cut-1)).map(n=>n.id)));
   }
   for(const level of levels.slice(state.cut,state.cut+state.cols)){
    const col=document.createElement('section');col.className='reader-column';col.dataset.scrollKey=level.id;col.setAttribute('aria-label',level.title);
@@ -72,12 +77,16 @@ export function mountReader(root:HTMLElement){
   }
  }
  function updateToolbar(){
-  const crumb=$('[data-breadcrumb]');crumb.replaceChildren(button('工程',()=>{path=[];full=false;render(true)}));
-  for(const n of path){const sep=document.createElement('span');sep.textContent='›';sep.setAttribute('aria-hidden','true');crumb.append(sep,button(n.name,()=>select(n)))}
+  const project=path.find(n=>n.kind==='repo')!;
+  const crumb=$('[data-breadcrumb]');crumb.replaceChildren(button(project.name,()=>select(project)));
+  for(const n of path.filter(n=>n.kind==='dir'||n.kind==='file')){const sep=document.createElement('span');sep.textContent='›';sep.setAttribute('aria-hidden','true');crumb.append(sep,button(n.name,()=>select(n)))}
   crumb.scrollLeft=crumb.scrollWidth;
   const s=snap(),repo=s?.repo||'';
-  $('[data-version]').hidden=!s;
-  if(repo!==lastRepo&&s&&typeof version.setOptions==='function'){version.setOptions(snapshots.filter(x=>x.repo===repo).map(x=>({value:x.branch,label:x.branch})),s.branch);lastRepo=repo}
+  const choices=snapshots.filter(x=>x.repo===repo);
+  $('[data-version]').hidden=choices.length<=1;
+  $('[data-single-version]').hidden=choices.length!==1;
+  $('[data-single-version]').textContent=s?.branch||'';
+  if(repo!==lastRepo&&s&&typeof version.setOptions==='function'){version.setOptions(choices.map(x=>({value:x.branch,label:x.branch})),s.branch);lastRepo=repo}
   if(!s)lastRepo='';
   const link=$<HTMLAnchorElement>('[data-github]');link.hidden=!s;
   if(s)link.href='https://github.com/'+s.repo+'/'+(current()?.kind==='file'?'blob':'tree')+'/'+s.sha+(current()?.path?'/'+current()!.path!.split('/').map(encodeURIComponent).join('/'):'');
@@ -121,7 +130,14 @@ export function mountReader(root:HTMLElement){
  }
  function render(animate=false){updateToolbar();drawFile();drawNav(animate)}
  version.addEventListener('change',()=>{const s=snap();if(!s)return;const old=path.map(n=>n.id);versions.set(s.repo,version.value);roots=makeTree(versions);path=[];for(const id of old.reverse()){const found=findPath(roots,id);if(found.length){path=found;break}}full=false;source=false;lastLayout='';render(true)});
- $('[data-reset]').onclick=()=>{path=[];full=false;render(true)};
+ repository.addEventListener('change',()=>{
+  const old=current();if(old?.repo)remembered.set(old.repo,old.id);
+  const repo=repository.value;
+  path=findPath(roots,remembered.get(repo)||repo);
+  if(!path.length)path=findPath(roots,repo);
+  full=false;source=false;lastLayout='';render(true);
+ });
+ $('[data-reset]').onclick=()=>{const project=path.find(n=>n.kind==='repo');if(project)select(project)};
  $('[data-close]').onclick=close;
  $('[data-source]').onclick=()=>{source=!source;drawFile()};
  $('[data-wrap]').onclick=()=>{wrap=!wrap;drawFile()};

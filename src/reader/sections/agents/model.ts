@@ -29,15 +29,15 @@ export function makeTree(versions:Map<string,string>){
  return roots;
 }
 export function findPath(roots:Node[],id:string):Node[]{for(const n of roots){if(n.id===id)return[n];const rest=findPath(n.children,id);if(rest.length)return[n,...rest]}return[]}
-export function getLevels(roots:Node[],path:Node[]){
- const levels=[{id:'root',title:'组织',items:roots}];
- for(const n of path)if(n.kind!=='file')levels.push({id:n.id,title:n.name,items:n.children});
+export function getLevels(path:Node[]){
+ const levels:{id:string;title:string;items:Node[]}[]=[];
+ for(const n of path)if(n.kind==='repo'||n.kind==='dir')levels.push({id:n.id,title:n.name,items:n.children});
  return levels;
 }
 export function layout(width:number,count:number,reading:boolean,full:boolean){
  if(reading&&(full||width<700))return {cut:count,cols:0,tree:false};
  if(width<700)return {cut:Math.max(0,count-1),cols:1,tree:false};
- const available=reading?width-Math.min(880,Math.max(420,width-280)):width;
+ const available=reading?width-Math.min(700,Math.max(420,width-280)):width;
  if(count*220<=available)return {cut:0,cols:count,tree:false};
  const cols=Math.max(0,Math.min(count-1,Math.floor((available-280)/220)));
  return {cut:count-cols,cols,tree:true};
