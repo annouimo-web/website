@@ -1,9 +1,10 @@
 // 文件视图只负责呈现：文件内容及差异由 reading 提供，Markdown 和语法高亮分别复用本模块的渲染器。
 // 仓库相对路径解析沿用 Core，不自行实现路径规则。
 import { resolvePath, type Snapshot } from '@annouimo-web/reader';
-import { readContent, githubUrl, extension, imageTypes, compareLines, type Comparison } from './reading';
+import { readContent, githubUrl, extension, imageTypes, type Comparison } from './reading';
 import { markdown, imageLoadMargin } from './markdown';
 import { highlightBlock } from './highlight';
+import { mountSourceReview } from './review';
 
 // 一个视图维护当前阅读任务、图片临时 URL、标题锚点及图片观察器；
 // 路径跳转交给外部阅读会话，不自行修改仓库或版本。
@@ -17,6 +18,8 @@ export class FileView {
   // 切换或关闭文件时，使旧异步任务失效、停止图片观察、清空正文与锚点，并释放临时 URL。
   clear() {
     this.generation++;
+    const reviewButton = this.element.closest('[data-reading]')?.querySelector<HTMLButtonElement>('[data-review-mode]');
+    if (reviewButton) { reviewButton.hidden = true; reviewButton.onclick = null; }
     this.imageObserver?.disconnect();
     this.element.replaceChildren();
     this.headings.clear();
@@ -34,33 +37,29 @@ export class FileView {
       const content = await readContent(snapshot, path, source, comparison);
       if (generation !== this.generation) return;
 
-      // 待实现设计：比较视图复用普通源码的 Shiki 高亮，分别对比较前后的完整源码
+      // 比较视图复用普通源码的 Shiki 高亮，分别对比较前后的完整源码
       // 进行语法识别，再按行差异组合展示，保留多行注释及混合语言的上下文。
       // 高亮失败时保留可读的纯文本差异；不改变原有比较规则。
-      // 差异以带增删标记的纯文本行显示，不提供编辑器或双栏对比。
+      // 差异以带增删标记的行显示，不提供编辑器或双栏对比。
       // 正文无变化时提示对象模式或类型变化。
       if (content.kind === 'diff') {
         const { before, after } = content;
-        const parts = compareLines(before, after);
-        const pre = document.createElement('pre');
-        pre.className = 'reader-diff';
-        for (const part of parts) {
-          const span = document.createElement('span');
-          span.className = part.added ? 'is-added' : part.removed ? 'is-removed' : '';
-          const sign = part.added ? '+' : part.removed ? '−' : ' ';
-          span.textContent = part.value.replace(/^([^\n]|\n)/gm, match => sign + ' ' + match);
-          pre.append(span);
+        if (before === after) {
+          const pre = document.createElement('pre');
+          pre.className = 'reader-diff';
+          pre.textContent = '正文相同。对象模式或类型有变化。';
+          this.element.replaceChildren(pre);
+        } else {
+          mountSourceReview(this.element, after, extension(path), before);
         }
-        if (!parts.some(part => part.added || part.removed)) pre.textContent = '正文相同。对象模式或类型有变化。';
-        this.element.replaceChildren(pre);
         return;
       }
 
-      // 待实现设计：源码阅读默认以注释为正文，按原有顺序与缩进关系呈现，
+      // 源码阅读默认以注释为正文，按原有顺序与缩进关系呈现，
       // 去掉注释定界符，不自动生成标题、编号或解释。点击注释就地展开或收起
       // 其对应的真实代码，未被注释覆盖的代码保留独立、简洁的展开入口。
       // 初版按相邻注释与代码段顺序关联，不引入专用注释协议或强制嵌套结构。
-      // 初步支持 TS、JS、Astro、CSS；无法可靠识别时保留原始源码，
+      // 初步支持 TS、JS、Astro、CSS；无法可靠识别或没有完整注释行时保留原始源码，
       // 不将字符串内的注释符号误识别为注释，不丢弃任何源码。
       // 比较模式沿用相同的分离阅读：显示注释增删；注释未变而对应代码有变更时，
       // 在注释旁保留轻量变更标记，展开后查看实际差异。
@@ -77,13 +76,7 @@ export class FileView {
         this.showMarkdown(content.text, snapshot, path, generation);
         if (anchor) this.scrollTo(anchor);
       } else {
-        const pre = document.createElement('pre');
-        pre.className = 'reader-code';
-        const code = document.createElement('code');
-        code.textContent = content.text;
-        pre.append(code);
-        this.element.append(pre);
-        void highlightBlock(pre, extension(path));
+        mountSourceReview(this.element, content.text, extension(path));
       }
     // 读取或渲染失败时提供错误信息及固定版本 GitHub 链接；
     // 已删除文件的比较链接指向基准版本。

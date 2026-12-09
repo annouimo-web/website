@@ -147,7 +147,7 @@ try {
     assert.equal(await page.locator('[data-file] script,[data-file] svg').count(), 0);
     // Astro 围栏和独立文件都应高亮前置脚本，并在同一 DOM 中切换明暗颜色。
     const verifyAstro = async () => {
-      const pre = page.locator('[data-file] pre.shiki').first();
+      const pre = page.locator('[data-file] pre.shiki:visible').first();
       await pre.waitFor({ timeout: 30_000 });
       const keyword = pre.locator('span[style]').filter({ hasText: /^\s*const\s*$/ }).first();
       await keyword.waitFor();
@@ -162,7 +162,16 @@ try {
     };
     await verifyAstro();
     await click(repo + '/component.astro');
+    const comments = page.locator('[data-file] .reader-comment-document');
+    await comments.waitFor({ timeout: 30_000 });
+    assert.match(await comments.textContent(), /Reader fixture/);
+    const summary = comments.locator('summary').filter({ hasText: 'Reader fixture' });
+    await summary.click();
     await verifyAstro();
+    await button('原始代码').click();
+    await verifyAstro();
+    await button('注释').click();
+    await comments.waitFor();
     await click(repo + '/README.md');
     await page.getByRole('link', { name: 'Script' }).click();
     await waitText('[data-file] pre', 'old content');
@@ -211,8 +220,14 @@ try {
     await closeGit();
     await waitText('[data-file] .is-added','new content');
     await waitText('[data-file] .is-removed','old content');
+    await page.locator('[data-file] pre.reader-diff.shiki').waitFor({ timeout: 30_000 });
+    assert.ok(await page.locator('[data-file] .reader-review-line.is-added span[style]').count());
+    const addedLine = page.locator('[data-file] .reader-review-line.is-added').first();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    assert.equal(await addedLine.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(41, 59, 46)');
+    await page.emulateMedia({ colorScheme: 'light' });
     const changedNode=path=>page.locator('[data-node='+JSON.stringify(repo+'/'+path)+']:visible').first();
-    assert.equal(await changedNode('src').locator('.reader-change-counts').textContent(),'+1~1−1');
+    assert.equal(await changedNode('src').locator('.reader-change-counts').count(),0);
     assert.equal(await changedNode('src/main.js').getAttribute('data-change'),'M');
     assert.equal(await changedNode('src/diagnostics.js').getAttribute('data-change'),'A');
     assert.equal(await changedNode('src/legacy.js').getAttribute('data-change'),'D');
@@ -307,7 +322,7 @@ try {
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const node = path=>page.locator('[data-node="demo/reader/'+path+'"]:visible').first();
     const src=node('src');
-    assert.equal(await src.locator('.reader-change-counts').textContent(),'+1~2−1');
+    assert.equal(await src.locator('.reader-change-counts').count(),0);
     for(const [path,kind] of [['src/index.ts','M'],['src/cache.ts','M'],['src/diagnostics.ts','A'],['src/legacy.ts','D']]){
       assert.equal(await node(path).getAttribute('data-change'),kind);
     }
@@ -331,7 +346,7 @@ try {
       };
       const actual=await page.evaluate(readStyles);
       assert.deepEqual(actual.colors,expected.map(color=>Array(3).fill(color)),JSON.stringify(actual));
-      assert.deepEqual(actual.counts,[expected[1],expected[0],expected[2]],JSON.stringify(actual));
+      assert.deepEqual(actual.counts,[]);
     };
     await page.emulateMedia({colorScheme:'light'});
     await verifyColors(['rgb(139, 92, 18)','rgb(34, 110, 62)','rgb(163, 44, 44)']);
