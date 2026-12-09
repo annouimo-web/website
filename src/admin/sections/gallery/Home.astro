@@ -20,9 +20,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <!-- 首页是少量高频作品的快捷入口，不承担完整作品库的职责。 -->
   {scenarios.map((scenario, i) => (
     <section data-scenario={scenario.id} hidden={i !== 0} aria-label="当前关注">
-      {scenario.works.map(work => (
+      {scenario.works.map((work, i) => (
         <article class="gallery-work">
-          <ProgressControl title={work.title} scale={work.scale} initial={work.progress} />
+          <ProgressControl title={work.title} scale={work.scale} initial={work.progress} detailHref={base + '/gallery/work/?id=home-' + scenario.id + '-' + i} />
         </article>
       ))}
     </section>

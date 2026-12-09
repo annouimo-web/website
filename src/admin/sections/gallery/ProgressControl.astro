@@ -6,14 +6,15 @@ interface Props {
   title: string;
   scale: ProgressScale;
   initial: number;
+  detailHref?: string;
 }
-const { title, scale, initial } = Astro.props;
+const { title, scale, initial, detailHref } = Astro.props;
 const suffix = scale.unit === '%' && scale.total === 100
   ? '%' : scale.total === null ? ' ' + scale.unit : ' / ' + scale.total + ' ' + scale.unit;
 ---
 <progress-control data-scale={JSON.stringify(scale)} data-initial={initial}>
   <div class="progress-heading">
-    <h2>{title}</h2>
+    <h2>{detailHref ? <a href={detailHref}>{title}</a> : title}</h2>
     <!-- 同一个位置显示或精确编辑数值；整数格子仍然点击即记录。 -->
     <div class="progress-number" data-number-area>
       <button type="button" class="progress-value" data-value aria-label="编辑精确进度">

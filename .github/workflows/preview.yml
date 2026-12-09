@@ -34,7 +34,7 @@ jobs:
         continue-on-error: true
         run: node --test src/admin/sections/gallery/agents/progress.test.ts
       - name: Gallery Markdown reference tests
-        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts
+        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
@@ -70,6 +70,11 @@ jobs:
           assert re.search(r'<strong>\s*<span\b[^>]*data-work-id="demo-01"[^>]*>', collection), "compiled work reference inside strong"
           assert len(re.findall(r'data-work-id="demo-0[1-7]"', collection)) == 9
           assert not (dist / "public/gallery/collections/example/index.html").exists()
+          detail = (dist / "admin/gallery/work/index.html").read_text()
+          assert "data-work-detail" in detail
+          assert not (dist / "public/gallery/work/index.html").exists()
+          home = (dist / "admin/gallery/index.html").read_text()
+          assert "/website/admin/gallery/work/?id=home-single-0" in home
           print(f"Verified preview entry, {len(items)} published routes, RSS, build info and compiled collection")
           PY
       - uses: actions/upload-pages-artifact@v4

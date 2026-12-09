@@ -22,7 +22,7 @@ function span(className: string, text: string) {
 }
 
 /** 保持引用为普通内联元素，不破坏外层 Markdown 的顺序与加粗。 */
-export function fillWorkReferences(root: HTMLElement, works: readonly WorkReference[]) {
+export function fillWorkReferences(root: HTMLElement, works: readonly WorkReference[], href?: (id: string) => string) {
   const byId = new Map(works.map(work => [work.id, work]));
   for (const reference of root.querySelectorAll<HTMLElement>('[data-work-id]')) {
     const id = reference.dataset.workId ?? '';
@@ -31,7 +31,12 @@ export function fillWorkReferences(root: HTMLElement, works: readonly WorkRefere
       reference.replaceChildren(span('work-reference-missing', '无效作品引用：' + id));
       continue;
     }
-    const title = span('work-reference-title', work.title);
+    const title = href ? document.createElement('a') : span('work-reference-title', work.title);
+    if (title instanceof HTMLAnchorElement) {
+      title.className = 'work-reference-title';
+      title.href = href(work.id);
+      title.textContent = work.title;
+    }
     const type = span('work-reference-type', work.type);
     reference.replaceChildren(title, type);
     const mark = experienceMark(work);

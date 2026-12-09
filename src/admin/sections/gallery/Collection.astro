@@ -25,6 +25,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   for (const collection of document.querySelectorAll<HTMLElement>('[data-collection]')) {
     // 预览使用一次性模拟数据；正式页面改为从管理端读取引用作品。
     const works: WorkReference[] = JSON.parse(collection.dataset.works ?? '[]');
-    fillWorkReferences(collection, works);
+    fillWorkReferences(collection, works, id => import.meta.env.BASE_URL.replace(/\/$/, '') + '/gallery/work/?id=' + encodeURIComponent(id) + '&from=collection');
   }
 </script>

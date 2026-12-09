@@ -1,0 +1,65 @@
+---
+import '../../../shared/design/agents/controls.css';
+import './agents/detail.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<main class="reading-width gallery-detail" data-work-detail data-base={base}>
+  <nav class="meta"><a data-back href={base + '/gallery/'}>‹ 返回陈列室</a></nav>
+  <p data-error hidden role="alert"></p>
+  <div data-content hidden>
+    <header>
+      <h1 data-title></h1>
+      <p class="meta" data-meta></p>
+    </header>
+    <div class="detail-actions">
+      <button type="button" data-home></button>
+      <button type="button" class="primary" data-start hidden>开始</button>
+    </div>
+    <!-- 开始时只设定本段记录的计量方式；日期自动记录。 -->
+    <form class="detail-form" data-start-form hidden>
+      <label>进度单位
+        <input name="unit" placeholder="章、集、% 等；留空则不记录进度" maxlength="24" />
+      </label>
+      <label>总量
+        <input name="total" type="text" inputmode="decimal" placeholder="未知时留空" />
+      </label>
+      <label class="detail-check"><input name="home" type="checkbox" /> 同时加入首页</label>
+      <div class="detail-actions">
+        <button type="submit" class="primary">开始</button>
+        <button type="button" data-cancel-start>取消</button>
+      </div>
+      <p class="meta" data-start-error role="alert"></p>
+    </form>
+    <p class="meta" data-feedback role="status"></p>
+    <section data-experiences aria-label="历史记录"></section>
+    <p class="meta detail-preview">模拟数据 · 操作仅在本页生效，刷新恢复示例，不写入真实记录。</p>
+  </div>
+  <noscript><p>启用 JavaScript 后可查看作品详情。</p></noscript>
+  <template data-experience-template>
+    <details class="detail-experience">
+      <summary>
+        <span data-period></span>
+        <span class="meta" data-position></span>
+      </summary>
+      <div class="detail-experience-body">
+        <progress data-bar aria-label="当前进度" hidden></progress>
+        <div class="detail-actions" data-active-actions hidden>
+          <button type="button" data-edit>记录进度</button>
+          <button type="button" data-complete>完成</button>
+        </div>
+        <form class="detail-progress-form" data-progress-form hidden>
+          <label><span class="meta" data-unit></span><input name="progress" inputmode="decimal" required /></label>
+          <button type="submit" class="primary">记录</button>
+          <button type="button" data-cancel-progress>取消</button>
+          <p class="meta" data-progress-error role="alert"></p>
+        </form>
+        <dl class="detail-history" data-history></dl>
+        <p class="meta" data-empty hidden>暂无进度记录</p>
+      </div>
+    </details>
+  </template>
+</main>
+<script>
+  import { mountWorkDetail } from './agents/detail';
+  document.querySelectorAll<HTMLElement>('[data-work-detail]').forEach(mountWorkDetail);
+</script>
