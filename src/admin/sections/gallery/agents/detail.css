@@ -1,8 +1,5 @@
-.gallery-detail { padding-block:2rem 3rem; }
 .gallery-detail [hidden] { display:none !important; }
-.gallery-detail nav { margin-bottom:1rem; }
-.gallery-detail h1 { margin:0; font-size:clamp(1.6rem,4vw,2rem); overflow-wrap:anywhere; }
-.gallery-detail header p { margin:.35rem 0 1.15rem; }
+.detail-back { margin-bottom:var(--ann-space-heading); }
 .detail-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
 .detail-experience { border-top:1px solid var(--ann-border); }
 .detail-experience summary { display:flex; align-items:center; gap:.5rem; min-height:var(--ann-control-height); padding-block:.6rem; cursor:pointer; font-weight:600; }
@@ -11,10 +8,6 @@
 .detail-experience[open] summary::after { transform:rotate(90deg); }
 .detail-experience summary [data-position] { margin-inline-start:auto; font-weight:400; text-align:right; font-variant-numeric:tabular-nums; }
 .detail-experience-body { padding-block:.25rem 1rem; }
-.detail-experience-body progress { display:block; width:100%; height:4px; margin:0 0 .8rem; border:0; border-radius:2px; appearance:none; overflow:hidden; background:var(--ann-border); accent-color:var(--ann-accent); }
-.detail-experience-body progress::-webkit-progress-bar { background:var(--ann-border); }
-.detail-experience-body progress::-webkit-progress-value { background:var(--ann-accent); }
-.detail-experience-body progress::-moz-progress-bar { background:var(--ann-accent); }
 .detail-history { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem 1rem; margin-block:.85rem 0; font-variant-numeric:tabular-nums; }
 .detail-history dt { color:var(--ann-muted); }
 .detail-history dd { margin:0; text-align:right; }
@@ -29,3 +22,5 @@
 .detail-preview { margin-top:1.5rem; border-top:1px solid var(--ann-border); padding-top:1rem; }
 [data-feedback]:empty, [data-start-error]:empty, [data-progress-error]:empty { display:none; }
 [data-experiences] { margin-top:1rem; }
+
+.detail-experience-body .gallery-progress-bar { margin-bottom:.8rem; }

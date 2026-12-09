@@ -34,7 +34,7 @@ jobs:
         continue-on-error: true
         run: node --test src/admin/sections/gallery/agents/progress.test.ts
       - name: Gallery reference, detail and library tests
-        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts
+        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
@@ -76,7 +76,13 @@ jobs:
           home = (dist / "admin/gallery/index.html").read_text()
           assert "/website/admin/gallery/work/?id=home-single-0" in home
           library = (dist / "admin/gallery/library/index.html").read_text()
-          assert "data-library" in library and "data-search" in library and "data-experience" in library
+          assert "data-library" in library and "data-search" in library
+          assert re.search(r'<ann-select[^>]*id="library-type"', library)
+          assert re.search(r'<ann-select[^>]*id="library-experience"', library)
+          assert "<select" not in library
+          for page in (home, library, detail, collection):
+              assert len(re.findall(r"<main\b", page)) == 1, "one shared main layout"
+              assert "topbar-inner" in page and "管理端" in page
           assert "/website/admin/gallery/library/" in home
           assert not (dist / "public/gallery/library/index.html").exists()
           print(f"Verified preview entry, {len(items)} published routes, RSS, build info and compiled collection")

@@ -1,6 +1,18 @@
-import { exampleWorks } from './example-collection';
-import { scenarios } from './mock';
-import type { DetailWork, DetailExperience } from './detail-model';
+import type { WorkReference } from './work-reference.ts';
+import { scenarios } from './mock.ts';
+import type { DetailWork, DetailExperience } from './detail-model.ts';
+
+// 独立编造的演示目录，不使用用户私有书单或真实经历。
+const exampleWorks: WorkReference[] = [
+  { id: 'demo-01', title: '系统之美', type: '图书', experiences: [{ completedAt: '2026-01-01' }] },
+  { id: 'demo-02', title: '科学革命的结构', type: '图书', experiences: [{ completedAt: null }] },
+  { id: 'demo-03', title: '物理世界奇遇记', type: '图书', experiences: [] },
+  { id: 'demo-04', title: '月亮与六便士', type: '小说', experiences: [] },
+  { id: 'demo-05', title: '海底两万里', type: '小说', experiences: [{ completedAt: '2026-01-01' }, { completedAt: null }] },
+  { id: 'demo-06', title: '地球脉动', type: '纪录片', experiences: [] },
+  { id: 'demo-07', title: '星际穿越', type: '电影', experiences: [] },
+];
+
 
 const experience = (startedAt: string, completedAt: string | null, unit: string, total: number | null, values: [string, number][]): DetailExperience =>
   ({ startedAt, completedAt, scale: { unit, total }, records: values.map(([occurredAt, progress]) => ({ occurredAt, progress })) });
@@ -54,4 +66,12 @@ export function mockLibrary() {
   return examples.map(({id,title,type,creator,year,experiences}) => ({
     id,title,type,creator,year,experiences: experiences.map(({completedAt}) => ({completedAt})),
   }));
+}
+
+/** 日常场景与清单、作品库和详情使用相同的作品；边界测试场景单独保留。 */
+export function mockHome() {
+  return examples.filter(work=>work.inHome).flatMap(work=>{
+    const entry=work.experiences.findLast(experience=>experience.completedAt===null);
+    return entry?.scale ? [{id:work.id,title:work.title,scale:entry.scale,progress:entry.records.at(-1)?.progress ?? 0}] : [];
+  });
 }

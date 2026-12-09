@@ -1,4 +1,5 @@
 import { currentProgress, parseScale, recordProgress, type DetailExperience } from './detail-model';
+import { updateProgressBar } from './progress-bar';
 import { mockDetail } from './detail-mock';
 import { formatProgress, parseProgress } from './progress';
 
@@ -26,7 +27,7 @@ export function mountWorkDetail(root: HTMLElement) {
     return;
   }
   const content = find('[data-content]');
-  const title = find('[data-title]');
+  const title = find('#work-title');
   title.textContent = work.title;
   document.title = work.title + ' · 陈列室';
   find('[data-meta]').textContent = [work.type, work.creator, work.year].filter(x => x !== null).join(' · ');
@@ -97,10 +98,7 @@ export function mountWorkDetail(root: HTMLElement) {
       ].filter(Boolean).join(' · ');
       if (experience.completedAt) get('[data-position]').setAttribute('aria-label',
         get('[data-position]').textContent!.replace('✓','已完成'));
-      const bar = get<HTMLProgressElement>('[data-bar]');
-      if (progress !== null && experience.scale?.total != null && experience.scale.total > 0) {
-        bar.max = experience.scale.total; bar.value = progress; bar.hidden = false;
-      }
+      updateProgressBar(get('[data-bar]'), progress, experience.scale?.total ?? null);
       const historyList = get<HTMLDListElement>('[data-history]');
       for (const record of [...experience.records].reverse()) {
         const time = document.createElement('dt'); time.textContent = dateText(record.occurredAt);

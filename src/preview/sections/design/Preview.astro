@@ -1,12 +1,12 @@
 ---
-import Mark from './mark.svg';
+import Mark from '../../../shared/design/mark.svg';
 import MarkdownExample, { getHeadings } from './agents/example.md';
 import 'katex/dist/katex.min.css';
-import Select from './agents/Select.astro';
-import './theme.css';
-import './agents/base.css';
-import './agents/prose.css';
-import './agents/controls.css';
+import Select from '../../../shared/design/controls/Select.astro';
+import '../../../shared/design/theme.css';
+import '../../../shared/design/agents/base.css';
+import '../../../shared/design/content/agents/prose.css';
+import '../../../shared/design/controls/controls.css';
 import './agents/preview.css';
 
 const headings = getHeadings().filter(heading => heading.depth === 2);
@@ -101,8 +101,9 @@ const entries = [
 </main>
 
 <script>
-  const theme = document.querySelector<HTMLElement>('#preview-theme');
+  import type { AnnSelect } from '../../../shared/design/controls/agents/select';
+  const theme = document.querySelector<AnnSelect>('#preview-theme');
   theme?.addEventListener('change', () => {
-    document.documentElement.style.colorScheme = theme.dataset.value === 'system' ? 'light dark' : (theme.dataset.value ?? 'light dark');
+    document.documentElement.style.colorScheme = theme.value === 'system' ? 'light dark' : (theme.value ?? 'light dark');
   });
 </script>

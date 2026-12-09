@@ -1,0 +1,36 @@
+---
+import './controls.css';
+import './agents/select.css';
+interface Props {
+  id: string;
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  compact?: boolean;
+}
+const { id, label, options, value, compact = false } = Astro.props;
+const selected = options.find(option => option.value === value) ?? options[0];
+---
+<ann-select id={id} data-value={selected?.value ?? ''} class:list={['ann-select', { 'ann-select-compact': compact }]}>
+  <span id={id + '-label'} class="ann-select-label">{label}</span>
+  <div class="ann-select-field">
+    <button type="button" class="ann-select-trigger" role="combobox"
+      aria-labelledby={id + '-label ' + id + '-selected'} aria-haspopup="listbox"
+      aria-expanded="false" aria-controls={id + '-options'} disabled={!selected}>
+      <span id={id + '-selected'} data-selected>{selected?.label ?? ''}</span>
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+        <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <ul id={id + '-options'} class="ann-select-menu" role="listbox" aria-labelledby={id + '-label'} hidden>
+      {options.map((option, index) => (
+        <li id={id + '-option-' + index} role="option" aria-selected={String(option.value === selected?.value)} data-value={option.value}>
+          <span class="ann-select-check" aria-hidden="true">✓</span><span>{option.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</ann-select>
+<script>
+  import './agents/select';
+</script>

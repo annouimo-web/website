@@ -1,28 +1,32 @@
 ---
 import Site from './Site.astro';
-import Mark from './mark.svg';
+import Mark from '../mark.svg';
 interface Props {
-  section: { name: string; href: string };
+  home?: { name: string; href: string };
+  section?: { name: string; href: string };
   title?: string;
   sectionIndex?: boolean;
   wide?: boolean;
   noindex?: boolean;
 }
-const { section, title = section.name, sectionIndex = false, wide = false, noindex = false } = Astro.props;
-const home = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+const defaultHome = { name: 'Annouimo', href: import.meta.env.BASE_URL.replace(/\/$/, '') + '/' };
+// 公开站和管理端只传入不同导航数据。
+const { home = defaultHome, section, title = section?.name ?? home.name, sectionIndex = false, wide = false, noindex = false } = Astro.props;
 ---
 <Site title={`${title} · Annouimo`} {noindex}>
   <a class="skip-link" href="#main">跳至正文</a>
   <header class="topbar">
     <nav class="topbar-inner" aria-label="当前位置">
-      <a class="topbar-home" href={home}>
+      <a class="topbar-home" href={home.href} aria-current={!section ? "page" : undefined}>
         <Mark width={24} height={24} aria-hidden="true" />
-        <span>Annouimo</span>
+        <span>{home.name}</span>
       </a>
+      {section && <>
       <svg class="topbar-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       {sectionIndex
         ? <span class="topbar-section" aria-current="page">{section.name}</span>
         : <a class="topbar-section" href={section.href}>{section.name}</a>}
+      </>}
     </nav>
   </header>
   <main id="main" class:list={['page-main', wide ? 'page-width' : 'reading-width']}>

@@ -1,11 +1,12 @@
 ---
-import Site from '../../../../shared/design/Site.astro';
+import Page from '../../../../shared/design/layout/Page.astro';
 import Library from '../../../sections/gallery/Library.astro';
 
 export const prerender = true;
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
 if (!isPreview) return Astro.redirect(import.meta.env.BASE_URL);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Site title="作品库 · 陈列室" noindex>
+<Page home={{name:'管理端',href:base + '/'}} section={{name:'陈列室',href:base + '/gallery/'}} title="作品库" noindex>
   <Library />
-</Site>
+</Page>

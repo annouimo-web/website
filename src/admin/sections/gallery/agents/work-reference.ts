@@ -21,6 +21,23 @@ function span(className: string, text: string) {
   return node;
 }
 
+/** 清单与作品库共用标记及无障碍语义。 */
+export function fillExperienceMark(node: HTMLElement, work: WorkReference) {
+  const mark = experienceMark(work);
+  node.hidden = !mark;
+  node.textContent = mark?.symbol ?? '';
+  if (mark) {
+    node.setAttribute('role','img');
+    node.setAttribute('aria-label',mark.label);
+    node.title = mark.label;
+  } else {
+    node.removeAttribute('role');
+    node.removeAttribute('aria-label');
+    node.removeAttribute('title');
+  }
+  return !!mark;
+}
+
 /** 保持引用为普通内联元素，不破坏外层 Markdown 的顺序与加粗。 */
 export function fillWorkReferences(root: HTMLElement, works: readonly WorkReference[], href?: (id: string) => string) {
   const byId = new Map(works.map(work => [work.id, work]));
@@ -39,13 +56,7 @@ export function fillWorkReferences(root: HTMLElement, works: readonly WorkRefere
     }
     const type = span('work-reference-type', work.type);
     reference.replaceChildren(title, type);
-    const mark = experienceMark(work);
-    if (mark) {
-      const badge = span('work-reference-mark', mark.symbol);
-      badge.setAttribute('role', 'img');
-      badge.setAttribute('aria-label', mark.label);
-      badge.title = mark.label;
-      reference.append(badge);
-    }
+    const badge = span('work-reference-mark', '');
+    if (fillExperienceMark(badge, work)) reference.append(badge);
   }
 }

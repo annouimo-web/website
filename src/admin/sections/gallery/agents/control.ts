@@ -1,4 +1,5 @@
 import { createProgressHistory, formatProgress, gridWindow, parseProgress, windowAfterRecord, type ProgressScale } from './progress';
+import { updateProgressBar } from './progress-bar';
 import { slideWindow } from './motion';
 
 export function mountProgressControl(root: HTMLElement) {
@@ -19,7 +20,6 @@ export function mountProgressControl(root: HTMLElement) {
   const prev = find<HTMLButtonElement>('prev');
   const next = find<HTMLButtonElement>('next');
   const track = find('track');
-  const fill = find('fill');
   const status = find('status');
   const undo = find<HTMLButtonElement>('undo');
   let capacity = 9;
@@ -75,8 +75,7 @@ export function mountProgressControl(root: HTMLElement) {
     prev.hidden = next.hidden = grid.full;
     prev.disabled = !grid.canPrev;
     next.disabled = !grid.canNext;
-    track.hidden = grid.full || scale.total === null || scale.total <= 0;
-    fill.style.width = (scale.total ? progress / scale.total * 100 : 0) + '%';
+    updateProgressBar(track, progress, scale.total, grid.full);
     undo.hidden = history.records.length === 0;
     windowEl.hidden = !positions.length;
 

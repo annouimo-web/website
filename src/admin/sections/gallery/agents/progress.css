@@ -58,8 +58,7 @@ progress-control .progress-value, .progress-number .progress-editor {
 .progress-window .progress-cells button:active { transform:scale(.94); }
 .progress-window .progress-cells button:focus-visible { box-shadow:inset 0 0 0 2px var(--ann-focus); }
 .progress-window .progress-cells button[data-state=current]:focus-visible { box-shadow:inset 0 0 0 2px var(--ann-canvas); }
-.progress-track { height:3px; margin-top:.45rem; background:var(--ann-border); overflow:hidden; border-radius:2px; }
-.progress-track span { display:block; height:100%; background:var(--ann-accent); transition:width 200ms ease; }
+.progress-track { margin-top:.45rem; }
 .progress-feedback { min-height:var(--ann-control-height); display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
 .progress-feedback button { border-color:transparent; background:transparent; color:var(--ann-accent); padding-inline:.25rem; font-size:var(--ann-meta-size); }
 @media(prefers-reduced-motion:reduce) {

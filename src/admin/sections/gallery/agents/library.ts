@@ -1,21 +1,21 @@
+import '../../../../shared/design/controls/agents/select';
+import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
 import { mockLibrary } from './detail-mock';
 import { filterWorks } from './library-model';
-import { experienceMark } from './work-reference';
+import { fillExperienceMark } from './work-reference';
 
 export function mountLibrary(root: HTMLElement) {
   const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   // 模拟数据与详情共用 ID；接入后端后只需替换这次列表读取。
   const works = mockLibrary();
   const search = find<HTMLInputElement>('[data-search]');
-  const type = find<HTMLSelectElement>('[data-type]');
-  const experience = find<HTMLSelectElement>('[data-experience]');
+  const type = find<AnnSelect>('#library-type');
+  const experience = find<AnnSelect>('#library-experience');
   const list = find<HTMLUListElement>('[data-list]');
   const template = find<HTMLTemplateElement>('[data-row]');
   const count = find('[data-count]');
   const empty = find('[data-empty]');
-  for (const value of [...new Set(works.map(work => work.type))].sort((a,b) => a.localeCompare(b,'zh-CN'))) {
-    type.add(new Option(value,value));
-  }
+  type.setOptions([{value:'',label:'全部类型'}, ...[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare(b,'zh-CN')).map(value=>({value,label:value}))]);
 
   function render() {
     const filtered = filterWorks(works,{query:search.value,type:type.value,experience:experience.value});
@@ -30,15 +30,7 @@ export function mountLibrary(root: HTMLElement) {
       get('[data-creator]').textContent = work.creator ?? '—';
       get('[data-year]').textContent = work.year?.toString() ?? '—';
       get('[data-work-type]').textContent = work.type;
-      const mark = experienceMark(work);
-      if (mark) {
-        const node = get('[data-mark]');
-        node.textContent = mark.symbol;
-        node.setAttribute('role','img');
-        node.setAttribute('aria-label',mark.label);
-        node.title = mark.label;
-        node.hidden = false;
-      }
+      fillExperienceMark(get('[data-mark]'), work);
       fragment.append(row);
     }
     list.replaceChildren(fragment);
