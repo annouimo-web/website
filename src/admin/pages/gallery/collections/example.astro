@@ -1,0 +1,15 @@
+---
+import Site from '../../../../shared/design/Site.astro';
+import Collection from '../../../sections/gallery/Collection.astro';
+import Example, { getHeadings } from '../../../sections/gallery/agents/example-collection.md';
+import { exampleWorks } from '../../../sections/gallery/agents/example-collection';
+
+export const prerender = true;
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
+if (!isPreview) return Astro.redirect(import.meta.env.BASE_URL);
+---
+<Site title="阅读清单示例 · 陈列室" noindex>
+  <Collection title="阅读清单示例" headings={getHeadings()} works={exampleWorks}>
+    <Example />
+  </Collection>
+</Site>

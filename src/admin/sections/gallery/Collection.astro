@@ -1,0 +1,30 @@
+---
+import Article from '../../../shared/design/Article.astro';
+import type { WorkReference } from './agents/work-reference';
+import './agents/collection.css';
+
+interface Props {
+  title: string;
+  headings: { depth: number; slug: string; text: string }[];
+  works: WorkReference[];
+}
+const { title, headings, works } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<main class="reading-width gallery-collection" data-collection data-works={JSON.stringify(works)}>
+  <nav class="meta"><a href={base + '/gallery/'}>返回陈列室</a></nav>
+  <!-- 清单正文由 Astro 在构建时生成，作品事实与排版结构分离。 -->
+  <Article {title} {headings}>
+    <Fragment slot="meta">模拟清单 · 非个人阅读记录</Fragment>
+    <noscript><p>启用 JavaScript 后可查看作品引用。</p></noscript>
+    <slot />
+  </Article>
+</main>
+<script>
+  import { fillWorkReferences, type WorkReference } from './agents/work-reference';
+  for (const collection of document.querySelectorAll<HTMLElement>('[data-collection]')) {
+    // 预览使用一次性模拟数据；正式页面改为从管理端读取引用作品。
+    const works: WorkReference[] = JSON.parse(collection.dataset.works ?? '[]');
+    fillWorkReferences(collection, works);
+  }
+</script>

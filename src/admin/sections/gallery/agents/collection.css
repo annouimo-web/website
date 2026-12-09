@@ -1,0 +1,15 @@
+.gallery-collection { padding-block:2rem 3rem; }
+.gallery-collection nav:first-child { margin-block-end:1rem; }
+.gallery-collection .prose li { margin-block:.2rem; }
+.gallery-collection .work-reference-type,
+.gallery-collection .work-reference-mark {
+  color:var(--ann-muted);
+  font-size:.82em;
+  font-weight:400;
+  margin-inline-start:.45em;
+  white-space:nowrap;
+}
+.gallery-collection .work-reference-missing {
+  color:var(--ann-muted);
+  text-decoration:underline dotted;
+}
