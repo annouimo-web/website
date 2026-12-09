@@ -10,6 +10,8 @@ export type Active = () => boolean;
 // baseline 是本次比较的起点，可能不同于设置中保存的基准。
 export class ReadingSession {
   readonly settings = loadPreferences();
+  // 待实现设计：当前所有者、仓库与关注列表相互独立。初始阅读对象由入口决定，
+  // 不从关注列表自动选择；临时阅读也保存最近位置，并可在下次通用入口恢复。
   owner = this.settings.lastReading?.repo.split('/')[0] ?? this.settings.owners[0] ?? '';
   repo = '';
   tracked = '';
@@ -53,6 +55,8 @@ export class ReadingSession {
     }
     savePreferences(this.settings);
   }
+  // 待实现设计：归档、隐藏仅影响仓库发现和切换列表，不限制直接打开。
+  // 当前仓库即使被过滤或未关注，也保留在当前阅读界面。
   visibleRepos() {
     return this.repos.filter(item => (this.settings.archived || !item.archived) && !this.settings.hidden.includes(item.fullName));
   }
@@ -118,6 +122,8 @@ export class ReadingSession {
     return [...this.remembered.keys()].reverse().find(repo=>repo.startsWith(owner+'/'));
   }
 
+  // 待实现设计：取消关注只移除关注名单中的所有者，不清除最近阅读位置、
+  // 会话中的阅读记录或缓存，也不关闭当前正在阅读的仓库。
   // 取消关注会清除相关阅读位置，但不会删除 Core 中的公开文件缓存。
   unfollow(owner:string) {
     this.settings.owners=this.settings.owners.filter(value=>value!==owner);

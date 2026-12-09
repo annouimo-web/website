@@ -68,6 +68,14 @@ export function mountReader(root: HTMLElement, core: Reader) {
       else closeFile();
     },
   });
+  // 待实现设计：启动顺序为 URL 指定目标 > 本地最近阅读 > 空工作区。
+  // URL 使用当前静态页面的查询参数 repo、branch、commit、path；后三者必须依附 repo。
+  // repo 接受 owner/repository，commit 只接受完整 SHA；用 URLSearchParams 解码并校验，拒绝非法或重复的已知参数。
+  // 无参数的通用入口恢复上次阅读，即使该所有者未关注；无记录时不发出仓库请求。
+  // 有明确访问参数时不以本地历史覆盖目标，参数错误也不偷偷恢复上次阅读。
+  // 手动打开仓库与 URL 打开复用同一入口，异步操作仍经过 run，旧请求不得覆盖新会话。
+  // URL 只决定首次打开的对象，阅读中不实时同步、不写浏览器历史；
+  // 刷新带参数的地址重新打开该链接，无参数的地址恢复最近阅读。复制链接按当前快照生成，不修改地址栏。
   void customElements.whenDefined('ann-select').then(()=>
     session.owner?run(active=>browseOwner(session,session.owner,active)):render());
 }
