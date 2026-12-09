@@ -43,11 +43,8 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
 
  // 关注前先确认能读取公开仓库列表。取消关注、隐藏仓库和显示归档仓库都会更新本地设置。
  // 清除缓存只影响 Core 中已下载的公开内容，不删除阅读设置。
- // 待实现设计：打开仓库独立于设置，在空工作区和正常阅读中都可调用。
- // 复用原生 dialog，接受 GitHub 仓库主页 URL 或 owner/repository；不接受任意站点或仓库子路径。
- // 打开失败时保留已有阅读并显示错误；不写关注列表。关注操作仍放在设置中，
- // 确认可读取公开仓库列表后保存关注，但不自动切换当前阅读。
- // 取消关注、隐藏和归档过滤不再清空或切换当前仓库；没有关注者时设置与缓存操作仍可使用。
+ // 待实现设计：用独立弹窗打开仓库，接受 GitHub 仓库主页地址或 owner/repository。
+ // 打开失败时保留原有阅读。设置中关注新的所有者时，只添加到名单，不切换仓库。
  function showSettings() {
   const {owner,repo,repos}=s;
   const body = panel('Reader 设置');

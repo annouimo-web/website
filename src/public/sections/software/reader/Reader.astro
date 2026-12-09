@@ -24,8 +24,6 @@ const breadcrumb = [
   <div class="reader-toolbar">
     <Topbar breadcrumb={breadcrumb} />
 
-    <!-- 待实现设计：空工作区隐藏没有内容的仓库选择控件和分隔符，保留设置。
-         当前未关注的所有者及仓库也必须正常显示，不能用关注列表中其他项目替代。 -->
     <div class="reader-context">
       {gitDemo ? (
         <>
@@ -53,8 +51,7 @@ const breadcrumb = [
     <nav data-breadcrumb aria-label="工程路径" hidden></nav>
 
     <!-- 模拟预览只提供 Git 交互，不显示不可用的真实仓库操作。 -->
-    <!-- 待实现设计：正常入口始终提供“打开仓库”；已有阅读时提供“复制阅读链接”。
-         空工作区提供同一打开入口，不新增欢迎页。模拟预览不增加这些真实仓库操作。 -->
+    <!-- 待实现设计：“打开仓库”始终可用；打开后才提供“复制阅读链接”。空工作区也提供打开入口，不另建首页。 -->
     <div class="reader-actions">
       {!gitDemo && (
         <>

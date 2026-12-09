@@ -41,12 +41,8 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
 
  // 顶部显示当前仓库和阅读版本。只有多个候选时才显示选择框。
  // GitHub 链接指向实际阅读的版本，删除项指向比较基准。
- // 待实现设计：候选所有者由关注名单和当前所有者组成；临时所有者不写入关注设置。
- // 当前仓库即使被隐藏或归档也参与显示，切换控件仍只在多个候选时出现。
- // 未打开仓库时显示简洁的打开入口，不再提示必须先关注；与阅读有关的按钮禁用或隐藏。
- // 复制链接以正在阅读的固定提交和文件/目录为目标，使用当前页面地址生成 repo、commit、path，
- // 可附带有效的追踪 branch。比较本身不进入链接；已删除项按实际读取的基准提交生成链接。
- // 链接与 GitHub 链接使用相同的目标判断，复制成功或失败通过现有提示区反馈。
+ // 待实现设计：当前所有者和仓库始终显示，即使没有关注或已被筛选条件隐藏。
+ // 复制阅读链接时，与 GitHub 链接指向同一固定版本和路径（包括已删除文件所在的旧版本），不带比较状态。
  function updateToolbar() {
   const {path,settings,owner,repo,tracked,snapshot,baseline,difference,busy}=s;
   const crumb = $('[data-breadcrumb]');

@@ -6,8 +6,7 @@ export type Position = { repo: string; branch: string; commit: string; path: str
 type Preferences = { owners: string[]; hidden: string[]; archived: boolean; baselines: Record<string, string>; lastReading?: Position };
 const key = 'annouimo.reader.preferences.v1';
 
-// 待实现设计：首次使用不预设任何关注所有者，不预设仓库或阅读记录。
-// 已保存的关注列表和阅读位置继续有效，不因新版默认值为空而删除用户的本地数据。
+// 待实现设计：默认关注列表为空，已保存的关注和阅读记录照常保留。
 export function loadPreferences(): Preferences {
   const defaults = { owners: ['annouimo-web', 'annouimo'], hidden: [], archived: false, baselines: {} };
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(key) ?? '{}') }; }

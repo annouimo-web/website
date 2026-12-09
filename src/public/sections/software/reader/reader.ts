@@ -7,6 +7,9 @@ import { mountDialogs } from './dialogs';
 import { errorMessage } from './preferences';
 import type { Node } from './navigation/model';
 
+// 待实现设计：Reader 不再预设任何仓库。用户可以直接打开公开仓库，关注只是为了方便日后切换。
+// 通过链接进入时打开链接指定的内容，否则恢复上次阅读（无需关注）。
+// 没有阅读记录时显示空白工作区，等待用户打开仓库，不请求 GitHub。
 // 会话保存阅读状态，view 更新界面，git 管理版本，dialogs 负责设置和搜索。
 // 所有会改变阅读状态的异步操作都经过 run；完成后统一更新界面和 Git 面板。
 export function mountReader(root: HTMLElement, core: Reader) {
@@ -68,14 +71,8 @@ export function mountReader(root: HTMLElement, core: Reader) {
       else closeFile();
     },
   });
-  // 待实现设计：启动顺序为 URL 指定目标 > 本地最近阅读 > 空工作区。
-  // URL 使用当前静态页面的查询参数 repo、branch、commit、path；后三者必须依附 repo。
-  // repo 接受 owner/repository，commit 只接受完整 SHA；用 URLSearchParams 解码并校验，拒绝非法或重复的已知参数。
-  // 无参数的通用入口恢复上次阅读，即使该所有者未关注；无记录时不发出仓库请求。
-  // 有明确访问参数时不以本地历史覆盖目标，参数错误也不偷偷恢复上次阅读。
-  // 手动打开仓库与 URL 打开复用同一入口，异步操作仍经过 run，旧请求不得覆盖新会话。
-  // URL 只决定首次打开的对象，阅读中不实时同步、不写浏览器历史；
-  // 刷新带参数的地址重新打开该链接，无参数的地址恢复最近阅读。复制链接按当前快照生成，不修改地址栏。
+  // 待实现设计：链接可以指定仓库（repo）、追踪分支（branch）、完整提交 SHA（commit）和文件路径（path）。
+  // 链接有误就提示原因，不恢复其他阅读记录。阅读中不改变地址栏，刷新时按原链接重新打开。
   void customElements.whenDefined('ann-select').then(()=>
     session.owner?run(active=>browseOwner(session,session.owner,active)):render());
 }

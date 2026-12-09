@@ -125,10 +125,8 @@ try {
     const waitText = (selector, text) => page.waitForFunction(([selector, text]) =>
       document.querySelector(selector)?.textContent?.includes(text), [selector, text]);
 
-    // 待实现设计：先验证全新浏览器无默认关注、无默认仓库请求，再以明确仓库和 dev 分支进入原有回归场景。
-    // 增加直接打开未关注/隐藏仓库、默认分支、固定 SHA 与精确路径、无效参数和错误版本的测试。
-    // 验证关注和取消关注不改变当前阅读，通用入口能恢复未关注仓库，复制链接能在新会话复现固定内容。
-    // 真实 GitHub 测试也改为显式指定仓库与分支，不依赖旧默认值。
+    // 待实现设计：验证首次打开无请求、直接打开与恢复未关注仓库、指定版本及错误链接、关注变更和分享链接。
+    // 原有回归场景改为明确指定测试仓库和分支，不再依赖默认关注。
     await page.goto(appUrl);
     // File types and compressed agents directories use distinct, local SVGs.
     const icon = path => page.locator('[data-node=' + JSON.stringify(repo + '/' + path) + ']:visible').first();
