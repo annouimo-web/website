@@ -9,6 +9,7 @@ export function mountProgressControl(root: HTMLElement) {
   const history = createProgressHistory(Number(root.dataset.initial), scale);
   const value = find<HTMLButtonElement>('value');
   const number = find('number');
+  const numberArea = find('number-area');
   const editor = find<HTMLFormElement>('editor');
   const input = find<HTMLInputElement>('input');
   const cells = find('cells');
@@ -26,6 +27,19 @@ export function mountProgressControl(root: HTMLElement) {
   let cellWidth = 44;
   let positions: number[] = [];
   let stopMotion = () => {};
+  let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
+
+  // 数字列预留常用精度所需空间；仅超长输入才扩展，不随编辑态切换跳动。
+  function sizeNumber(draft = '') {
+    const length = Math.max(6, String(history.current()).length + 1, draft.length + 1);
+    numberArea.style.setProperty('--number-text-width', length + 'ch');
+  }
+
+  function feedback(message: string) {
+    clearTimeout(feedbackTimer);
+    status.textContent = message;
+    feedbackTimer = setTimeout(() => { status.textContent = ''; }, 2500);
+  }
 
   function cell(n: number, button = document.createElement('button')) {
     const progress = history.current();
@@ -52,6 +66,7 @@ export function mountProgressControl(root: HTMLElement) {
       ? document.activeElement.dataset.position : undefined;
     stopMotion();
     number.textContent = String(progress);
+    sizeNumber(editor.hidden ? '' : input.value);
     start = grid.start;
     positions = grid.positions;
     viewport.style.width = Math.max(0, positions.length * (cellWidth + 4) - 4) + 'px';
@@ -81,7 +96,7 @@ export function mountProgressControl(root: HTMLElement) {
 
   function record(position: number) {
     if (!history.record(position)) return;
-    status.textContent = '已记录';
+    feedback('已记录');
     updatePosition(position);
   }
 
@@ -98,6 +113,7 @@ export function mountProgressControl(root: HTMLElement) {
     editor.hidden = true;
     value.hidden = false;
     input.setCustomValidity('');
+    sizeNumber();
     if (restoreFocus) value.focus({ preventScroll: true });
   }
 
@@ -109,7 +125,7 @@ export function mountProgressControl(root: HTMLElement) {
   next.addEventListener('click', () => browse(1));
   value.addEventListener('click', () => {
     input.value = String(history.current());
-    input.style.width = Math.max(4, Math.min(18, input.value.length + 1)) + 'ch';
+    sizeNumber(input.value);
     value.hidden = true;
     editor.hidden = false;
     input.focus({ preventScroll: true });
@@ -128,7 +144,7 @@ export function mountProgressControl(root: HTMLElement) {
   });
   input.addEventListener('input', () => {
     input.setCustomValidity('');
-    input.style.width = Math.max(4, Math.min(18, input.value.length + 1)) + 'ch';
+    sizeNumber(input.value);
   });
   editor.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.preventDefault(); closeEditor(true); }
@@ -142,7 +158,7 @@ export function mountProgressControl(root: HTMLElement) {
   });
   undo.addEventListener('click', () => {
     if (!history.undo()) return;
-    status.textContent = '已撤销';
+    feedback('已撤销');
     updatePosition(history.current());
     if (undo.hidden) value.focus({ preventScroll: true });
   });
