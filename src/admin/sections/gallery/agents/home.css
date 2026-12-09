@@ -1,0 +1,9 @@
+.gallery-home { padding-block: 2.5rem; }
+.gallery-home [hidden] { display: none !important; }
+.gallery-header { display:flex; align-items: baseline; justify-content:space-between; gap:1rem; margin-bottom:2rem; }
+.gallery-header h1 { margin:0; }
+.gallery-work { padding-block: .9rem 1.2rem; }
+.gallery-work + .gallery-work { border-top: 1px solid var(--ann-border); }
+.gallery-preview { border-top:1px solid var(--ann-border); padding-top:1rem; margin-top:3rem; }
+.gallery-preview select { margin-inline-start:.5rem; max-width:100%; font:inherit; color:inherit; background:var(--ann-paper); border:1px solid var(--ann-border); border-radius:var(--ann-control-radius); padding:.35rem; }
+.gallery-preview p { margin:.5rem 0 0; }

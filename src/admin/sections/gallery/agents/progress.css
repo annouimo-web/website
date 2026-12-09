@@ -1,0 +1,23 @@
+progress-control { display:block; --grid-done:var(--ann-accent); --grid-empty:var(--ann-paper); }
+progress-control [hidden] { display:none !important; }
+.progress-heading { display:flex; justify-content:space-between; align-items:center; gap:.5rem 1rem; flex-wrap:wrap; margin-bottom:.65rem; }
+.progress-heading h2 { margin:0; font-size:1.16rem; font-weight:600; overflow-wrap:anywhere; }
+progress-control button, progress-control input { font:inherit; color:inherit; }
+progress-control button { cursor:pointer; border:1px solid var(--ann-border); border-radius:var(--ann-control-radius); background:var(--ann-paper); }
+progress-control button:disabled { opacity:.38; cursor:default; }
+.progress-value { color:var(--ann-muted)!important; font-variant-numeric:tabular-nums!important; border-color:transparent!important; background:transparent!important; padding:.15rem .25rem; min-height:40px; text-decoration:underline dotted; text-underline-offset:4px; }
+.progress-editor { display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
+.progress-editor input { width:5em; min-height:40px; background:var(--ann-paper); border:1px solid var(--ann-control-border); border-radius:var(--ann-control-radius); padding:.25rem .4rem; }
+.progress-editor button { min-height:40px; padding:.2rem .5rem; }
+.progress-window { display:flex; align-items:center; gap:4px; }
+.progress-window > button { width:28px; height:40px; flex:none; font-size:1.3rem; background:transparent; }
+.progress-cells { display:flex; flex-wrap:wrap; gap:4px; flex:1; min-width:0; }
+.progress-cells button { width:40px; height:40px; flex:none; padding:0; font-size:.85rem; font-variant-numeric:tabular-nums; background:linear-gradient(to right,var(--grid-done) var(--fraction),var(--grid-empty) var(--fraction)); }
+.progress-cells button.filled { color:var(--ann-canvas); border-color:var(--grid-done); }
+.progress-cells button[aria-current=true] { outline:1px solid var(--grid-done); outline-offset:1px; }
+.progress-cells button:not(.filled):hover { border-color:var(--ann-accent); }
+.progress-track { height:4px; margin-top:.65rem; background:var(--ann-border); overflow:hidden; border-radius:2px; }
+.progress-track span { display:block; height:100%; background:var(--ann-accent); }
+.progress-feedback { min-height:2rem; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+.progress-feedback button { border:0; background:transparent; color:var(--ann-accent); font-size:var(--ann-meta-size); padding:.25rem .4rem; min-height:36px; }
+@media(max-width:380px) { .gallery-home { width:calc(100% - 24px); } }

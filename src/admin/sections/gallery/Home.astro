@@ -1,0 +1,38 @@
+---
+import ProgressControl from './ProgressControl.astro';
+import { scenarios } from './agents/mock';
+import './agents/home.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<main class="reading-width gallery-home" data-gallery-home>
+  <header class="gallery-header">
+    <h1>陈列室</h1>
+    <a class="meta" href={base + '/'}>管理端</a>
+  </header>
+
+  <!-- 首页是少量高频作品的快捷入口，不承担完整作品库的职责。 -->
+  {scenarios.map((scenario, i) => (
+    <section data-scenario={scenario.id} hidden={i !== 0} aria-label="当前关注">
+      {scenario.works.map(work => (
+        <article class="gallery-work">
+          <ProgressControl title={work.title} scale={work.scale} initial={work.progress} />
+        </article>
+      ))}
+    </section>
+  ))}
+
+  <!-- 仅用于体验不同边界场景，不属于正式首页。 -->
+  <footer class="gallery-preview meta">
+    <label>模拟场景
+      <select data-scenario-select>
+        {scenarios.map(scenario => <option value={scenario.id}>{scenario.name}</option>)}
+      </select>
+    </label>
+    <p>模拟记录仅保存在本次页面会话中，刷新后恢复示例。</p>
+  </footer>
+</main>
+<script>
+  import { mountGallery } from './agents/home';
+  document.querySelectorAll<HTMLElement>('[data-gallery-home]').forEach(mountGallery);
+</script>

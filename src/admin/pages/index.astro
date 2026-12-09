@@ -1,12 +1,12 @@
 ---
 import Site from '../../shared/design/Site.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
 ---
 <Site title="管理端 · Annouimo" noindex>
   <main class="reading-width admin-home">
     <h1>管理端</h1>
-    <p>陈列室管理页面待设计。</p>
-    {isPreview && <p class="meta">仅使用模拟数据，不连接生产服务。</p>}
+    {isPreview ? <p><a href={base + '/gallery/'}>陈列室</a></p> : <p>管理应用尚未接入正式服务。</p>}
   </main>
 </Site>
 <style>
