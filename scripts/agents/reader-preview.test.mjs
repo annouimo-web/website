@@ -7,57 +7,152 @@ const root=resolve('dist/preview');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/website/'))throw Error('path');let p=resolve(root,decodeURIComponent(u.pathname.slice('/website/'.length)));if(!p.startsWith(root+'/'))throw Error('path');if(u.pathname.endsWith('/'))p+='/index.html';res.setHeader('Content-Type',mime[extname(p)]||'application/octet-stream');res.end(await readFile(p))}catch{res.statusCode=404;res.end('not found')}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
-try{
- browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:'+server.address().port+'/website/reader/');
- const click=async id=>page.locator('[data-node='+JSON.stringify(id)+']:visible').first().click();
- assert.equal(await page.locator('.reader-column').count(),1);
- assert.equal(await page.locator('[data-node="annouimo-web"]').count(),0);
- assert.equal(await page.locator('[data-breadcrumb]').isVisible(),false);
- assert.equal(await page.locator('.reader-column-title').count(),0);
- assert.equal(await page.locator('#reader-org .ann-select-trigger').evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');
- async function checkMenu(id){
-  const select=page.locator('#'+id);
-  await select.locator('[role="combobox"]').click();
-  const rect=await select.locator('[role="listbox"]').boundingBox();
-  assert.ok(rect.x>=0&&rect.x+rect.width<=page.viewportSize().width+1,'menu horizontal viewport');
-  assert.ok(rect.y>=0&&rect.y+rect.height<=page.viewportSize().height+1,'menu vertical viewport');
-  await select.locator('[role="combobox"]').press('Escape');
- }
- await checkMenu('reader-org');await checkMenu('reader-repository');await checkMenu('reader-version');
- await page.locator('#reader-repository [role="combobox"]').click();
- await page.locator('#reader-repository [role="option"][data-value="annouimo-web/reader"]').click();
- assert.equal(await page.locator('[data-single-version]').textContent(),'dev/native');
- await page.locator('#reader-repository [role="combobox"]').click();
- await page.locator('#reader-repository [role="option"][data-value="annouimo-web/website"]').click();
- await click('annouimo-web/website/src');await click('annouimo-web/website/src/shared');await click('annouimo-web/website/src/shared/design');await click('annouimo-web/website/src/shared/design/layout');await click('annouimo-web/website/src/shared/design/layout/Page.astro');
- assert.equal(await page.locator('[data-filename]').textContent(),'Page.astro');assert.ok(await page.locator('[data-file] pre').count());
- assert.ok(await page.locator('[data-tree]').isVisible());
- assert.ok((await page.locator('[data-reading]').boundingBox()).width<=701);
- assert.equal(await page.locator('[data-file]').evaluate(e=>e.classList.contains('is-wrapped')),true);
- await page.getByRole('button',{name:'全屏',exact:true}).click();assert.equal(await page.locator('[data-navigation]').isVisible(),false);
- await page.getByRole('button',{name:'退出全屏',exact:true}).click();
- await page.getByRole('button',{name:'关闭文件'}).click();assert.equal(await page.locator('[data-reading]').isVisible(),false);
- await page.locator('#reader-org [role="combobox"]').click();
- await page.locator('#reader-org [role="option"][data-value="Annouimo"]').click();
- assert.equal(await page.locator('[data-repository]').isVisible(),false);
- assert.equal(await page.locator('[data-single-repository]').textContent(),'electric-propulsion-lab');
- assert.equal(await page.locator('[data-version]').isVisible(),false);
- assert.equal(await page.locator('[data-single-version]').textContent(),'main');
- await click('Annouimo/electric-propulsion-lab/projects');await click('Annouimo/electric-propulsion-lab/projects/minimal-pic');await click('Annouimo/electric-propulsion-lab/projects/minimal-pic/README.md');assert.ok(await page.locator('[data-file] .prose').count());
- await page.getByRole('button',{name:'源码',exact:true}).click();assert.ok(await page.locator('[data-file] pre').count());
- await page.setViewportSize({width:390,height:844});await page.locator('[data-navigation]').waitFor({state:'hidden'});await page.getByRole('button',{name:'关闭文件'}).click();assert.ok(await page.locator('[data-navigation]').isVisible());await checkMenu('reader-org');
- await page.locator('#reader-org [role="combobox"]').click();
- await page.locator('#reader-org [role="option"][data-value="annouimo-web"]').click();
- assert.equal(await page.locator('#reader-repository').getAttribute('data-value'),'annouimo-web/website');
- assert.ok(await page.locator('[data-node="annouimo-web/website/src/shared/design/layout/Page.astro"]').count());
- const base='http://127.0.0.1:'+server.address().port+'/website/';
- for(const [route,id] of [['admin/gallery/library/','library-type'],['design/','preview-theme'],['design/gallery-progress/','gallery-scenario']]){
-  await page.goto(base+route);
-  await page.locator('#'+id+' [role="combobox"]').waitFor();
-  assert.equal(await page.locator('#'+id+' [role="combobox"]').evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');
-  await checkMenu(id);
- }
- assert.deepEqual(errors,[]);
- console.log('Reader navigation, compression, source, Markdown and narrow layout verified');
-}finally{await browser?.close();server.close()}
+try {
+  browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const base = 'http://127.0.0.1:' + server.address().port + '/website/';
+  const repo = 'annouimo-web/website';
+  const first = '1'.repeat(40), second = '2'.repeat(40);
+  const files = {
+    readme: '# Fixed snapshot\n\n[Script](src/main.js) · [Unsafe](javascript:alert%281%29)\n\n![Diagram](assets/diagram.svg)\n\n$x^2$\n\n<script>window.fixtureScriptExecuted = true</script>',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"><script>window.fixtureSvgExecuted=true</script><rect width="80" height="20" fill="green"/></svg>',
+    old: 'const version = "old content";\n',
+    new: 'const version = "new content";\n',
+    other: '<h1>Text only</h1><script>window.fixtureHtmlExecuted=true</script>',
+  };
+  const project = { full_name: repo, default_branch: 'main', private: false, visibility: 'public', archived: false };
+  const entry = (path, sha, type = 'blob') => ({
+    path, type, sha, mode: type === 'blob' ? '100644' : '040000',
+    size: type === 'blob' ? Buffer.byteLength(files[sha]) : undefined,
+  });
+  let liveTip = first, revoked = false, unavailable = false;
+  const requests = [];
+  const appUrl = process.env.READER_PREVIEW_URL || base + 'reader/';
+
+  if (process.env.READER_LIVE === '1') {
+    // No routing or fixtures. Record the request cost and the API-reported quota.
+    const quota = [];
+    page.on('response', async response => {
+      if (response.url().startsWith('https://api.github.com/')) {
+        const headers = await response.allHeaders();
+        quota.push([new URL(response.url()).pathname, response.status(), headers['x-ratelimit-limit'], headers['x-ratelimit-remaining']]);
+      }
+    });
+    await page.goto(appUrl);
+    await page.locator('[data-node="annouimo-web/website/README.md"]').first().click({ timeout: 25_000 });
+    await page.locator('[data-file] .prose h1').waitFor();
+    assert.equal(await page.locator('[data-file] .prose h1').first().textContent(), 'Website');
+    const status = await page.locator('[data-status]').textContent();
+    assert.match(status, /annouimo-web\/website · dev · [a-f0-9]{7}/);
+    const link = await page.locator('[data-github]').getAttribute('href');
+    assert.match(link, /\/blob\/[a-f0-9]{40}\/README.md$/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-navigation]').waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: '关闭文件' }).click();
+    await page.locator('[data-navigation]').waitFor();
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ status, link, requests: quota.length, quota }, null, 2));
+  } else {
+    await page.route('https://api.github.com/**', async route => {
+      const { pathname } = new URL(route.request().url());
+      requests.push(pathname);
+      const prefix = '/repos/' + repo;
+      const paths = {
+        '/users/annouimo-web/repos': [project],
+        '/users/octocat/repos': [],
+        [prefix]: project,
+        [prefix + '/branches']: [{ name: 'dev', commit: { sha: first } }, { name: 'main', commit: { sha: second } }],
+        [prefix + '/branches/dev']: { name: 'dev', commit: { sha: liveTip } },
+        [prefix + '/commits/' + first]: { sha: first, commit: { tree: { sha: 'one' } } },
+        [prefix + '/commits/' + second]: { sha: second, commit: { tree: { sha: 'two' } } },
+        [prefix + '/commits']: [{ sha: second, commit: { message: 'Second revision' } }, { sha: first, commit: { message: 'First revision' } }],
+        [prefix + '/git/trees/one']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src', 'tree'), entry('src/main.js', 'old'), entry('snippet.html', 'other')] },
+        [prefix + '/git/trees/two']: { tree: [entry('README.md', 'readme'), entry('assets', 'assets', 'tree'), entry('assets/diagram.svg', 'svg'), entry('src', 'src2', 'tree'), entry('src/main.js', 'new'), entry('snippet.html', 'other')] },
+      };
+      const blob = pathname.startsWith(prefix + '/git/blobs/') ? files[pathname.split('/').at(-1)] : undefined;
+      const data = blob ? { encoding: 'base64', content: Buffer.from(blob).toString('base64') } : paths[pathname];
+      if (pathname === prefix && (unavailable || revoked)) {
+        await route.fulfill({ status: revoked ? 404 : 429, json: {} });
+      } else {
+        await route.fulfill({ status: data ? 200 : 404, json: data ?? {} });
+      }
+    });
+
+    const click = id => page.locator('[data-node=' + JSON.stringify(id) + ']:visible').first().click();
+    const button = name => page.getByRole('button', { name, exact: true });
+    const waitText = (selector, text) => page.waitForFunction(([selector, text]) =>
+      document.querySelector(selector)?.textContent?.includes(text), [selector, text]);
+
+    await page.goto(appUrl);
+    await click(repo + '/README.md');
+    await waitText('[data-file] h1', 'Fixed snapshot');
+    await page.waitForFunction(() => document.querySelector('[data-file] img')?.naturalWidth === 80);
+    assert.match(await page.locator('[data-file] img').getAttribute('src'), /^blob:/);
+    assert.equal(await page.locator('[data-file] .katex').count(), 1);
+    assert.equal(await page.locator('[data-file] script,[data-file] svg').count(), 0);
+    await page.getByRole('link', { name: 'Script' }).click();
+    await waitText('[data-file] pre', 'old content');
+    await button('全屏').click();
+    await page.locator('[data-navigation]').waitFor({ state: 'hidden' });
+    await button('退出全屏').click();
+    await button('版本').click();
+    await button('将当前提交设为比较基准').click();
+    await page.locator('[data-panel-close]').click();
+
+    liveTip = second;
+    await button('检查分支更新').click();
+    await button('切换到 2222222').waitFor();
+    assert.match(await page.locator('[data-file] pre').textContent(), /old content/);
+    await button('切换到 2222222').click();
+    await waitText('[data-file] pre', 'new content');
+    await button('版本').click();
+    await button('查看净变化').click();
+    await button('修改 · src/main.js').click();
+    await waitText('[data-file] .is-added', 'new content');
+    await waitText('[data-file] .is-removed', 'old content');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-navigation]').waitFor({ state: 'hidden' });
+    await button('路径搜索').click();
+    await page.getByLabel('文件名或路径').fill('snippet');
+    await button('snippet.html').click();
+    await waitText('[data-file] pre', '<script>');
+    assert.equal(await page.locator('[data-file] script').count(), 0);
+    assert.equal(await page.evaluate(() => window.fixtureScriptExecuted || window.fixtureSvgExecuted || window.fixtureHtmlExecuted), undefined);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+    await button('版本').click();
+    await button('加载提交历史').click();
+    await button('1111111 · First revision').click();
+    await waitText('[data-status]', '1111111');
+    await page.reload();
+    await waitText('[data-file] pre', '<script>');
+    assert.equal(requests.filter(path => path.endsWith('/git/blobs/other')).length, 1, 'IndexedDB reused blob after reload');
+    unavailable = true;
+    await button('检查分支更新').click();
+    await waitText('[data-notice]', 'request limit');
+    await waitText('[data-file] pre', '<script>');
+    unavailable = false;
+    await button('设置').click();
+    await button('清除全部缓存').click();
+    await waitText('[data-panel-body]', '0 KiB');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')).baselines['annouimo-web/website:dev']), first);
+    await page.locator('[data-panel-close]').click();
+    revoked = true;
+    await button('检查分支更新').click();
+    await page.locator('[data-reading]').waitFor({ state: 'hidden' });
+    await waitText('[data-notice]', '404');
+    await button('设置').click();
+    await page.getByLabel('关注所有者').fill('octocat');
+    await button('关注').click();
+    await waitText('[data-status]', 'octocat');
+
+    assert.deepEqual(errors, []);
+    console.log('Reader fixed snapshots, history, comparison, cache, safe rendering and narrow layout verified');
+  }
+} finally {
+  await browser?.close();
+  server.close();
+}

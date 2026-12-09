@@ -9,7 +9,7 @@ Annouimo 网站的统一前端工程。公开页面静态生成，内容与独�
 
 [Gallery](https://github.com/annouimo-web/gallery) 后端已完成本地验证。Website 的 [维护页面初版](https://annouimo-web.github.io/website/admin/gallery/maintenance/) 已获人工认可，细节优化延后。下一阶段按 [前后端联调交接](docs/agents/gallery-integration-handoff.md) 集中接入真实业务接口；GitHub Pages 保持模拟数据，生产切换及旧数据迁移另行验收。
 
-Reader 的固定公开快照前端原型已得到阶段性认可，下一步由 [Reader Core](https://github.com/annouimo-web/reader/tree/dev/core) 建设真实 GitHub 数据获取与缓存，接入后继续调整前端细节。Reader 暂不连接运行时 GitHub API，未部署生产。
+Reader 已接入 [Reader Core](https://github.com/annouimo-web/reader/tree/dev/core)，在纯静态前端中读取 GitHub 公开仓库。支持固定提交阅读、历史与净变化比较、本地基准和浏览器缓存。开发预览见上方 Reader 入口。
 
 日常开发以 `dev` 为集成分支；`dev` 与 `feature/*` 推送均构建并发布到同一 GitHub Pages 预览，入口显示当前分支及提交。重要阶段经人工确认后合入 `main`。正式公开站沿用 Cloudflare Workers Builds；管理端独立 Worker 待实现，不部署占位应用。[部署说明](docs/deployment.md)。
 

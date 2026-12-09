@@ -19,7 +19,6 @@ function build(app, preview = false) {
     WEBSITE_PREVIEW_REVISION: revision,
   };
   if (app === 'public') execSync('npm run content:sync', { env, stdio: 'inherit' });
-  if (app === 'reader') execSync('node src/reader/sections/agents/prepare.mjs', { env, stdio: 'inherit' });
   execSync('npm exec -- astro build', { env, stdio: 'inherit' });
 }
 
