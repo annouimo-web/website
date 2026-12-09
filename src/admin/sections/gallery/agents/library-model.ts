@@ -19,7 +19,7 @@ export function experienceKind(work: LibraryWork) {
 export function filterWorks(works: readonly LibraryWork[], filter: LibraryFilter) {
   const query = filter.query.trim().toLocaleLowerCase();
   return works.filter(work =>
-    (!filter.type || work.type === filter.type) &&
+    (!filter.type || (work.typeId ?? work.type) === filter.type) &&
     (!filter.experience || experienceKind(work) === filter.experience) &&
     (!query || [work.title, work.creator ?? ''].some(value => value.toLocaleLowerCase().includes(query)))
   ).sort((a,b) => a.title.localeCompare(b.title,'zh-CN') || a.id.localeCompare(b.id));

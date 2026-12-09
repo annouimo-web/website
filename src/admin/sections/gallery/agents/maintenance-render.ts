@@ -1,5 +1,5 @@
-import { fromMarkdown } from 'mdast-util-from-markdown';
-import { kinds, type Review, type Entity } from './maintenance-mock.ts';
+import { renderCollectionMarkdown } from './collection-markdown.ts';
+import { kinds, type Review, type Entity } from './maintenance-contract.ts';
 const groups={workTypes:'作品类型',works:'作品',experiences:'经历',progressRecords:'进度记录',collections:'清单'};
 const labels:Record<string,string>={id:'ID',name:'名称',title:'名称',typeId:'类型',creator:'创作者',releaseYear:'发行年份',progressScale:'计量方式',workId:'作品',startedAt:'开始时间',completed:'完成事实',completedAt:'完成时间',experienceId:'经历',occurredAt:'记录时间',progress:'进度',content:'正文',archived:'归档'};
 export function el(tag:string,text?:string,cls?:string){
@@ -14,43 +14,18 @@ const expTitle=(review:Review,id:unknown,side:'before'|'after')=>{
   const e=lookup(review[side].experiences,id)??lookup(review[side==='before'?'after':'before'].experiences,id);
   return e?title(review,e.workId,side)+' · '+(e.startedAt?String(e.startedAt).slice(0,10):'开始日期未知'):String(id);
 };
-type Node={type:string;value?:string;depth?:number;ordered?:boolean;start?:number|null;children?:Node[];position?:{start:{offset?:number};end:{offset?:number}};alt?:string;url?:string};
 function markdown(content:string,review:Review,side:'before'|'after'){
   const root=el('div',undefined,'prose maintenance-markdown');
-  // 只通过 DOM 文本节点渲染 CommonMark，禁止原始 HTML、远程资源与链接跳转。
-  function visit(n:Node,parent:HTMLElement){
-    if(n.type==='text'){
-      const source=content.slice(n.position?.start.offset,n.position?.end.offset);
-      const value=n.value??'';
-      let offset=0;
-      for(const match of value.matchAll(/\{\{work:([^{}\r\n]+)\}\}/g)){
-        const literal=match[0];
-        if(!source.includes(literal)||source.includes('\\'+literal))continue;
-        parent.append(document.createTextNode(value.slice(offset,match.index)));
-        parent.append(el('span',title(review,match[1],side)));
-        offset=match.index!+literal.length;
-      }
-      parent.append(document.createTextNode(value.slice(offset)));return;
-    }
-    if(n.type==='inlineCode'){parent.append(el('code',n.value??''));return;}
-    if(n.type==='code'){const pre=el('pre');pre.append(el('code',n.value??''));parent.append(pre);return;}
-    if(n.type==='html'){parent.append(document.createTextNode(n.value??''));return;}
-    if(n.type==='image'){parent.append(document.createTextNode(n.alt??''));return;}
-    const tags:Record<string,string>={paragraph:'p',strong:'strong',emphasis:'em',listItem:'li',blockquote:'blockquote',thematicBreak:'hr',break:'br',link:'span',linkReference:'span'};
-    const tag=n.type==='heading'?'h'+Math.min(6,Math.max(3,n.depth??3)):n.type==='list'?(n.ordered?'ol':'ul'):tags[n.type];
-    const target=tag?el(tag):parent;
-    if(n.type==='list'&&n.ordered&&n.start)target.setAttribute('start',String(n.start));
-    for(const child of n.children??[])visit(child,target);
-    if(target!==parent)parent.append(target);
-  }
-  visit(fromMarkdown(content) as Node,root);return root;
+  renderCollectionMarkdown(content, root, id => el('span', title(review,id,side) + '（' + id + '）'));
+  return root;
 }
+const named = (name:unknown,id:unknown) => name == null || name === id ? String(id) : String(name) + '（' + id + '）';
 function value(field:string,v:unknown,review:Review,side:'before'|'after'):HTMLElement{
   if(field==='content'&&typeof v==='string')return markdown(v,review,side);
   if(v===null||v===undefined)return el('span','未知 / 未填写');
-  if(field==='typeId')return el('span',String(lookup(review[side].workTypes,v)?.name??v));
-  if(field==='workId')return el('span',title(review,v,side));
-  if(field==='experienceId')return el('span',expTitle(review,v,side));
+  if(field==='typeId')return el('span',named(lookup(review[side].workTypes,v)?.name,v));
+  if(field==='workId')return el('span',named(title(review,v,side),v));
+  if(field==='experienceId')return el('span',named(expTitle(review,v,side),v));
   if(field==='completed')return el('span',v?'已完成':'未完成');
   if(field==='archived')return el('span',v?'已归档':'未归档');
   if(field==='progressScale'&&typeof v==='object'){const s=v as {unit:string;total:number|null};return el('span',s.unit+' · 总量 '+(s.total??'未知'));}
@@ -91,7 +66,7 @@ export function renderDifference(root:HTMLElement,review:Review){
     const group=el('section',undefined,'maintenance-group');group.append(el('h3','首页'));
     for(const side of ['before','after'] as const){
       group.append(el('p',side==='before'?'调整前':'调整后','meta'));
-      const ol=el('ol');for(const id of review.difference.home[side])ol.append(el('li',title(review,id,side)));
+      const ol=el('ol');for(const id of review.difference.home[side])ol.append(el('li',named(title(review,id,side),id)));
       if(!ol.children.length)group.append(el('p','空首页'));else group.append(ol);
     }root.append(group);
   }

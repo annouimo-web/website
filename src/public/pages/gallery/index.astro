@@ -1,6 +1,5 @@
 ---
 import Home from '../../sections/gallery/Home.astro';
 export const prerender = true;
-if (process.env.WEBSITE_PAGES_PREVIEW !== '1' && !import.meta.env.DEV) return Astro.redirect('https://gallery.annouimo.com/');
 ---
 <Home />

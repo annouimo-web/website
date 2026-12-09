@@ -15,6 +15,29 @@ const output = isPreview
 
 export default defineConfig({
   output: 'static',
+  vite: {
+    define: { 'import.meta.env.PUBLIC_GALLERY_PREVIEW': JSON.stringify(String(isPreview)) },
+    plugins: isPreview ? [] : [{
+      name: 'gallery-exclude-preview-fixtures',
+      apply: 'build',
+      enforce: 'pre',
+      resolveId(source, importer) {
+        if (importer?.includes('/gallery/') &&
+            /(?:^|\/)(?:demo-store|detail-mock|stored-progress|maintenance-mock|preview-data)(?:\.ts)?$/.test(source)) {
+          return '\0gallery-fixture-disabled';
+        }
+      },
+      load(id) {
+        if (id !== '\0gallery-fixture-disabled') return;
+        return `function disabled() { throw new Error('Gallery preview is disabled'); }
+          export { disabled as browserDemoStore, disabled as readDemoWorks, disabled as saveDemoWork,
+            disabled as mockLibrary, disabled as mockHome, disabled as mockDetail,
+            disabled as storedProgressHistory, disabled as getPreviewWorks, disabled as example,
+            disabled as previewMock, disabled as confirmMock, disabled as backupMock };
+          export const DEMO_KEY = '';`;
+      },
+    }],
+  },
   // 作品引用只在管理端构建时启用，不改变公开文章语义。
   markdown: createMarkdownConfig({
     remarkPlugins: target === 'admin' ? [remarkWorkReference] : [],

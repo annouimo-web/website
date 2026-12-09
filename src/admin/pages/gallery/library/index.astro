@@ -5,8 +5,6 @@ import Heading from '../../../../shared/design/layout/Heading.astro';
 import Library from '../../../sections/gallery/Library.astro';
 
 export const prerender = true;
-const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
-if (!isPreview) return Astro.redirect(import.meta.env.BASE_URL);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Page {...galleryNavigation(base,'library')} title="作品库" noindex>

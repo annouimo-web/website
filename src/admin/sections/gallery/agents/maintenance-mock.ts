@@ -1,9 +1,5 @@
 // 仅供前端体验：独立虚构数据，不代替 Gallery 的真实校验、签名及事务。
-export const kinds = ['workTypes','works','experiences','progressRecords','collections'] as const;
-export type Kind = typeof kinds[number];
-export type Entity = { id:string; [field:string]:unknown };
-export type Delta = { kind:Kind; id:string; before:Entity|null; after:Entity|null };
-export type Difference = { entities:Delta[]; home:{before:string[];after:string[]}|null; reinterpretedProgress:{id:string;value:number;oldUnit:string;newUnit:string}[] };
+import { kinds, type Kind, type Entity, type Difference, type Review } from './maintenance-contract.ts';
 export const scenarios = ['success','conflict','invalid','stale','before-failed','after-failed','unconfirmed','unchanged'] as const;
 type Scenario = typeof scenarios[number];
 type Data = Record<Kind,Entity[]> & {home:string[]};
@@ -89,7 +85,7 @@ export function previewMock(input:unknown,scenario:Scenario) {
   if(next.home.some(id=>!workIds.has(id))||next.experiences.some(x=>!workIds.has(String(x.workId)))||next.works.some(x=>!typeIds.has(String(x.typeId)))||next.progressRecords.some(x=>!expIds.has(String(x.experienceId))))throw Error('候选数据存在无效引用');
   return {description:plan.description,difference,before:baseData,after:next,confirmation:'preview-only'};
 }
-export type Review = ReturnType<typeof previewMock>;
+
 export async function backupMock(){await delay();return {commit:afterCommit,changed:true};}
 const delay=()=>new Promise<void>(resolve=>setTimeout(resolve,350));
 export async function confirmMock(review:Review,scenario:Scenario){

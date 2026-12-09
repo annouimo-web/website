@@ -129,7 +129,6 @@ jobs:
           PY
       - name: Website navigation and Gallery browser integration
         run: |
-          npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
           node scripts/agents/gallery-preview.test.mjs
           node scripts/agents/reader-preview.test.mjs

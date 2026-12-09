@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "annouimo-admin",
+  "main": "workers/admin.ts",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "dist/admin", "binding": "ASSETS", "run_worker_first": true },
+  "services": [{ "binding": "GALLERY_ADMIN", "service": "gallery", "entrypoint": "GalleryAdmin" }],
+  "vars": {
+    "ADMIN_ORIGIN": "https://admin.annouimo.com"
+  }
+}

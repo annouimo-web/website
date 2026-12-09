@@ -32,10 +32,12 @@ test('行内代码与代码块中的标记保持原样', async () => {
   assert.doesNotMatch(html, /data-work-id/);
 });
 
-test('无效语法保留为普通文字，不能注入 HTML 属性', async () => {
-  const html = await render('{{work:}} {{work:a b}} {{work:a"onclick="evil}}');
-  assert.doesNotMatch(html, /data-work-id/);
+test('根源文本区分转义和同段中的真实引用；历史 ID 由 HTML 序列化安全编码', async () => {
+  const html = await render('\\{{work:one}} {{work:one}} {{work:}} {{work:a b}} {{work:a"onclick="evil}}');
+  assert.match(html, /<p>\{\{work:one\}\} <span data-work-id="one"><\/span>/);
   assert.match(html, /\{\{work:\}\}/);
+  assert.match(html, /data-work-id="a b"/);
+  assert.match(html, /data-work-id="a&#x22;onclick=&#x22;evil"/);
 });
 
 test('没有启用扩展时，普通 Markdown 及标记均保持原语义', async () => {

@@ -1,16 +1,20 @@
 import { createProgressHistory, formatProgress, gridWindow, parseProgress, windowAfterRecord, type ProgressScale } from './progress';
 import { updateProgressBar } from './progress-bar';
-import { storedProgressHistory } from './stored-progress';
+import { galleryPreview } from '../../../../shared/gallery/agents/api';
+import { remoteProgressHistory } from './remote-progress';
 import { slideWindow } from './motion';
 
-export function mountProgressControl(root: HTMLElement) {
+export async function mountProgressControl(root: HTMLElement) {
   if (root.dataset.mounted) return;
   root.dataset.mounted = 'true';
   const find = <T extends HTMLElement>(name: string) => root.querySelector<T>('[data-' + name + ']')!;
   const scale: ProgressScale = JSON.parse(root.dataset.scale!);
-  const history = root.dataset.workId && root.dataset.experienceStart
-    ? storedProgressHistory(root.dataset.workId,root.dataset.experienceStart)
+  const history = root.dataset.experienceId
+    ? galleryPreview
+      ? (await import('./stored-progress')).storedProgressHistory(root.dataset.workId!, root.dataset.experienceStart!)
+      : remoteProgressHistory(root.dataset.experienceId, JSON.parse(root.dataset.progressRecords!))
     : createProgressHistory(Number(root.dataset.initial), scale);
+  let busy = false;
   const value = find<HTMLButtonElement>('value');
   const number = find('number');
   const numberArea = find('number-area');
@@ -96,11 +100,15 @@ export function mountProgressControl(root: HTMLElement) {
     render(true);
   }
 
-  function record(position: number) {
-    try { if (!history.record(position)) return; }
-    catch(error) { feedback((error as Error).message); return; }
-    feedback('已记录');
-    updatePosition(position);
+  async function record(position: number) {
+    if (busy) return;
+    busy = true;
+    try {
+      if (!await history.record(position)) return;
+      feedback('已记录');
+      updatePosition(position);
+    } catch(error) { feedback((error as Error).message); }
+    finally { busy = false; }
   }
 
   function browse(direction: number) {
@@ -159,12 +167,16 @@ export function mountProgressControl(root: HTMLElement) {
   editor.addEventListener('focusout', event => {
     if (event.relatedTarget && !editor.contains(event.relatedTarget as Node)) closeEditor();
   });
-  undo.addEventListener('click', () => {
-    try { if (!history.undo()) return; }
-    catch(error) { feedback((error as Error).message); return; }
-    feedback('已撤销');
-    updatePosition(history.current());
-    if (undo.hidden) value.focus({ preventScroll: true });
+  undo.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      if (!await history.undo()) return;
+      feedback('已撤销');
+      updatePosition(history.current());
+      if (undo.hidden) value.focus({ preventScroll: true });
+    } catch(error) { feedback((error as Error).message); }
+    finally { busy = false; }
   });
 
   // 以共享控件的 44px 点击尺寸为基准；短范围完整显示，长范围预留两侧箭头。

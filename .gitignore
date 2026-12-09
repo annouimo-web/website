@@ -11,3 +11,7 @@ src/public/sections/writing/agents/generated/
 src/public/assets/writing-assets/
 src/public/assets/build-info.json
 __pycache__/
+
+.wrangler/
+.playwright/
+.dev.vars*

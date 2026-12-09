@@ -7,3 +7,5 @@
 
 .gallery-simple { display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; }
 .gallery-simple h2 { margin:0; font-size:1.1rem; overflow-wrap:anywhere; }
+
+.gallery-home-order { display:flex; justify-content:flex-end; gap:.4rem; }

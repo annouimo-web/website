@@ -2,12 +2,13 @@ export interface WorkReference {
   id: string;
   title: string;
   type: string;
-  experiences: { completedAt: string | null }[];
+  typeId?: string;
+  experiences: { completedAt: string | null; completed?: boolean }[];
 }
 
 /** 经历标记由事实推导，不保存阅读状态，不标记尚无经历的作品。 */
 export function experienceMark(work: WorkReference) {
-  if (work.experiences.some(experience => experience.completedAt !== null)) {
+  if (work.experiences.some(experience => experience.completed ?? experience.completedAt !== null)) {
     return { symbol: '✓', label: '曾经完成' };
   }
   if (work.experiences.length) return { symbol: '◐', label: '有经历，但未曾完成' };

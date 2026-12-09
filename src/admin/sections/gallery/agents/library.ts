@@ -1,16 +1,12 @@
 import '../../../../shared/design/controls/agents/select';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
-import { mockLibrary } from './detail-mock';
+import { describeWorks, loadOverview } from './view-data';
 import { filterWorks } from './library-model';
 import { fillExperienceMark } from './work-reference';
 
 export function mountLibrary(root: HTMLElement) {
   const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-  // 模拟数据与详情共用 ID；接入后端后只需替换这次列表读取。
-  let works: ReturnType<typeof mockLibrary>;
-  try { works=mockLibrary(); } catch(error) {
-    find('[data-count]').textContent='无法读取模拟数据：'+(error as Error).message; return;
-  }
+  let works: ReturnType<typeof describeWorks> = [];
   const search = find<HTMLInputElement>('[data-search]');
   const type = find<AnnSelect>('#library-type');
   const experience = find<AnnSelect>('#library-experience');
@@ -18,7 +14,7 @@ export function mountLibrary(root: HTMLElement) {
   const template = find<HTMLTemplateElement>('[data-row]');
   const count = find('[data-count]');
   const empty = find('[data-empty]');
-  type.setOptions([{value:'',label:'全部类型'}, ...[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare(b,'zh-CN')).map(value=>({value,label:value}))]);
+
 
   function render() {
     const filtered = filterWorks(works,{query:search.value,type:type.value,experience:experience.value});
@@ -39,8 +35,13 @@ export function mountLibrary(root: HTMLElement) {
     list.replaceChildren(fragment);
   }
   // URL 保存筛选条件，使详情页返回时仍能找到原来的结果。
-  function restore() {
-    try { works=mockLibrary(); } catch(error) { count.textContent=(error as Error).message; return; }
+  async function restore() {
+    count.textContent = '正在读取作品库…';
+    try {
+      const data = await loadOverview();
+      works = describeWorks(data);
+      type.setOptions([{value:'',label:'全部类型'}, ...data.workTypes.map(t => ({ value: t.id, label: t.name }))]);
+    } catch(error) { count.textContent=(error as Error).message; return; }
     const params = new URLSearchParams(location.search);
     search.value = params.get('q') ?? '';
     type.value = params.get('type') ?? '';
@@ -58,6 +59,6 @@ export function mountLibrary(root: HTMLElement) {
   search.addEventListener('input',update);
   type.addEventListener('change',update);
   experience.addEventListener('change',update);
-  window.addEventListener('pageshow',restore);
+  window.addEventListener('pageshow', event => { if (event.persisted) void restore(); });
   restore();
 }
