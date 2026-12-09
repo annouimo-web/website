@@ -50,11 +50,3 @@ const suffix = scale.unit === '%' && scale.total === 100
     <button type="button" data-undo hidden>撤销</button>
   </div>
 </progress-control>
-<script>
-  import { mountProgressControl } from './agents/control';
-  if (!customElements.get('progress-control')) {
-    customElements.define('progress-control', class extends HTMLElement {
-      connectedCallback() { mountProgressControl(this); }
-    });
-  }
-</script>

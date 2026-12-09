@@ -19,6 +19,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
   </div>
 </Page>
 <script>
+  import '../../../admin/sections/gallery/agents/register-control';
   import type { AnnSelect } from '../../../shared/design/controls/agents/select';
   const select=document.querySelector<AnnSelect>('#gallery-scenario')!;
   select.addEventListener('change',()=>{

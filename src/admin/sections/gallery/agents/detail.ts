@@ -1,6 +1,6 @@
 import { updateProgressBar } from './progress-bar';
 import { change, galleryPreview } from '../../../../shared/gallery/agents/api';
-import { describeWorks, loadOverview, type ViewWork } from './view-data';
+import { describeWorks, loadView, type ViewWork } from './view-data';
 import { formatProgress, parseProgress } from './progress';
 
 const dateText = (value: string | null) => value === null ? '日期未知' : /^\d{4}-\d{2}-\d{2}$/.test(value) ? value :
@@ -51,7 +51,7 @@ export async function mountWorkDetail(root: HTMLElement) {
   let work: ViewWork;
   let busy = false;
   async function reload() {
-    const current = describeWorks(await loadOverview()).find(w => w.id === id);
+    const current = describeWorks(await loadView('work', id)).find(w => w.id === id);
     if (!current) throw new Error('未找到作品。请从首页、清单或作品库进入。');
     work = current;
     find('#work-title').textContent = work.title;

@@ -1,5 +1,5 @@
 import { change, galleryPreview } from '../../../../shared/gallery/agents/api';
-import { describeWorks, loadOverview } from './view-data';
+import { describeWorks, loadView } from './view-data';
 import { formatProgress } from '../../../../shared/gallery/progress';
 
 export async function mountGallery(root: HTMLElement) {
@@ -8,7 +8,7 @@ export async function mountGallery(root: HTMLElement) {
   const error = find('[data-home-error]');
   let busy = false;
   async function render() {
-    const data = await loadOverview();
+    const data = await loadView('home');
     const byId = new Map(describeWorks(data).map(work => [work.id, work]));
     const ids = data.home.workIds;
     const fragment = document.createDocumentFragment();

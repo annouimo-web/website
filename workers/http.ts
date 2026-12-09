@@ -5,9 +5,9 @@ export function json(value: unknown, status = 200) {
   });
 }
 
-export function privateResponse(response: Response) {
+export function privateResponse(response: Response, staticAsset = false) {
   const headers = new Headers(response.headers);
-  headers.set('Cache-Control', 'private, no-store');
+  headers.set('Cache-Control', staticAsset ? 'private, max-age=31536000, immutable' : 'private, no-store');
   headers.set('X-Robots-Tag', 'noindex, nofollow');
   headers.set('X-Frame-Options', 'DENY');
   headers.set('X-Content-Type-Options', 'nosniff');

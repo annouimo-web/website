@@ -1,7 +1,14 @@
-import { galleryPreview, readOverview, type Overview } from '../../../../shared/gallery/agents/api.ts';
+import { galleryPreview, readHome, readWork, readLibrary, readCollection, type Overview } from '../../../../shared/gallery/agents/api.ts';
 
-export async function loadOverview(): Promise<Overview> {
-  if (!galleryPreview) return readOverview();
+export async function loadView(scope: 'home' | 'work' | 'library' | 'collection', id = ''): Promise<Overview> {
+  if (!galleryPreview) {
+    switch (scope) {
+      case 'home': return readHome();
+      case 'work': return readWork(id);
+      case 'library': return readLibrary();
+      case 'collection': return readCollection(id);
+    }
+  }
   const { readDemoWorks } = await import('../../../../shared/gallery/agents/demo-store.ts');
   const demo = readDemoWorks();
   return {

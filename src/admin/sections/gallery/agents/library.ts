@@ -1,6 +1,6 @@
 import '../../../../shared/design/controls/agents/select';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
-import { describeWorks, loadOverview } from './view-data';
+import { describeWorks, loadView } from './view-data';
 import { filterWorks } from './library-model';
 import { fillExperienceMark } from './work-reference';
 
@@ -38,7 +38,7 @@ export function mountLibrary(root: HTMLElement) {
   async function restore() {
     count.textContent = '正在读取作品库…';
     try {
-      const data = await loadOverview();
+      const data = await loadView('library');
       works = describeWorks(data);
       type.setOptions([{value:'',label:'全部类型'}, ...data.workTypes.map(t => ({ value: t.id, label: t.name }))]);
     } catch(error) { count.textContent=(error as Error).message; return; }

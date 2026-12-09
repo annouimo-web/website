@@ -16,6 +16,10 @@ test('静态产物按运行环境隔离', async () => {
   }
   assert.doesNotMatch(publicApp, /data-maintenance|data-collection-edit|reviewSecret|\/api\/gallery\/overview/);
   assert.doesNotMatch(adminApp, /data-samples|读取 9 篇|data-public-gallery/);
+  const adminHome = await readFile('dist/admin/gallery/index.html', 'utf8');
+  const template = adminHome.match(/<template[^>]*data-progress-template[^>]*>[\s\S]*?<\/template>/)?.[0];
+  assert.ok(template, 'home progress template exists');
+  assert.doesNotMatch(template, /<script\b/, 'progress control registration must not wait for template insertion');
   assert.match(preview, /annouimo-gallery-preview-v2/);
   assert.doesNotMatch(preview, /\/api\/gallery\//);
 });
@@ -82,6 +86,37 @@ test('Browser → Website Workers → Gallery RPC → 隔离 D1 / 模拟 GitHub'
     const authorized = await fetchAdmin('/gallery/',token);
     assert.equal(authorized.status,200);
     assert.match(authorized.headers.get('cache-control'),/no-store/);
+    const html = await authorized.text();
+    const asset = html.match(/(?:src|href)="(\/_astro\/[^"]+\.(?:js|css))"/)?.[1];
+    assert.ok(asset);
+    const assetResponse = await fetchAdmin(asset,token);
+    assert.equal(assetResponse.status,200);
+    assert.equal(assetResponse.headers.get('cache-control'),'private, max-age=31536000, immutable');
+    const deniedAsset = await fetchAdmin(asset);
+    assert.equal(deniedAsset.status,403);
+    assert.match(deniedAsset.headers.get('cache-control'),/no-store/);
+    const read = async route => {
+      const r = await fetchAdmin(endpoint+route,token);
+      assert.equal(r.status,200);
+      assert.match(r.headers.get('cache-control'),/no-store/);
+      return r.json();
+    };
+    const homeView = await read('home');
+    assert.deepEqual(homeView.works.map(w=>w.id).sort(),['legacy-a','legacy-private']);
+    const workView = await read('work?id=legacy-a');
+    assert.deepEqual(workView.works.map(w=>w.id),['legacy-a']);
+    assert.equal(workView.experiences.length,1);
+    const library = await read('library');
+    assert.equal(library.works.length,3);
+    assert.deepEqual(library.progressRecords,[]);
+    const collections = await read('collections');
+    assert.equal(collections.length,1);
+    assert.equal('content' in collections[0],false);
+    assert.equal((await read('collection?id=legacy-list')).collections.length,1);
+    assert.deepEqual(await read('history?id=legacy-history'),[]);
+    assert.equal((await fetchAdmin(endpoint+'work',token)).status,400);
+    assert.equal((await fetchAdmin(endpoint+'home')).status,403);
+    assert.equal((await fetch(publicOrigin+endpoint+'home')).status,404);
     assert.equal((await fetchAdmin(endpoint+'start',token)).status,405);
     const headers = { 'Content-Type':'application/json', 'X-Gallery-Request':'1' };
     for (const origin of [null, publicOrigin]) {

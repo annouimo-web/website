@@ -37,6 +37,12 @@ async function request<T>(action: string, init?: RequestInit): Promise<T> {
 export interface ActionResult<T> { result: T; backupRepository?: string | null }
 export const readCatalog = () => request<Catalog>('catalog');
 export const readOverview = () => request<Overview>('overview');
+export const readHome = () => request<Overview>('home');
+export const readWork = (id: string) => request<Overview>('work?id=' + encodeURIComponent(id));
+export const readLibrary = () => request<Overview>('library');
+export const readCollection = (id: string) => request<Overview>('collection?id=' + encodeURIComponent(id));
+export const readCollections = () => request<Omit<Collection, 'content'>[]>('collections');
+export const readHistory = (id: string) => request<ProgressRecord[]>('history?id=' + encodeURIComponent(id));
 export const change = <T = unknown>(action: string, ...args: unknown[]) => request<ActionResult<T>>(action, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', 'X-Gallery-Request': '1' },
