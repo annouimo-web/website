@@ -1,0 +1,14 @@
+---
+import Site from '../../shared/design/Site.astro';
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
+---
+<Site title="管理端 · Annouimo" noindex>
+  <main class="reading-width admin-home">
+    <h1>管理端</h1>
+    <p>陈列室管理页面待设计。</p>
+    {isPreview && <p class="meta">仅使用模拟数据，不连接生产服务。</p>}
+  </main>
+</Site>
+<style>
+  .admin-home { padding-block: 3rem; }
+</style>

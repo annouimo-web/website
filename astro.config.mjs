@@ -1,12 +1,24 @@
 import { defineConfig } from 'astro/config';
 import markdown from './src/shared/markdown/agents/config.mjs';
 
+// 三个源码目标：正式公开站、独立管理端、仅供开发使用的预览入口。
+const target = process.env.WEBSITE_TARGET || 'public';
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
+if (!['public', 'admin', 'preview'].includes(target)) throw new Error('Unknown build target: ' + target);
+if (target === 'preview' && !isPreview) throw new Error('Preview entry cannot be built for production');
+
+const previewBase = target === 'preview' ? '/website' : '/website/' + target;
+const output = isPreview
+  ? (target === 'preview' ? './dist/preview' : './dist/preview/' + target)
+  : './dist/' + target;
+
 export default defineConfig({
   output: 'static',
   markdown,
-  site: 'https://www.annouimo.com',
-  ...(process.env.WEBSITE_PAGES_PREVIEW === '1' ? {
-    site: 'https://annouimo-web.github.io',
-    base: '/website',
-  } : {}),
+  srcDir: './src/' + target,
+  publicDir: './src/' + target + '/assets',
+  outDir: output,
+  site: isPreview ? 'https://annouimo-web.github.io'
+    : target === 'admin' ? 'https://admin.annouimo.com' : 'https://www.annouimo.com',
+  ...(isPreview ? { base: previewBase } : {}),
 });
