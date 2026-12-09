@@ -91,19 +91,23 @@
 
 .reader-workspace{display:flex;flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}
 .reader-workspace > .reader-stage{flex:1}
-.reader{--reader-added:light-dark(#226e3e,#8bd09d);--reader-modified:light-dark(#8b5c12,#edbf72);--reader-deleted:light-dark(#a32c2c,#f4a0a0)}
+.reader{--reader-added:#226e3e;--reader-modified:#8b5c12;--reader-deleted:#a32c2c}
+@media(prefers-color-scheme:dark){.reader{--reader-added:#8bd09d;--reader-modified:#edbf72;--reader-deleted:#f4a0a0}}
 .reader-change-mark,.reader-change-counts{font-size:11px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
 .reader-change-mark{min-width:12px;text-align:center;color:currentColor}
 .reader-change-counts{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
-.reader [data-change=A],.reader [data-dir-change=A]{--change-color:var(--reader-added)}
-.reader [data-change=M],.reader [data-dir-change=M]{--change-color:var(--reader-modified)}
-.reader [data-change=D],.reader [data-dir-change=D]{--change-color:var(--reader-deleted)}
-.reader-change-counts > [data-change]{color:var(--change-color)}
+.reader .change-added{--change-color:var(--reader-added)}
+.reader .change-modified{--change-color:var(--reader-modified)}
+.reader .change-deleted{--change-color:var(--reader-deleted)}
+.reader .reader-change-counts > .change-added{color:var(--reader-added)}
+.reader .reader-change-counts > .change-modified{color:var(--reader-modified)}
+.reader .reader-change-counts > .change-deleted{color:var(--reader-deleted)}
 .reader-navigation[data-comparing] .reader-node:not([data-change]):not([data-changed-dir]):not([aria-current]){color:var(--ann-muted)}
-.reader-navigation .reader-node[data-change]{color:var(--change-color);font-weight:600}
-.reader-navigation .reader-node[data-change] [data-icon]{color:var(--change-color)}
-.reader-navigation .reader-node[data-change=D] [data-name]{text-decoration:line-through}
+.reader-navigation .reader-node[data-change]{font-weight:600}
+.reader-navigation .reader-node.change-added[data-change] :is([data-name],[data-icon],.reader-change-mark),.reader-navigation .reader-node.change-added[data-dir-change] [data-icon]{color:var(--reader-added)}
+.reader-navigation .reader-node.change-modified[data-change] :is([data-name],[data-icon],.reader-change-mark),.reader-navigation .reader-node.change-modified[data-dir-change] [data-icon]{color:var(--reader-modified)}
+.reader-navigation .reader-node.change-deleted[data-change] :is([data-name],[data-icon],.reader-change-mark),.reader-navigation .reader-node.change-deleted[data-dir-change] [data-icon]{color:var(--reader-deleted)}
+.reader-navigation .reader-node.change-deleted[data-change] [data-name]{text-decoration:line-through}
 .reader-navigation .reader-node[data-changed-dir]{font-weight:600}
-.reader-navigation .reader-node[data-dir-change] [data-icon]{color:var(--change-color)}
 .reader-navigation .reader-node[data-changed-dir].is-muted{color:var(--ann-muted)}
 .reader-navigation .reader-node[data-change][aria-current],.reader-navigation .reader-node[data-changed-dir][aria-current]{box-shadow:inset 2px 0 var(--ann-accent)}

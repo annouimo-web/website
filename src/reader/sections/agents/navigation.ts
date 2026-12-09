@@ -7,12 +7,13 @@ export type ChangeCounts = Record<ChangeKind, number>;
 export type NodeMark = ChangeKind | ChangeCounts;
 const names: Record<ChangeKind,string> = {A:'新增',M:'修改',D:'删除'};
 const signs: Record<ChangeKind,string> = {A:'+',M:'~',D:'−'};
+const tones: Record<ChangeKind,string> = {A:'change-added',M:'change-modified',D:'change-deleted'};
 export function changeCountsElement(counts: ChangeCounts) {
  const group=document.createElement('span');group.className='reader-change-counts';
  const description:string[]=[];
  for(const kind of ['A','M','D'] as const) {
   if(!counts[kind])continue;
-  const label=document.createElement('span');label.dataset.change=kind;label.textContent=signs[kind]+counts[kind];
+  const label=document.createElement('span');label.dataset.change=kind;label.className=tones[kind];label.textContent=signs[kind]+counts[kind];
   group.append(label);description.push(names[kind]+' '+counts[kind]+' 个文件');
  }
  group.setAttribute('aria-label',description.join('，'));group.title=description.join('，');
@@ -36,14 +37,14 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   el.querySelector('[data-name]')!.textContent=n.name;
   const mark = marks?.get(n.id);
   if (typeof mark==='string') {
-   el.dataset.change=mark;
+   el.dataset.change=mark;el.classList.add(tones[mark]);
    const label=document.createElement('span');label.className='reader-change-mark';label.textContent=mark;
    el.title=n.name+' · '+names[mark];el.setAttribute('aria-label',el.title);
    el.insertBefore(label,el.querySelector('[data-arrow]'));
   } else if (mark) {
    el.dataset.changedDir='';
    const kinds=(['A','M','D'] as const).filter(kind=>mark[kind]>0);
-   if(kinds.length===1)el.dataset.dirChange=kinds[0];
+   if(kinds.length===1){el.dataset.dirChange=kinds[0];el.classList.add(tones[kinds[0]]);}
    const group=changeCountsElement(mark);
    el.title=n.name+' · '+group.title;
    el.setAttribute('aria-label',el.title);

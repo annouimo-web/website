@@ -206,9 +206,20 @@ try {
     for(const [path,kind] of [['src/index.ts','M'],['src/cache.ts','M'],['src/diagnostics.ts','A'],['src/legacy.ts','D']]){
       assert.equal(await node(path).getAttribute('data-change'),kind);
     }
-    const color = path => node(path).locator('[data-name]').evaluate(el=>getComputedStyle(el).color);
-    const changedColors=await Promise.all(['src/index.ts','src/diagnostics.ts','src/legacy.ts'].map(color));
-    assert.equal(new Set(changedColors).size,3);
+    const verifyColors = async expected => {
+      const paths=['src/index.ts','src/diagnostics.ts','src/legacy.ts'];
+      for (const [i,path] of paths.entries()) {
+        const actual=await node(path).evaluate(el=>['[data-name]','[data-icon]','.reader-change-mark'].map(selector=>getComputedStyle(el.querySelector(selector)).color));
+        assert.deepEqual(actual,Array(3).fill(expected[i]),path+' name/icon/mark colors');
+      }
+      const counts=await src.locator('.reader-change-counts > span').evaluateAll(els=>els.map(el=>getComputedStyle(el).color));
+      assert.deepEqual(counts,[expected[1],expected[0],expected[2]]);
+    };
+    await page.emulateMedia({colorScheme:'light'});
+    await verifyColors(['rgb(139, 92, 18)','rgb(34, 110, 62)','rgb(163, 44, 44)']);
+    await page.emulateMedia({colorScheme:'dark'});
+    await verifyColors(['rgb(237, 191, 114)','rgb(139, 208, 157)','rgb(244, 160, 160)']);
+    await page.emulateMedia({colorScheme:'light'});
     assert.equal(await node('src/legacy.ts').locator('[data-name]').evaluate(el=>getComputedStyle(el).textDecorationLine),'line-through');
     assert.equal(await node('docs/agents').locator('.reader-change-counts').textContent(),'~1');
     assert.equal(await git.locator('[data-git-summary]').textContent(),'+1~4−1');
