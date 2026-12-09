@@ -105,7 +105,9 @@ try {
         const main=item(third,[first],'Main revision','2026-12-09T08:00:00Z');
         const merge=item(second,[first,third],'Second revision','2026-12-09T09:00:00Z');
         const pageData=start===first?[root]:pageNumber===1?(start===second?[merge,main]:[main]):[root];
-        const headers=start!==first&&pageNumber===1?{link:'<https://api.github.com/example?page=2>; rel="next"'}:{};
+        // GitHub exposes pagination headers to cross-origin browser clients.
+        const headers={'access-control-allow-origin':'*','access-control-expose-headers':'Link'};
+        if(start!==first&&pageNumber===1)headers.link='<https://api.github.com/example?page=2>; rel="next"';
         await route.fulfill({status:200,json:pageData,headers});return;
       }
       const blob = pathname.startsWith(prefix + '/git/blobs/') ? files[pathname.split('/').at(-1)] : undefined;

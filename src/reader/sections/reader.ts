@@ -1,5 +1,6 @@
 import { Reader } from '@annouimo-web/reader';
 import { ReadingSession, type Active } from './session';
+import { browseRepository, browseOwner } from './repositories';
 import { mountGit } from './git/git';
 import { mountReaderView } from './agents/view';
 import { mountDialogs } from './agents/dialogs';
@@ -52,8 +53,8 @@ export function mountReader(root:HTMLElement) {
   }
 
   const view=mountReaderView(root,session,{select,followPath,render,closeFile,
-    browseRepository:target=>void run(active=>session.browseRepository(target,active)),
-    browseOwner:target=>void run(active=>session.browseOwner(target,active)),
+    browseRepository:target=>void run(active=>browseRepository(session,target,active)),
+    browseOwner:target=>void run(active=>browseOwner(session,target,active)),
   });
   const git=mountGit(root,session,run,()=>render(true),notice);
   const dialogs=mountDialogs(root,session,{run,render,followPath});
@@ -68,5 +69,5 @@ export function mountReader(root:HTMLElement) {
     },
   });
   void customElements.whenDefined('ann-select').then(()=>
-    session.owner?run(active=>session.browseOwner(session.owner,active)):render());
+    session.owner?run(active=>browseOwner(session,session.owner,active)):render());
 }

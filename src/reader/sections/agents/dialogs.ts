@@ -1,5 +1,6 @@
 import { searchPaths } from '@annouimo-web/reader';
 import type { ReadingSession, Active } from '../session';
+import { browseOwner } from '../repositories';
 import { errorMessage, savePreferences } from './preferences';
 
 export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
@@ -60,7 +61,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
     if (!form.isConnected || !dialog.open) return;
     if (!settings.owners.includes(target)) settings.owners.push(target);
     savePreferences(settings);
-    mutation(active => s.browseOwner(target, active));
+    mutation(active => browseOwner(s,target, active));
    } catch (error) { feedback.textContent = errorMessage(error); }
    finally { add.disabled = false; }
   };
@@ -69,7 +70,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
     s.unfollow(item);
     if(item!==owner){actions.render();showSettings();return;}
     mutation(async active=>{
-     if(settings.owners[0])await s.browseOwner(settings.owners[0],active);
+     if(settings.owners[0])await browseOwner(s,settings.owners[0],active);
      else s.clearOwner();
     });
    }));
@@ -79,9 +80,9 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   archive.input.onchange = () => {
    settings.archived = archive.input.checked;
    savePreferences(settings);
-   mutation(active => s.browseOwner(owner, active));
+   mutation(active => browseOwner(s,owner, active));
   };
-  if (owner) body.append(archive.wrapper, button('刷新仓库列表', () => mutation(active => s.browseOwner(owner, active, true))));
+  if (owner) body.append(archive.wrapper, button('刷新仓库列表', () => mutation(active => browseOwner(s,owner, active, true))));
   const visible = document.createElement('fieldset');
   const legend = document.createElement('legend');
   legend.textContent = '隐藏仓库 · ' + owner;
@@ -93,7 +94,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
     settings.hidden = settings.hidden.filter(value => value !== item.fullName);
     if (hidden.input.checked) settings.hidden.push(item.fullName);
     savePreferences(settings);
-    mutation(active => s.browseOwner(owner, active));
+    mutation(active => browseOwner(s,owner, active));
    };
    visible.append(hidden.wrapper);
   }

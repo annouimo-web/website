@@ -28,9 +28,13 @@ export function mountGit(root:HTMLElement, s:ReadingSession, run:Run, render:()=
     });
   }
 
+  // 首次打开只读取追踪分支和默认分支的近期历史；相同 SHA 去重。
+  // 如当前阅读提交不在其中，面板按需补取，不全量扫描仓库。
+  const historyHeads=()=>[...new Set([s.tip,s.branches.find(b=>
+    b.name===s.repos.find(item=>item.fullName===s.repo)?.defaultBranch)?.commit].filter((sha):sha is string=>!!sha))];
   const panel=mountGitPanel(root,s.core,{
     state:()=>({repo:s.repo,tracked:s.tracked,tip:s.tip,current:s.snapshot?.commit??'',branches:s.branches,
-      defaultBranch:s.repos.find(item=>item.fullName===s.repo)?.defaultBranch,
+      historyHeads:historyHeads(),
       baseline:s.savedBaseline,comparison:s.baseline?.commit,compareKind:s.compareKind,totals:s.totals,busy:s.busy}),
     run,
     // 仅改变追踪引用，不重新打开仓库或文件。

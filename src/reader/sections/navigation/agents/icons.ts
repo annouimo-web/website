@@ -1,4 +1,4 @@
-import type { Node } from './model';
+import type { Node } from '../model';
 
 // Small monochrome symbols share the existing 16px navigation grid.
 // Only fixed, local SVG markup is used; repository names never enter the markup.

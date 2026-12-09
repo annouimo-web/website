@@ -1,12 +1,13 @@
 import type { Reader, Branch, Commit } from '@annouimo-web/reader';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
-import { changeCountsElement, type ChangeCounts } from '../../navigation/agents/navigation';
+import { changeCountsElement } from '../../navigation/agents/navigation';
+import type { ChangeCounts } from '../comparison';
 import { renderCommitGraph } from './graph';
 
 type Active = () => boolean;
 type State = {
   repo:string; tracked:string; tip:string; current:string; branches:readonly Branch[];
-  defaultBranch?:string; baseline?:string; comparison?:string;
+  historyHeads:readonly string[]; baseline?:string; comparison?:string;
   compareKind:'baseline'|'temporary'; totals:ChangeCounts; busy:boolean;
 };
 type Host = {
@@ -37,10 +38,7 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
     if(!selected||selected===lastReading&&lastReading!==state.current)selected=state.current;
     lastReading=state.current;
   }
-  function starts(state:State){
-    return [...new Set([state.tip,state.branches.find(b=>b.name===state.defaultBranch)?.commit]
-      .filter((sha):sha is string=>!!sha))];
-  }
+  function starts(state:State){return [...state.historyHeads];}
   function sources(state:State){
     const result=starts(state);
     if(state.current&&!result.includes(state.current)&&(cursors.has(state.current)||!commits.has(state.current)))result.push(state.current);

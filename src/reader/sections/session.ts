@@ -1,8 +1,7 @@
-import { Reader, GitHubError, type Repository, type Branch, type Snapshot, type FileChange } from '@annouimo-web/reader';
+import { type Reader, type Repository, type Branch, type Snapshot, type FileChange } from '@annouimo-web/reader';
 import { loadPreferences, savePreferences, type Position } from './agents/preferences';
 import { makeTree, findPath, type Node } from './navigation/model';
-import { comparisonView } from './git/comparison';
-import type { NodeMark, ChangeCounts } from './navigation/agents/navigation';
+import { comparisonView, type NodeMark, type ChangeCounts } from './git/comparison';
 
 export type Active = () => boolean;
 
@@ -34,7 +33,7 @@ export class ReadingSession {
   busy = false;
   private readonly remembered = new Map<string, Position>();
 
-  constructor(readonly core: Reader, private readonly notice: (message:string)=>void) {
+  constructor(readonly core: Reader, readonly notice: (message:string)=>void) {
     if (this.settings.lastReading) this.remembered.set(this.settings.lastReading.repo, this.settings.lastReading);
   }
 
@@ -100,61 +99,21 @@ export class ReadingSession {
     this.roots=[]; this.path=[];
   }
 
-  private install(next:Snapshot, branch:string, head:string, path:string) {
+  /** 安装固定版本是切换阅读提交的唯一入口。 */
+  installSnapshot(next:Snapshot, branch:string, head:string, path:string) {
     this.snapshot=next; this.tracked=branch; this.tip=head;
     if(this.baseline && this.baseline.repository!==this.repo) this.baseline=undefined;
     this.rebuild(path);
   }
 
-  /** 仓库切换优先恢复记忆中的版本和路径；失效提交才回退分支 HEAD。
-   * 仅在读取成功且仍是最新操作时替换当前会话。 */
-  async browseRepository(target:string, active:Active) {
-    const available=await this.core.listBranches(target);
-    if(!active())return;
-    const saved=this.remembered.get(target);
-    const defaultBranch=this.repos.find(item=>item.fullName===target)?.defaultBranch;
-    const branch=available.find(item=>item.name===saved?.branch)
-      ?? available.find(item=>item.name===(target==='annouimo-web/website'?'dev':defaultBranch))
-      ?? available.find(item=>item.name===defaultBranch) ?? available[0];
-    if(!branch){
-      this.repo=target; this.branches=available; this.tracked=this.tip='';
-      this.clearReading(); this.notice('此仓库没有可读分支。'); return;
-    }
-    let next:Snapshot;
-    try { next=await this.core.open(target,saved?.branch===branch.name?saved.commit:branch.commit); }
-    catch(error){
-      if(!(error instanceof GitHubError)||error.status!==404||!saved||saved.commit===branch.commit)throw error;
-      next=await this.core.open(target,branch.commit);
-    }
-    if(!active())return;
-    this.repo=target;this.branches=available;this.baseline=undefined;
-    this.install(next,branch.name,branch.commit,saved?.path??'');
-  }
-
-  /** 关注所有者只是发现仓库，不预先加载各仓库的文件或历史。
-   * 刷新时若旧仓库消失，额外验证公开性，不能以旧缓存继续展示已撤销内容。 */
-  async browseOwner(target:string, active:Active, refresh=false) {
-    const items=await this.core.listRepositories(target,refresh);
-    if(!active())return;
-    const previousRepo=this.owner===target?this.repo:'';
-    if(refresh&&previousRepo&&!items.some(item=>item.fullName===previousRepo)){
-      try{await this.core.listBranches(previousRepo,true);}
-      catch(error){if(this.core.isAccessible(previousRepo))throw error;}
-      if(!active())return;
-    }
-    this.owner=target;this.repos=items;
-    const visible=this.visibleRepos();
-    if(visible.some(item=>item.fullName===previousRepo)&&this.snapshot)return;
-    const preferred=[...this.remembered.keys()].reverse().find(item=>item.startsWith(target+'/'));
-    const next=visible.find(item=>item.fullName===preferred)
-      ??visible.find(item=>item.fullName==='annouimo-web/website')??visible[0];
-    this.clearReading();this.repo=this.tracked=this.tip='';this.branches=[];
-    if(next)await this.browseRepository(next.fullName,active);
-  }
-
   async openCommit(commit:string,active:Active) {
     const next=await this.core.open(this.repo,commit);
-    if(active())this.install(next,this.tracked,this.tip,this.currentPath);
+    if(active())this.installSnapshot(next,this.tracked,this.tip,this.currentPath);
+  }
+
+  rememberedPosition(repo:string) { return this.remembered.get(repo); }
+  preferredRepository(owner:string) {
+    return [...this.remembered.keys()].reverse().find(repo=>repo.startsWith(owner+'/'));
   }
 
   /** 取消关注清理阅读位置；公开缓存由独立的缓存操作处理。 */
