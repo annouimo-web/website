@@ -85,6 +85,13 @@ jobs:
               assert "topbar-inner" in page and "管理端" in page
           assert "/website/admin/gallery/library/" in home
           assert not (dist / "public/gallery/library/index.html").exists()
+          public_gallery = (dist / "public/gallery/index.html").read_text()
+          assert "data-public-gallery" in public_gallery and "work-index" in public_gallery
+          assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery
+          assert "物理世界奇遇记" not in public_gallery and "月亮与六便士" not in public_gallery
+          assert "科学革命的结构" in public_gallery and "海底两万里" in public_gallery
+          assert "2026-12-01" not in public_gallery
+          assert "/website/public/gallery/" in (dist / "public/index.html").read_text()
           print(f"Verified preview entry, {len(items)} published routes, RSS, build info and compiled collection")
           PY
       - uses: actions/upload-pages-artifact@v4

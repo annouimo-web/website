@@ -1,7 +1,6 @@
-export interface ProgressScale {
-  unit: string;
-  total: number | null;
-}
+import type { ProgressScale } from '../../../../shared/gallery/progress.ts';
+export type { ProgressScale } from '../../../../shared/gallery/progress.ts';
+export { formatProgress } from '../../../../shared/gallery/progress.ts';
 
 export interface ProgressRecord {
   progress: number;
@@ -48,10 +47,6 @@ export function gridWindow(value: number, total: number | null, capacity: number
   return { start, positions, full, canPrev: start > 1, canNext: start < maxStart };
 }
 
-export function formatProgress(value: number, scale: ProgressScale) {
-  if (scale.unit === '%' && scale.total === 100) return value + '%';
-  return scale.total === null ? value + ' ' + scale.unit : value + ' / ' + scale.total + ' ' + scale.unit;
-}
 
 /** 记录时保留当前窗口；只有越出范围或接近仍可继续浏览的边缘才重新定位。 */
 export function windowAfterRecord(value: number, total: number | null, capacity: number, start: number) {
