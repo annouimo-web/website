@@ -169,6 +169,23 @@ try {
     await page.goto(base + 'reader/git-preview/');
     const git = page.locator('[data-git-panel]');
     await git.waitFor();
+    // The SVG rail and text occupy distinct grid tracks, with matching row centers.
+    const verifyGraph = async () => {
+      const layout = await git.locator('.git-graph').evaluate(graph => {
+        const rail = graph.querySelector('svg').getBoundingClientRect();
+        const rows = [...graph.querySelectorAll('.git-commit')];
+        const nodes = [...graph.querySelectorAll('svg circle')].filter(c => c.getAttribute('r') !== '8');
+        return rows.map((row,i) => {
+          const rect=row.getBoundingClientRect(), title=row.querySelector('.git-commit-title').getBoundingClientRect();
+          const node=nodes[i].getBoundingClientRect();
+          return {separate:title.left>=rail.right && rect.left>=rail.right-1, aligned:Math.abs(rect.top+rect.height/2-node.top-node.height/2)<1.5,height:rect.height};
+        });
+      });
+      assert.equal(layout.length,8);
+      assert.ok(layout.every(row=>row.separate && row.aligned && row.height===44),JSON.stringify(layout));
+    };
+    await git.locator('[data-commit="d400001"]').waitFor();
+    await verifyGraph();
     await git.locator('[data-commit="d400001"]').click();
     assert.equal(await git.locator('[data-commit="d400001"]').getAttribute('aria-pressed'), 'true');
     assert.deepEqual(errors, []);
@@ -183,9 +200,22 @@ try {
     await git.getByRole('button', {name:'关闭 Git 面板'}).click();
     await page.locator('[data-demo-exit]').waitFor();
     await page.locator('[data-file] .reader-diff').waitFor();
+    const node = path=>page.locator('[data-node="demo/reader/'+path+'"]:visible').first();
+    const src=node('src');
+    assert.equal(await src.locator('.reader-change-counts').textContent(),'+1~2−1');
+    for(const [path,kind] of [['src/index.ts','M'],['src/cache.ts','M'],['src/diagnostics.ts','A'],['src/legacy.ts','D']]){
+      assert.equal(await node(path).getAttribute('data-change'),kind);
+    }
+    const color = path => node(path).locator('[data-name]').evaluate(el=>getComputedStyle(el).color);
+    const changedColors=await Promise.all(['src/index.ts','src/diagnostics.ts','src/legacy.ts'].map(color));
+    assert.equal(new Set(changedColors).size,3);
+    assert.equal(await node('src/legacy.ts').locator('[data-name]').evaluate(el=>getComputedStyle(el).textDecorationLine),'line-through');
+    assert.equal(await node('docs/agents').locator('.reader-change-counts').textContent(),'~1');
+    assert.equal(await git.locator('[data-git-summary]').textContent(),'+1~4−1');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', {name:'Git', exact:true}).click();
     await git.waitFor();
+    await verifyGraph();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await git.getByRole('button', {name:'关闭 Git 面板'}).click();
     assert.equal(requests.length, requestCount);

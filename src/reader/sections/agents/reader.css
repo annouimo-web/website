@@ -91,7 +91,19 @@
 
 .reader-workspace{display:flex;flex:1;min-width:0;min-height:0;position:relative;overflow:hidden}
 .reader-workspace > .reader-stage{flex:1}
-.reader-change-mark{font-size:10px;font-weight:600;color:var(--ann-muted);flex:none;min-width:12px;text-align:center}
-.reader-change-mark[data-change=A]{color:light-dark(#28733f,#8bd09d)}
-.reader-change-mark[data-change=M]{color:light-dark(#936919,#e5ba69)}
-.reader-change-mark[data-change=D]{color:light-dark(#a33333,#f19b9b)}
+.reader{--reader-added:light-dark(#226e3e,#8bd09d);--reader-modified:light-dark(#8b5c12,#edbf72);--reader-deleted:light-dark(#a32c2c,#f4a0a0)}
+.reader-change-mark,.reader-change-counts{font-size:11px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.reader-change-mark{min-width:12px;text-align:center;color:currentColor}
+.reader-change-counts{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.reader [data-change=A],.reader [data-dir-change=A]{--change-color:var(--reader-added)}
+.reader [data-change=M],.reader [data-dir-change=M]{--change-color:var(--reader-modified)}
+.reader [data-change=D],.reader [data-dir-change=D]{--change-color:var(--reader-deleted)}
+.reader-change-counts > [data-change]{color:var(--change-color)}
+.reader-navigation[data-comparing] .reader-node:not([data-change]):not([data-changed-dir]):not([aria-current]){color:var(--ann-muted)}
+.reader-navigation .reader-node[data-change]{color:var(--change-color);font-weight:600}
+.reader-navigation .reader-node[data-change] [data-icon]{color:var(--change-color)}
+.reader-navigation .reader-node[data-change=D] [data-name]{text-decoration:line-through}
+.reader-navigation .reader-node[data-changed-dir]{font-weight:600}
+.reader-navigation .reader-node[data-dir-change] [data-icon]{color:var(--change-color)}
+.reader-navigation .reader-node[data-changed-dir].is-muted{color:var(--ann-muted)}
+.reader-navigation .reader-node[data-change][aria-current],.reader-navigation .reader-node[data-changed-dir][aria-current]{box-shadow:inset 2px 0 var(--ann-accent)}

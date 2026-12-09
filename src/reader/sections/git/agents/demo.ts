@@ -1,6 +1,6 @@
-import { compare, type Snapshot, type TreeEntry, type FileChange } from '@annouimo-web/reader';
+import { compare, type Snapshot, type TreeEntry } from '@annouimo-web/reader';
 import { makeTree, findPath, type Node } from '../../agents/model';
-import { mountNavigation } from '../../agents/navigation';
+import { mountNavigation, changeCountsElement, type ChangeCounts, type ChangeKind, type NodeMark } from '../../agents/navigation';
 import { FileView, fileKind } from '../../agents/content';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
 
@@ -48,7 +48,8 @@ function snapshot(id:string): Snapshot {
 }
 const ns='http://www.w3.org/2000/svg';
 function svgElement(name:string,attrs:Record<string,string|number>){const e=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;}
-const rowHeight=54;
+const rowHeight=44;
+const railWidth=12+Math.max(...commits.map(c=>c.lane))*17+12;
 const x=(lane:number)=>12+lane*17;
 const y=(index:number)=>rowHeight*index+rowHeight/2;
 const laneColors=['var(--ann-accent)','light-dark(#936919,#e5ba69)','var(--ann-muted)'];
@@ -72,19 +73,25 @@ export function mountGitDemo(root:HTMLElement){
   function graph(){
     const container=$('[data-git-history]'), scroll=container.scrollTop;
     const graphElement=document.createElement('div');graphElement.className='git-graph';
-    const svg=svgElement('svg',{width:64,height:rowHeight*commits.length,viewBox:'0 0 64 '+rowHeight*commits.length,'aria-hidden':'true'});
+    graphElement.style.setProperty('--git-rail',railWidth+'px');
+    const svg=svgElement('svg',{width:railWidth,height:rowHeight*commits.length,viewBox:'0 0 '+railWidth+' '+rowHeight*commits.length,'aria-hidden':'true'});
     for(const [i,c] of commits.entries())for(const p of c.parents){
       const j=commits.findIndex(v=>v.id===p), parent=commits[j];
       const a=x(c.lane),b=x(parent.lane),start=y(i),end=y(j);
-      svg.append(svgElement('path',{d:a===b?'M'+a+' '+start+'V'+end:'M'+a+' '+start+' C'+a+' '+(start+20)+' '+b+' '+(end-20)+' '+b+' '+end,stroke:laneColors[c.lane],fill:'none','stroke-width':1.6}));
+      // Fork at the merge row, or join at the parent row. Long edges stay in their own lane.
+      const bend=16, secondParent=c.parents.indexOf(p)>0;
+      const d=a===b?'M'+a+' '+start+'V'+end:secondParent
+        ? 'M'+a+' '+start+' C'+a+' '+(start+8)+' '+b+' '+(start+8)+' '+b+' '+(start+bend)+'V'+end
+        : 'M'+a+' '+start+'V'+(end-bend)+' C'+a+' '+(end-8)+' '+b+' '+(end-8)+' '+b+' '+end;
+      svg.append(svgElement('path',{d,stroke:laneColors[secondParent?parent.lane:c.lane],fill:'none','stroke-width':1.6}));
     }
     for(const [i,c] of commits.entries()){
       svg.append(svgElement('circle',{cx:x(c.lane),cy:y(i),r:c.id===current?5.3:4,fill:c.id===current?laneColors[0]:'var(--ann-paper)',stroke:laneColors[c.lane],'stroke-width':1.7}));
       if(c.id===baselines[tracked])svg.append(svgElement('circle',{cx:x(c.lane),cy:y(i),r:8,fill:'none',stroke:laneColors[1],'stroke-width':1.4}));
-      const button=document.createElement('button');button.type='button';button.className='git-commit';button.dataset.commit=c.id;button.setAttribute('aria-pressed',String(c.id===selected));
+      const button=document.createElement('button');button.type='button';button.className='git-commit';button.style.gridRow=String(i+1);button.dataset.commit=c.id;button.setAttribute('aria-pressed',String(c.id===selected));
       const title=document.createElement('span');title.className='git-commit-title';title.textContent=c.message;
       const meta=document.createElement('span');meta.className='git-commit-meta';
-      const label=(text:string,cls='')=>{const span=document.createElement('span');span.textContent=text;span.className=cls;meta.append(span);};
+      const label=(text:string,cls='')=>{const span=document.createElement('span');span.textContent=text;span.className=cls;if(cls==='git-ref')span.title=text;meta.append(span);};
       label(c.id+' · '+c.time);
       for(const [name,id] of Object.entries(refs))if(id===c.id)label(name,'git-ref');
       if(c.id===current)label('阅读中','git-current');
@@ -107,16 +114,24 @@ export function mountGitDemo(root:HTMLElement){
   function render(){
     const currentSnapshot=snapshot(current), before=comparison?snapshot(comparison):undefined;
     const changes=before?compare(before,currentSnapshot):[];
-    const marks=new Map<string,string>(), counts=new Map<string,number>();
+    const marks=new Map<string,NodeMark>(), counts=new Map<string,ChangeCounts>();
+    const totals:ChangeCounts={A:0,M:0,D:0};
     const entries=new Map(currentSnapshot.entries.map(e=>[e.path,e]));
     for(const change of changes){
       if(change.before&&!change.after)entries.set(change.path,change.before);
       if(change.before?.type==='tree'||change.after?.type==='tree')continue;
-      marks.set(repo+'/'+change.path,{added:'A',modified:'M',deleted:'D'}[change.type]);
+      const kind:ChangeKind=({added:'A',modified:'M',deleted:'D'} as const)[change.type];
+      marks.set(repo+'/'+change.path,kind);totals[kind]++;
       const parts=change.path.split('/');
-      for(let i=1;i<parts.length;i++){const k=repo+'/'+parts.slice(0,i).join('/');counts.set(k,(counts.get(k)??0)+1);}
+      for(let i=1;i<parts.length;i++){
+        const key=repo+'/'+parts.slice(0,i).join('/');
+        const count=counts.get(key)??{A:0,M:0,D:0};
+        count[kind]++;counts.set(key,count);
+      }
     }
-    for(const [id,count] of counts)marks.set(id,String(count));
+    for(const [id,count] of counts)marks.set(id,count);
+    const summary=$('[data-git-summary]');
+    summary.hidden=!before;summary.replaceChildren(changeCountsElement(totals));
     roots=makeTree(repo,{...currentSnapshot,entries:[...entries.values()]});
     while(!(chosen=findPath(roots,path?repo+'/'+path:repo)).length&&path)path=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
     const node=chosen.at(-1), isFile=node?.kind==='file';
@@ -139,7 +154,7 @@ export function mountGitDemo(root:HTMLElement){
       const key=JSON.stringify([current,path,useDiff?comparison:null,source]);
       if(key!==displayed){displayed=key;void view.show(currentSnapshot,path,source,useDiff?{baseline:before!,change:difference!}:undefined);}
     }else if(displayed){displayed='';view.clear();}
-    navigation({path:chosen,reading:isFile,full,version:current+':'+(comparison??''),animate:false,marks});
+    navigation({path:chosen,reading:isFile,full,version:current+':'+(comparison??''),animate:false,marks:before?marks:undefined});
     const crumb=$('[data-breadcrumb]');crumb.replaceChildren();
     for(const n of chosen.filter(n=>n.kind!=='org')){const b=document.createElement('button');b.type='button';b.textContent=n.name;b.onclick=()=>selectPath(n.path??'');crumb.append(b);}
     $('[data-status]').textContent=repo+' · '+tracked+' · '+current;

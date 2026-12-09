@@ -2,7 +2,23 @@ import { getLevels, layout, type Node } from './model';
 
 import { iconKind, nodeIcon } from './icons';
 
-type View = { path: Node[]; reading: boolean; full: boolean; version?: string; animate: boolean; marks?: ReadonlyMap<string, string> };
+export type ChangeKind = 'A' | 'M' | 'D';
+export type ChangeCounts = Record<ChangeKind, number>;
+export type NodeMark = ChangeKind | ChangeCounts;
+const names: Record<ChangeKind,string> = {A:'新增',M:'修改',D:'删除'};
+const signs: Record<ChangeKind,string> = {A:'+',M:'~',D:'−'};
+export function changeCountsElement(counts: ChangeCounts) {
+ const group=document.createElement('span');group.className='reader-change-counts';
+ const description:string[]=[];
+ for(const kind of ['A','M','D'] as const) {
+  if(!counts[kind])continue;
+  const label=document.createElement('span');label.dataset.change=kind;label.textContent=signs[kind]+counts[kind];
+  group.append(label);description.push(names[kind]+' '+counts[kind]+' 个文件');
+ }
+ group.setAttribute('aria-label',description.join('，'));group.title=description.join('，');
+ return group;
+}
+type View = { path: Node[]; reading: boolean; full: boolean; version?: string; animate: boolean; marks?: ReadonlyMap<string, NodeMark> };
 
 /** The compressed tree and columns always reflect the same selected path. */
 export function mountNavigation(root: HTMLElement, select: (node: Node) => void) {
@@ -11,7 +27,7 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
  const scroll = new Map<string, number>();
  let path: Node[] = [];
  let lastLayout = '';
- let marks: ReadonlyMap<string, string> | undefined;
+ let marks: ReadonlyMap<string, NodeMark> | undefined;
  function makeNode(n:Node,depth=0,compressed=false){
   const el=$<HTMLTemplateElement>('[data-node-template]').content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
   el.dataset.node=n.id;el.title=n.name;el.style.setProperty('--depth',String(depth));
@@ -19,7 +35,20 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   el.querySelector('[data-icon]')!.innerHTML=nodeIcon(n);
   el.querySelector('[data-name]')!.textContent=n.name;
   const mark = marks?.get(n.id);
-  if (mark) { const label = document.createElement('span'); label.className='reader-change-mark'; label.dataset.change=mark; label.textContent=mark; el.insertBefore(label,el.querySelector('[data-arrow]')); }
+  if (typeof mark==='string') {
+   el.dataset.change=mark;
+   const label=document.createElement('span');label.className='reader-change-mark';label.textContent=mark;
+   el.title=n.name+' · '+names[mark];el.setAttribute('aria-label',el.title);
+   el.insertBefore(label,el.querySelector('[data-arrow]'));
+  } else if (mark) {
+   el.dataset.changedDir='';
+   const kinds=(['A','M','D'] as const).filter(kind=>mark[kind]>0);
+   if(kinds.length===1)el.dataset.dirChange=kinds[0];
+   const group=changeCountsElement(mark);
+   el.title=n.name+' · '+group.title;
+   el.setAttribute('aria-label',el.title);
+   el.insertBefore(group,el.querySelector('[data-arrow]'));
+  }
   el.querySelector('[data-arrow]')!.textContent=n.kind==='file'?'':compressed&&path.some(p=>p.id===n.id)?'⌄':'›';
   el.classList.toggle('is-muted',!!n.muted);
   if(path.some(p=>p.id===n.id))el.setAttribute('aria-current',path.at(-1)?.id===n.id?'true':'location');
@@ -35,6 +64,7 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
  }
  return ({ path: visiblePath, reading, full, version, animate, marks: nextMarks }: View) => {
   marks = nextMarks;
+  navigation.toggleAttribute('data-comparing',!!marks);
   path = visiblePath;
   const levels=getLevels(path);
   const state=layout(stage.clientWidth,levels.length,reading,full);

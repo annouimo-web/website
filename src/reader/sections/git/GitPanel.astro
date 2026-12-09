@@ -4,24 +4,24 @@ import './agents/git-panel.css';
 ---
 <aside id="reader-git-panel" class="reader-git-panel" data-git-panel aria-label="Git 面板">
   <header class="git-panel-head">
-    <strong>Git</strong><span class="meta">设计预览</span>
+    <strong>Git</strong>
+    <Select id="demo-branch" label="追踪分支" value="dev" options={[{value:'dev',label:'dev'},{value:'main',label:'main'},{value:'feature/diagnostics',label:'feature/diagnostics'}]} compact />
+    <button type="button" data-git-tip aria-label="阅读分支最新提交" title="阅读分支最新提交">最新</button>
     <button type="button" data-git-close aria-label="关闭 Git 面板">×</button>
   </header>
-  <div class="git-panel-branch">
-    <Select id="demo-branch" label="追踪分支" value="dev" options={[{value:'dev',label:'dev'},{value:'main',label:'main'},{value:'feature/diagnostics',label:'feature/diagnostics'}]} compact />
-    <button type="button" data-git-tip>阅读分支最新提交</button>
-  </div>
   <div class="git-panel-history" data-git-history aria-label="提交关系图"></div>
   <div class="git-panel-selection">
-    <div class="git-panel-caption">选中提交 <code data-git-selected></code></div>
+    <div class="git-panel-caption">选中 <code data-git-selected></code></div>
     <div class="git-panel-buttons">
       <button type="button" data-git-read>阅读此版本</button>
       <button type="button" data-git-baseline>设为基准</button>
       <button type="button" data-git-temp>与当前版本比较</button>
     </div>
-    <div class="git-panel-caption">比较基准 <code data-git-base-label></code></div>
-    <div class="git-panel-caption">当前阅读 <code data-git-reading-label></code></div>
-    <button type="button" data-git-compare>比较基准与当前</button>
-    <div class="git-panel-caption" data-git-compare-label aria-live="polite"></div>
+    <div class="git-panel-comparison">
+      <div class="git-panel-caption">基准 <code data-git-base-label></code><span aria-hidden="true">→</span> 阅读 <code data-git-reading-label></code></div>
+      <button type="button" data-git-compare>比较基准与当前</button>
+      <div class="git-panel-caption git-comparison-caption" data-git-compare-label aria-live="polite"></div>
+      <div class="reader-change-counts" data-git-summary aria-label="比较文件统计" hidden></div>
+    </div>
   </div>
 </aside>
