@@ -1,5 +1,6 @@
 ---
 import Page from '../../../shared/design/layout/Page.astro';
+import Heading from '../../../shared/design/layout/Heading.astro';
 import { writingNavigation } from './navigation';
 import { articles, categories, writing, type Category } from './index';
 interface Props { category?: Category; }
@@ -8,7 +9,8 @@ const entries = category ? articles.filter(article => article.category === categ
 const years = [...new Set(entries.map(article => article.date.slice(0, 4)))];
 const title = category ? categories[category] : writing.name;
 ---
-<Page {...writingNavigation(category)} {title} titleInNavigation>
+<Page {...writingNavigation(category)} {title}>
+  <Heading title={title} />
   {years.map(year => (
     <section class="year-group" aria-labelledby={`year-${year}`}>
       <h2 id={`year-${year}`} class="year">{year}</h2>

@@ -109,6 +109,9 @@ jobs:
               html = (dist / path.removeprefix("/website/") / "index.html").read_text()
               assert 'aria-label="栏目导航"' in html
           assert "topbar-navigation" not in (dist / "public/index.html").read_text()
+          for route in ("admin", "admin/gallery", "admin/gallery/library", "admin/gallery/collections", "public/gallery", "public/writing", "public/writing/blog", "public/software", "public/research", "design", "design/gallery-progress"):
+              html = (dist / route / "index.html").read_text()
+              assert "page-heading" in html and "navigation-title" not in html, route
           assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery
           assert "物理世界奇遇记" not in public_gallery and "月亮与六便士" not in public_gallery
           assert "科学革命的结构" in public_gallery and "海底两万里" in public_gallery

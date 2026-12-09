@@ -5,24 +5,21 @@ import type { BreadcrumbItem, NavigationItem } from './navigation';
 interface Props {
   breadcrumb: BreadcrumbItem[];
   navigation?: NavigationItem[];
-  titleInNavigation?: boolean;
   title: string;
   wide?: boolean;
   noindex?: boolean;
 }
-const { breadcrumb, navigation, title, titleInNavigation=false, wide=false, noindex=false } = Astro.props;
+const { breadcrumb, navigation, title, wide=false, noindex=false } = Astro.props;
 ---
 <Site title={`${title} · Annouimo`} {noindex}>
   <a class="skip-link" href="#main">跳至正文</a>
   <Topbar {breadcrumb} {navigation} />
   <main id="main" class:list={['page-main',wide?'page-width':'reading-width']}>
-    {titleInNavigation && <h1 class="navigation-title">{title}</h1>}
     <slot />
   </main>
   {Astro.slots.has('footer') && <footer class:list={['page-footer',wide?'page-width':'reading-width']}><slot name="footer" /></footer>}
 </Site>
 <style>
-  .navigation-title { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .page-main { padding-block:var(--ann-space-section) 3rem; }
   .page-width { width:min(100% - clamp(40px, 8vw, 48px),var(--ann-page-width)); margin-inline:auto; }
   .page-footer { border-top:1px solid var(--ann-border); padding-block:var(--ann-space-content) 2rem; font-size:var(--ann-meta-size); color:var(--ann-muted); }

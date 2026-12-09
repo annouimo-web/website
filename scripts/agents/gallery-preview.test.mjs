@@ -45,9 +45,11 @@ try {
     assert.deepEqual(await nav.getByRole('link').allTextContents(),['随笔','社会','个人经历','研究']);
     assert.equal(await nav.locator('[aria-current]').count(),0);
     await checkTopbar(width,'writing');
+    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'写作');
     await nav.getByRole('link',{name:'随笔',exact:true}).click();
     assert.equal(await nav.locator('[aria-current]').textContent(),'随笔');
     await checkTopbar(width,'writing category');
+    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'随笔');
     await page.getByRole('navigation',{name:'当前位置'}).getByRole('link',{name:'写作',exact:true}).click();
     assert.equal(await nav.locator('[aria-current]').count(),0);
     const first=page.locator('.publication-entry a').first();
@@ -61,6 +63,7 @@ try {
     nav=page.getByRole('navigation',{name:'栏目导航'});
     assert.equal(await nav.getByRole('button',{name:'全部',exact:true}).count(),0);
     await checkTopbar(width,'public gallery');
+    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'陈列室');
     const all=await page.locator('[data-work]:visible').count();
     await nav.getByRole('button',{name:'图书',exact:true}).click();
     assert.equal(await nav.locator('[aria-pressed="true"]').textContent(),'图书');
@@ -85,7 +88,8 @@ try {
         assert.equal(await page.locator('#gallery-object-crumb').isVisible(),width>700);
         assert.equal(await page.locator('[data-source-nav]').isVisible(),false);
       }
-      if(!path||path==='library/'||path==='collections/') assert.equal(await page.locator('main > .navigation-title').count(),1);
+      const expectedTitle=path==='library/'?'作品库':path==='collections/'?'清单':path==='collections/example/'?'阅读清单示例':path.startsWith('work/')?'科学革命的结构':'陈列室';
+      assert.equal(await page.locator('main .page-heading h1:visible').textContent(),expectedTitle);
     }
   }
   await page.setViewportSize({width:390,height:844});

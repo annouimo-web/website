@@ -1,11 +1,13 @@
 ---
 import Page from '../../../shared/design/layout/Page.astro';
+import Heading from '../../../shared/design/layout/Heading.astro';
 import { sitePath } from '../index';
 import { getPreviewWorks } from './agents/preview-data';
 const works=getPreviewWorks();
 const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
 ---
-<Page breadcrumb={[{name:'Annouimo',href:sitePath()},{name:'陈列室',href:sitePath('gallery/'),id:'gallery-root-crumb'}]} navigation={types.map(type=>({name:type,value:type}))} title="陈列室" titleInNavigation noindex>
+<Page breadcrumb={[{name:'Annouimo',href:sitePath()},{name:'陈列室',href:sitePath('gallery/'),id:'gallery-root-crumb'}]} navigation={types.map(type=>({name:type,value:type}))} title="陈列室" noindex>
+  <Heading title="陈列室" />
   <div data-public-gallery>
     <ul class="work-index" aria-label="作品目录">
       {works.map(work=><li data-work data-type={work.type}>
