@@ -25,6 +25,24 @@ try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
+  // 两个独立应用入口使用相同主页组件，而非栏目内部顶栏。
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    await page.goto(base+'public/');
+    assert.equal(await page.locator('.home-identity h1').textContent(),'Annouimo');
+    const publicGeometry=await page.locator('.home').boundingBox();
+    const publicEntry=await page.locator('.home-entry').first().boundingBox();
+    await page.goto(base+'admin/');
+    assert.equal(await page.locator('.home-identity h1').textContent(),'管理端');
+    const adminGeometry=await page.locator('.home').boundingBox();
+    const adminEntry=await page.locator('.home-entry').first().boundingBox();
+    assert.equal(adminGeometry.x,publicGeometry.x);
+    assert.equal(adminGeometry.width,publicGeometry.width);
+    assert.equal(adminEntry.y,publicEntry.y);
+    assert.equal(adminEntry.width,publicEntry.width);
+    await page.getByRole('navigation',{name:'管理应用'}).getByRole('link',{name:'陈列室 作品与进度管理'}).click();
+    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'陈列室');
+  }
   // 所有栏目共享单行顶栏；默认视图由面包屑返回。
   async function checkTopbar(width,path) {
     const geometry=await page.evaluate(()=>{

@@ -108,8 +108,12 @@ jobs:
               path = urlsplit(item.findtext("link")).path
               html = (dist / path.removeprefix("/website/") / "index.html").read_text()
               assert 'aria-label="栏目导航"' in html
-          assert "topbar-navigation" not in (dist / "public/index.html").read_text()
-          for route in ("admin", "admin/gallery", "admin/gallery/library", "admin/gallery/collections", "public/gallery", "public/writing", "public/writing/blog", "public/software", "public/research", "design", "design/gallery-progress"):
+          for route in ("public", "admin"):
+              html = (dist / route / "index.html").read_text()
+              assert all(name in html for name in ("home-identity", "home-sections", "home-entry-description")), route
+              assert "topbar-inner" not in html, route
+          assert "/website/admin/gallery/" in (dist / "admin/index.html").read_text()
+          for route in ("admin/gallery", "admin/gallery/library", "admin/gallery/collections", "public/gallery", "public/writing", "public/writing/blog", "public/software", "public/research", "design", "design/gallery-progress"):
               html = (dist / route / "index.html").read_text()
               assert "page-heading" in html and "navigation-title" not in html, route
           assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery
