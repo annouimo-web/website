@@ -31,4 +31,12 @@
 .git-panel-selection [data-git-compare]{color:var(--ann-accent)!important;border-color:var(--ann-accent)!important}
 .git-comparison-caption{flex:1;min-width:0}
 .git-panel-comparison [data-git-summary]{flex-basis:100%;justify-content:flex-start}
-@media(max-width:900px){.reader-git-panel{position:absolute;inset:0;z-index:5;width:100%;border:0}.reader[data-git-demo] .reader-stage:has(+ .reader-git-panel:not([hidden])){visibility:hidden}}
+@media(max-width:900px){.reader-git-panel{position:absolute;inset:0;z-index:5;width:100%;border:0}.reader-stage:has(+ .reader-git-panel:not([hidden])){visibility:hidden}}
+
+.git-panel-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:5px 10px;border-bottom:1px solid var(--ann-border)}
+.git-panel-tools .meta{font-size:11px;flex:1 1 100%}
+.git-panel-sha{font-size:12px;color:var(--ann-muted)}
+.git-panel-sha summary{cursor:pointer}
+.git-panel-sha form{display:flex;gap:4px;margin-top:4px}
+.git-panel-sha input{flex:1;min-width:0;min-height:30px;padding:4px 6px;font-size:11px}
+.git-boundary{font-weight:600;color:var(--ann-muted)}

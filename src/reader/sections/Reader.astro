@@ -19,8 +19,7 @@ const preview = process.env.WEBSITE_PAGES_PREVIEW === '1';
       <div data-repository hidden><Select id="reader-repository" label="仓库" options={[]} value="" compact /></div>
       <span class="reader-single-repository" data-single-repository hidden></span>
       <span class="reader-separator" aria-hidden="true">·</span>
-      <div data-version hidden><Select id="reader-version" label="追踪分支" options={[]} value="" compact /></div>
-      <span class="reader-single-version meta" data-single-version hidden></span>
+      <span class="reader-single-version meta" data-tracked-label></span>
     </div>
     }
     <nav data-breadcrumb aria-label="工程路径" hidden></nav>
@@ -29,7 +28,7 @@ const preview = process.env.WEBSITE_PAGES_PREVIEW === '1';
       <a data-github hidden target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <button type="button" data-reset>根目录</button>
       <button type="button" data-search-open>路径搜索</button>
-      <button type="button" data-history-open>版本</button>
+      <button type="button" data-git-toggle aria-expanded="false" aria-controls="reader-git-panel">Git</button>
       <button type="button" data-settings-open>设置</button>
       </>}
     </div>
@@ -40,13 +39,11 @@ const preview = process.env.WEBSITE_PAGES_PREVIEW === '1';
     <Reading />
     <div class="reader-placeholder" data-empty hidden></div>
   </div>
-  {gitDemo && <GitPanel />}
+  <GitPanel demo={gitDemo} />
   </div>
   <footer class="reader-status meta">
     <span data-status>正在载入公开仓库…</span>
-    {!gitDemo && <><button type="button" data-check-update>检查分支更新</button>
-    <button type="button" data-accept-update hidden>切换到最新提交</button></>}
-    {gitDemo && <button type="button" data-demo-exit hidden>退出比较</button>}
+    {gitDemo ? <button type="button" data-demo-exit hidden>退出比较</button> : <button type="button" data-compare-exit hidden>退出比较</button>}
     <span data-notice role="status"></span>
   </footer>
   <dialog data-panel aria-labelledby="reader-panel-title">

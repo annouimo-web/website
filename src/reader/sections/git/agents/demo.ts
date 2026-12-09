@@ -1,12 +1,14 @@
-import { compare, type Snapshot, type TreeEntry } from '@annouimo-web/reader';
+import type { Snapshot, TreeEntry } from '@annouimo-web/reader';
 import { makeTree, findPath, type Node } from '../../agents/model';
-import { mountNavigation, changeCountsElement, type ChangeCounts, type ChangeKind, type NodeMark } from '../../agents/navigation';
+import { mountNavigation, changeCountsElement } from '../../agents/navigation';
+import { comparisonView } from './comparison';
+import { renderCommitGraph } from './graph';
 import { FileView, fileKind } from '../../agents/content';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
 
 // Only this design route uses synthetic data. No network or persistent settings.
 const repo = 'demo/reader';
-type Commit = { id:string; message:string; time:string; parents:string[]; lane:number; files:Record<string,string> };
+type Commit = { id:string; message:string; time:string; parents:string[]; files:Record<string,string> };
 const files = (revision:number, diagnostic=false): Record<string,string> => ({
   'README.md': '# Reader\n\n轻量工程阅读器。\n\n' + (revision >= 2 ? '支持固定版本阅读与比较。\n' : '支持目录浏览。\n') + '\n[Core](src/index.ts)',
   'src/index.ts': 'export function open(commit: string) {\n' + (revision >= 2 ? '  return snapshot(commit);\n' : '  return fetchRepository();\n') + '}\n',
@@ -17,14 +19,14 @@ const files = (revision:number, diagnostic=false): Record<string,string> => ({
   ...(diagnostic ? {'src/diagnostics.ts':'export const diagnostics = true;\n'} : {}),
 });
 const commits: Commit[] = [
-  {id:'d900001',message:'完善缓存与文件呈现',time:'16:42',parents:['d800001'],lane:0,files:files(3,true)},
-  {id:'d800001',message:'合并 diagnostics 分支',time:'16:10',parents:['d600001','f700001'],lane:0,files:files(2,true)},
-  {id:'f700001',message:'增加诊断入口',time:'15:58',parents:['f500001'],lane:1,files:files(2,true)},
-  {id:'d600001',message:'接入固定版本阅读',time:'15:20',parents:['d400001'],lane:0,files:files(2)},
-  {id:'f500001',message:'尝试诊断模块',time:'14:52',parents:['d400001'],lane:1,files:files(1,true)},
-  {id:'m300001',message:'更新稳定版本说明',time:'12:10',parents:['m100001'],lane:2,files:{...files(1),'README.md':'# Reader\n\n稳定版。\n'}},
-  {id:'d400001',message:'整理目录与阅读接口',time:'11:30',parents:['m100001'],lane:0,files:files(1)},
-  {id:'m100001',message:'建立工程基线',time:'10:15',parents:[],lane:0,files:files(0)},
+  {id:'d900001',message:'完善缓存与文件呈现',time:'16:42',parents:['d800001'],files:files(3,true)},
+  {id:'d800001',message:'合并 diagnostics 分支',time:'16:10',parents:['d600001','f700001'],files:files(2,true)},
+  {id:'f700001',message:'增加诊断入口',time:'15:58',parents:['f500001'],files:files(2,true)},
+  {id:'d600001',message:'接入固定版本阅读',time:'15:20',parents:['d400001'],files:files(2)},
+  {id:'f500001',message:'尝试诊断模块',time:'14:52',parents:['d400001'],files:files(1,true)},
+  {id:'m300001',message:'更新稳定版本说明',time:'12:10',parents:['m100001'],files:{...files(1),'README.md':'# Reader\n\n稳定版。\n'}},
+  {id:'d400001',message:'整理目录与阅读接口',time:'11:30',parents:['m100001'],files:files(1)},
+  {id:'m100001',message:'建立工程基线',time:'10:15',parents:[],files:files(0)},
 ];
 const refs: Record<string,string> = {dev:'d900001',main:'m300001','feature/diagnostics':'f700001'};
 const byId = (id:string) => commits.find(c=>c.id===id)!;
@@ -46,14 +48,6 @@ function snapshot(id:string): Snapshot {
     return encoder.encode(commit.files[path]);
   }};
 }
-const ns='http://www.w3.org/2000/svg';
-function svgElement(name:string,attrs:Record<string,string|number>){const e=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;}
-const rowHeight=44;
-const railWidth=12+Math.max(...commits.map(c=>c.lane))*17+12;
-const x=(lane:number)=>12+lane*17;
-const y=(index:number)=>rowHeight*index+rowHeight/2;
-const laneColors=['var(--ann-accent)','light-dark(#936919,#e5ba69)','var(--ann-muted)'];
-
 export function mountGitDemo(root:HTMLElement){
   const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
   const stage=$('[data-stage]'), panel=$('[data-git-panel]'), reading=$('[data-reading]'), file=$('[data-file]');
@@ -73,34 +67,11 @@ export function mountGitDemo(root:HTMLElement){
   function graph(){
     const signature=JSON.stringify([selected,current,tracked,baselines[tracked]]);
     if(signature===graphSignature)return;
-    const container=$('[data-git-history]'), scroll=container.scrollTop;
-    const graphElement=document.createElement('div');graphElement.className='git-graph';
-    graphElement.style.setProperty('--git-rail',railWidth+'px');
-    const svg=svgElement('svg',{width:railWidth,height:rowHeight*commits.length,viewBox:'0 0 '+railWidth+' '+rowHeight*commits.length,'aria-hidden':'true'});
-    for(const [i,c] of commits.entries())for(const p of c.parents){
-      const j=commits.findIndex(v=>v.id===p), parent=commits[j];
-      const a=x(c.lane),b=x(parent.lane),start=y(i),end=y(j);
-      // Fork at the merge row, or join at the parent row. Long edges stay in their own lane.
-      const bend=16, secondParent=c.parents.indexOf(p)>0;
-      const d=a===b?'M'+a+' '+start+'V'+end:secondParent
-        ? 'M'+a+' '+start+' C'+a+' '+(start+8)+' '+b+' '+(start+8)+' '+b+' '+(start+bend)+'V'+end
-        : 'M'+a+' '+start+'V'+(end-bend)+' C'+a+' '+(end-8)+' '+b+' '+(end-8)+' '+b+' '+end;
-      svg.append(svgElement('path',{d,stroke:laneColors[secondParent?parent.lane:c.lane],fill:'none','stroke-width':1.6}));
-    }
-    for(const [i,c] of commits.entries()){
-      svg.append(svgElement('circle',{cx:x(c.lane),cy:y(i),r:c.id===current?5.3:4,fill:c.id===current?laneColors[0]:'var(--ann-paper)',stroke:laneColors[c.lane],'stroke-width':1.7}));
-      if(c.id===baselines[tracked])svg.append(svgElement('circle',{cx:x(c.lane),cy:y(i),r:8,fill:'none',stroke:laneColors[1],'stroke-width':1.4}));
-      const button=document.createElement('button');button.type='button';button.className='git-commit';button.style.gridRow=String(i+1);button.dataset.commit=c.id;button.setAttribute('aria-pressed',String(c.id===selected));
-      const title=document.createElement('span');title.className='git-commit-title';title.textContent=c.message;
-      const meta=document.createElement('span');meta.className='git-commit-meta';
-      const label=(text:string,cls='')=>{const span=document.createElement('span');span.textContent=text;span.className=cls;if(cls==='git-ref')span.title=text;meta.append(span);};
-      label(c.id+' · '+c.time);
-      for(const [name,id] of Object.entries(refs))if(id===c.id)label(name,'git-ref');
-      if(c.id===current)label('阅读中','git-current');
-      if(c.id===baselines[tracked])label('基准','git-base');
-      button.append(title,meta);button.onclick=()=>{selected=c.id;renderPanel();graph();container.querySelector<HTMLElement>('[data-commit="'+c.id+'"]')?.focus({preventScroll:true});};graphElement.append(button);
-    }
-    graphElement.append(svg);container.replaceChildren(graphElement);container.scrollTop=scroll;
+    renderCommitGraph($('[data-git-history]'),
+      commits.map(c=>({sha:c.id,message:c.message,parents:c.parents,date:'2026-12-09T'+c.time+':00+08:00'})),
+      Object.entries(refs).map(([name,commit])=>({name,commit})),
+      {selected,reading:current,baseline:baselines[tracked]},
+      sha=>{selected=sha;renderPanel();graph();});
     graphSignature=signature;
   }
   function renderPanel(){
@@ -117,26 +88,10 @@ export function mountGitDemo(root:HTMLElement){
   function render(){
     lastStageWidth=stage.clientWidth;
     const currentSnapshot=snapshot(current), before=comparison?snapshot(comparison):undefined;
-    const changes=before?compare(before,currentSnapshot):[];
-    const marks=new Map<string,NodeMark>(), counts=new Map<string,ChangeCounts>();
-    const totals:ChangeCounts={A:0,M:0,D:0};
-    const entries=new Map(currentSnapshot.entries.map(e=>[e.path,e]));
-    for(const change of changes){
-      if(change.before&&!change.after)entries.set(change.path,change.before);
-      if(change.before?.type==='tree'||change.after?.type==='tree')continue;
-      const kind:ChangeKind=({added:'A',modified:'M',deleted:'D'} as const)[change.type];
-      marks.set(repo+'/'+change.path,kind);totals[kind]++;
-      const parts=change.path.split('/');
-      for(let i=1;i<parts.length;i++){
-        const key=repo+'/'+parts.slice(0,i).join('/');
-        const count=counts.get(key)??{A:0,M:0,D:0};
-        count[kind]++;counts.set(key,count);
-      }
-    }
-    for(const [id,count] of counts)marks.set(id,count);
+    const {changes,marks,totals,entries}=comparisonView(currentSnapshot,before);
     const summary=$('[data-git-summary]');
     summary.hidden=!before;summary.replaceChildren(changeCountsElement(totals));
-    roots=makeTree(repo,{...currentSnapshot,entries:[...entries.values()]});
+    roots=makeTree(repo,{...currentSnapshot,entries});
     while(!(chosen=findPath(roots,path?repo+'/'+path:repo)).length&&path)path=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
     const node=chosen.at(-1), isFile=node?.kind==='file';
     const difference=changes.find(c=>c.path===path);

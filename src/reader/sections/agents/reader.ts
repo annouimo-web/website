@@ -1,13 +1,15 @@
-import { Reader, GitHubError, compare, searchPaths, type Branch, type Repository, type Snapshot, type FileChange } from '@annouimo-web/reader';
+import { Reader, GitHubError, searchPaths, type Branch, type Repository, type Snapshot, type FileChange } from '@annouimo-web/reader';
 import { FileView, fileKind, githubUrl } from './content';
 import { errorMessage, loadPreferences, savePreferences, type Position } from './preferences';
 import { makeTree, findPath, type Node } from './model';
-import { mountNavigation } from './navigation';
+import { mountNavigation, type NodeMark, type ChangeCounts } from './navigation';
+import { mountGitPanel } from '../git/agents/panel';
+import { comparisonView } from '../git/agents/comparison';
 import type {AnnSelect} from '../../../shared/design/controls/agents/select';
 export function mountReader(root:HTMLElement){
  const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
  const stage = $('[data-stage]'), reading = $('[data-reading]'), file = $('[data-file]');
- const version=$<AnnSelect>('#reader-version'),repository=$<AnnSelect>('#reader-repository'),organization=$<AnnSelect>('#reader-org');
+ const repository=$<AnnSelect>('#reader-repository'),organization=$<AnnSelect>('#reader-org');
  const core = new Reader();
  const settings = loadPreferences();
  const fileView = new FileView(file, followPath);
@@ -16,6 +18,8 @@ export function mountReader(root:HTMLElement){
  let repos: Repository[] = [], branches: Branch[] = [];
  let snapshot: Snapshot | undefined, baseline: Snapshot | undefined;
  let changes: FileChange[] = [], difference: FileChange | undefined;
+ let marks: ReadonlyMap<string,NodeMark> | undefined, totals:ChangeCounts={A:0,M:0,D:0};
+ let navigationSnapshot:Snapshot | undefined, compareKind:'baseline'|'temporary'='baseline';
  let roots: Node[] = [], path: Node[] = [], full = false, source = false, wrap = true;
  let anchor: string | undefined;
  let displayed = '', lastWidth = 0, operation = 0, busy = false;
@@ -23,7 +27,7 @@ export function mountReader(root:HTMLElement){
  if (settings.lastReading) remembered.set(settings.lastReading.repo, settings.lastReading);
  const navigation = mountNavigation(root, select);
  const drawNav = (animate: boolean) => navigation({
-  path, reading: current()?.kind === 'file' || !!difference, full, version: snapshot?.commit, animate,
+  path, reading: current()?.kind === 'file' || !!difference, full, version: snapshot?.commit + ':' + (baseline?.commit ?? ''), animate, marks:baseline?marks:undefined,
  });
  const current = () => path.at(-1);
  const button = (label: string, action: () => void) => {
@@ -47,7 +51,7 @@ export function mountReader(root:HTMLElement){
  function select(node: Node, fragment?: string) {
   anchor = fragment;
   path = findPath(roots, node.id);
-  difference = undefined;
+  difference = node.kind==='file'?changes.find(change=>change.path===node.path):undefined;
   full = false;
   source = false;
   notice('');
@@ -63,12 +67,12 @@ export function mountReader(root:HTMLElement){
  }
 
  function close() {
-  if (difference) {
-   difference = undefined;
-   render(true);
-  } else if (current()?.kind === 'file') {
+  if (current()?.kind === 'file') {
    const parent = path.at(-2);
    if (parent) select(parent);
+  } else if (difference) {
+   difference = undefined;
+   render(true);
   }
  }
  function setChoices(key: string, control: AnnSelect, choices: {value: string; label: string}[], selected: string) {
@@ -99,11 +103,7 @@ export function mountReader(root:HTMLElement){
   crumb.scrollLeft = crumb.scrollWidth;
   setChoices('org', organization, settings.owners.map(value => ({value,label:value})), owner);
   setChoices('repository', repository, visibleRepos().map(item => ({value: item.fullName, label: item.fullName.split('/')[1]})), repo);
-  const branchChoices = branches.map(item => ({ value: item.name, label: item.name }));
-  if (tracked && !branchChoices.some(item => item.value === tracked)) {
-   branchChoices.unshift({ value: tracked, label: tracked + '（已移除）' });
-  }
-  setChoices('version', version, branchChoices, tracked);
+  $('[data-tracked-label]').textContent=tracked;
   const link = $<HTMLAnchorElement>('[data-github]');
   link.hidden = !snapshot;
   if (snapshot) {
@@ -115,13 +115,11 @@ export function mountReader(root:HTMLElement){
   $('[data-status]').textContent = snapshot
    ? repo + ' · ' + tracked + ' · ' + snapshot.commit.slice(0, 7)
    : (owner || '公开仓库');
-  for (const selector of ['[data-reset]', '[data-search-open]', '[data-history-open]', '[data-check-update]']) {
+  for (const selector of ['[data-reset]', '[data-search-open]']) {
    $<HTMLButtonElement>(selector).disabled = busy || !snapshot;
   }
-  const accept = $<HTMLButtonElement>('[data-accept-update]');
-  accept.hidden = !(snapshot && tip && tip !== snapshot.commit);
-  accept.disabled = busy;
-  accept.textContent = '切换到 ' + tip.slice(0, 7);
+  const exit=$<HTMLButtonElement>('[data-compare-exit]');
+  exit.hidden=!baseline;exit.disabled=busy;
   const empty = $('[data-empty]');
   empty.hidden = !!snapshot;
   empty.textContent = busy ? '正在载入公开仓库…' : '从设置中关注所有者或刷新仓库列表。';
@@ -166,6 +164,7 @@ export function mountReader(root:HTMLElement){
   updateToolbar();
   drawFile();
   drawNav(animate);
+  git.sync();
  }
 
  function notice(message: string) { $('[data-notice]').textContent = message; }
@@ -182,6 +181,7 @@ export function mountReader(root:HTMLElement){
   render();
   try {
    await work(isCurrent);
+   if (isCurrent() && snapshot) await git.load(isCurrent);
    if (isCurrent() && $('[data-notice]').textContent === '正在读取…') notice('');
   } catch (error) {
    if (isCurrent()) {
@@ -201,21 +201,26 @@ export function mountReader(root:HTMLElement){
   }
  }
 
- function install(next: Snapshot, branch: string, head: string, previousPath: string) {
-  snapshot = next;
-  tracked = branch;
-  tip = head;
-  roots = makeTree(repo, snapshot);
-  let candidate = previousPath;
+ function rebuild(previousPath:string) {
+  if(!snapshot)return;
+  const comparison=comparisonView(snapshot,baseline);
+  changes=comparison.changes;marks=comparison.marks;totals=comparison.totals;
+  navigationSnapshot={...snapshot,entries:comparison.entries};
+  roots=makeTree(repo,navigationSnapshot);
+  let candidate=previousPath;
   for (;;) {
    path = findPath(roots, candidate ? repo + '/' + candidate : repo);
    if (path.length || !candidate) break;
    candidate = candidate.includes('/') ? candidate.slice(0, candidate.lastIndexOf('/')) : '';
   }
-  changes = baseline ? compare(baseline, snapshot) : [];
-  difference = undefined;
-  full = source = false;
+  difference=current()?.kind==='file'?changes.find(change=>change.path===current()?.path):undefined;
+  full=source=false;
   persist();
+ }
+ function install(next: Snapshot, branch: string, head: string, previousPath: string) {
+  snapshot=next;tracked=branch;tip=head;
+  if(baseline&&baseline.repository!==repo)baseline=undefined;
+  rebuild(previousPath);
  }
 
  async function browseRepository(target: string, isCurrent: () => boolean) {
@@ -385,7 +390,7 @@ export function mountReader(root:HTMLElement){
 
  function showSearch() {
   if (!snapshot) return;
-  const fixed = snapshot;
+  const fixed = navigationSnapshot??snapshot;
   const body = panel('路径搜索');
   const { wrapper, input } = field('文件名或路径');
   const results = document.createElement('div');
@@ -402,117 +407,54 @@ export function mountReader(root:HTMLElement){
   input.focus();
  }
 
- const baselineKey = () => repo + ':' + tracked;
- function showHistory() {
-  if (!snapshot) return;
-  const fixed = snapshot;
-  const fixedRepo = repo;
-  const start = tip || fixed.commit;
-  const body = panel('版本 · ' + tracked);
-  const feedback = message(body, '');
-  feedback.setAttribute('role', 'status');
-  const base = settings.baselines[baselineKey()];
-  if (base) message(body, '比较基准 ' + base.slice(0, 12));
-  body.append(
-   button('返回分支最新提交', () => mutation(async active => {
-    const latest = await core.resolveBranch(fixedRepo, tracked);
-    if (!active()) return;
-    tip = latest;
-    await openCommit(latest, active);
-   })),
-   button('刷新分支列表', () => mutation(async active => {
-    const latest = await core.listBranches(fixedRepo, true);
-    if (!active()) return;
-    branches = latest;
-    tip = latest.find(item => item.name === tracked)?.commit ?? '';
-    notice(tip ? '已刷新分支列表' : '追踪分支已移除，请选择其他分支。');
-   })),
-   button('将当前提交设为比较基准', () => {
-    settings.baselines[baselineKey()] = fixed.commit;
-    savePreferences(settings);
-    baseline = undefined; changes = []; difference = undefined;
-    render();
-    showHistory();
-   }),
-  );
-  if (base) body.append(
-   button('查看净变化', () => void renderChanges(base)),
-   button('移除比较基准', () => {
-    delete settings.baselines[baselineKey()];
-    savePreferences(settings);
-    baseline = undefined; changes = []; difference = undefined;
-    render();
-    showHistory();
-   }),
-  );
-
-  const form = document.createElement('form');
-  const { wrapper, input } = field('提交 SHA', '40 位 Git SHA');
-  const submit = button('打开提交', () => {});
-  submit.type = 'submit';
-  input.required = true;
-  input.pattern = '[a-fA-F0-9]{40}';
-  form.append(wrapper, submit);
-  form.onsubmit = event => {
-   event.preventDefault();
-   mutation(active => openCommit(input.value.trim(), active));
-  };
-  body.append(form);
-  const history = document.createElement('div');
-  history.className = 'reader-results';
-  let page: number | undefined = 1;
-  const more = button('加载提交历史', async () => {
-   if (!page) return;
-   more.disabled = true;
-   try {
-    const result = await core.listCommits(fixedRepo, start, page);
-    if (!more.isConnected) return;
-    for (const commit of result.commits) {
-     history.append(button(commit.sha.slice(0, 7) + ' · ' + commit.message.split('\n')[0], () =>
-      mutation(active => openCommit(commit.sha, active))));
-    }
-    page = result.next;
-    more.textContent = '加载更多提交';
-    more.hidden = !page;
-   } catch (error) { feedback.textContent = errorMessage(error); }
-   finally { more.disabled = false; }
-  });
-  body.append(history, more);
+ const baselineKey=()=>repo+':'+tracked;
+ function endComparison(){
+  if(!snapshot)return;
+  baseline=undefined;rebuild(current()?.path??'');render(true);
  }
-
- async function renderChanges(commit: string) {
-  const body = panel('净变化');
-  const fixed = snapshot;
-  if (!fixed) return;
-  const loading = message(body, '正在比较目录结构…');
-  try {
-   const before = await core.open(fixed.repository, commit);
-   if (!loading.isConnected || !dialog.open || snapshot !== fixed) return;
-   baseline = before;
-   changes = compare(before, fixed);
-   loading.textContent = before.commit.slice(0, 7) + ' → ' + fixed.commit.slice(0, 7) + ' · ' + changes.length + ' 项';
-   const results = document.createElement('div');
-   results.className = 'reader-results';
-   const labels = { added: '新增', deleted: '删除', modified: '修改' };
-   for (const change of changes) results.append(button(labels[change.type] + ' · ' + change.path, () => {
-    if (change.after) followPath(change.path);
-    difference = change;
-    dialog.close();
-    render(true);
-   }));
-   body.append(results);
-  } catch (error) { loading.textContent = errorMessage(error); }
- }
-
- version.addEventListener('change', () => {
-  const branch = branches.find(item => item.name === version.value);
-  if (!branch) return;
-  void run(async active => {
-   const fixed = await core.open(repo, branch.commit);
-   if (!active()) return;
-   baseline = undefined;
-   install(fixed, branch.name, branch.commit, current()?.path ?? '');
+ function startComparison(commit:string|undefined,kind:'baseline'|'temporary'){
+  if(!commit){endComparison();return;}
+  void run(async active=>{
+   if(!snapshot)return;
+   const fixed=snapshot;
+   const before=await core.open(fixed.repository,commit);
+   if(!active()||snapshot!==fixed)return;
+   baseline=before;compareKind=kind;rebuild(current()?.path??'');
   });
+ }
+ const git=mountGitPanel(root,core,{
+  state:()=>({repo,tracked,tip,current:snapshot?.commit??'',branches,
+   defaultBranch:repos.find(item=>item.fullName===repo)?.defaultBranch,
+   baseline:settings.baselines[baselineKey()],comparison:baseline?.commit,compareKind,totals,busy}),
+  run,
+  track:name=>{
+   const branch=branches.find(item=>item.name===name);
+   if(!branch||busy)return;
+   void run(async active=>{if(!active())return;tracked=branch.name;tip=branch.commit;persist();});
+  },
+  read:sha=>{if(sha&&!busy)void run(active=>openCommit(sha,active));},
+  setBaseline:sha=>{
+   if(!snapshot||busy||!sha)return;
+   settings.baselines[baselineKey()]=sha;savePreferences(settings);render();
+  },
+  removeBaseline:()=>{
+   if(busy)return;
+   delete settings.baselines[baselineKey()];savePreferences(settings);render();
+  },
+  compare:startComparison,
+  check:()=>void run(async active=>{
+   const latest=await core.resolveBranch(repo,tracked);
+   if(!active())return;
+   tip=latest;
+   branches=branches.map(branch=>branch.name===tracked?{...branch,commit:latest}:branch);
+   notice(latest===snapshot?.commit?'当前已是分支最新提交。':'发现可切换的分支提交。');
+  }),
+  refresh:()=>void run(async active=>{
+   const latest=await core.listBranches(repo,true);
+   if(!active())return;
+   branches=latest;tip=latest.find(branch=>branch.name===tracked)?.commit??'';
+   notice(tip?'已刷新分支列表':'追踪分支已移除，请选择其他分支。');
+  }),
  });
  repository.addEventListener('change', () => {
   const target = repository.value;
@@ -533,17 +475,11 @@ export function mountReader(root:HTMLElement){
  };
  $('[data-panel-close]').onclick = () => dialog.close();
  $('[data-settings-open]').onclick = showSettings;
- $('[data-history-open]').onclick = showHistory;
  $('[data-search-open]').onclick = showSearch;
- $('[data-check-update]').onclick = () => void run(async active => {
-  const latest = await core.resolveBranch(repo, tracked);
-  if (!active()) return;
-  tip = latest;
-  notice(latest === snapshot?.commit ? '当前已是分支最新提交。' : '发现可切换的分支提交。');
- });
- $('[data-accept-update]').onclick = () => void run(active => openCommit(tip, active));
+ $('[data-compare-exit]').onclick=endComparison;
  root.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || dialog.open || event.defaultPrevented) return;
+  if(git.close())return;
   if (full) { full = false; render(true); }
   else close();
  });
