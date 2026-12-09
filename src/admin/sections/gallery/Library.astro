@@ -1,0 +1,37 @@
+---
+import '../../../shared/design/agents/controls.css';
+import './agents/library.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<main class="reading-width gallery-library" data-library data-base={base}>
+  <nav class="meta"><a href={base + '/gallery/'}>‹ 返回陈列室</a></nav>
+  <h1>作品库</h1>
+  <!-- 仅供查找作品；收录与批量维护交给 AI，不在此建设编辑功能。 -->
+  <div class="library-filters">
+    <input type="search" data-search aria-label="搜索作品" placeholder="搜索作品名称、创作者" />
+    <select data-type aria-label="作品类型"><option value="">全部类型</option></select>
+    <select data-experience aria-label="接触情况">
+      <option value="">全部经历</option>
+      <option value="new">尚未接触</option>
+      <option value="active">有经历但未曾完成</option>
+      <option value="done">曾经完成</option>
+    </select>
+  </div>
+  <p class="meta library-count" data-count role="status"></p>
+  <ul class="library-list" data-list></ul>
+  <p class="meta" data-empty hidden>没有符合条件的作品。</p>
+  <noscript><p>启用 JavaScript 后可搜索作品。</p></noscript>
+  <p class="meta library-preview">模拟作品库 · 非个人收藏或阅读记录。</p>
+  <template data-row>
+    <li><a class="library-row">
+      <span class="library-name"><span data-title></span><span class="meta library-mark" data-mark hidden></span></span>
+      <span class="meta library-creator" data-creator></span>
+      <span class="meta library-year" data-year></span>
+      <span class="meta library-type" data-work-type></span>
+    </a></li>
+  </template>
+</main>
+<script>
+  import { mountLibrary } from './agents/library';
+  document.querySelectorAll<HTMLElement>('[data-library]').forEach(mountLibrary);
+</script>

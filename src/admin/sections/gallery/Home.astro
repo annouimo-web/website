@@ -11,6 +11,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <header class="gallery-header">
     <h1>陈列室</h1>
     <nav class="meta" aria-label="陈列室导航">
+      <a href={base + '/gallery/library/'}>作品库</a>
+      <span aria-hidden="true"> · </span>
       <a href={base + '/gallery/collections/example/'}>清单示例</a>
       <span aria-hidden="true"> · </span>
       <a href={base + '/'}>管理端</a>

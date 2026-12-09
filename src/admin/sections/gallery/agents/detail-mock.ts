@@ -14,9 +14,20 @@ const examples: DetailWork[] = exampleWorks.map(work => ({
     entry.completedAt ? [] : [['2026-12-01', 2], ['2026-12-06', 5.5], ['2026-12-08', 7]],
   )),
 }));
+// 模拟作品元数据统一供详情与作品库使用；缺失项仍允许留空。
+const metadata: Record<string, [string, number]> = {
+  'demo-01': ['德内拉·梅多斯', 2008],
+  'demo-02': ['托马斯·库恩', 1962],
+  'demo-04': ['毛姆', 1919],
+  'demo-05': ['儒勒·凡尔纳', 1870],
+  'demo-06': ['BBC', 2006],
+  'demo-07': ['克里斯托弗·诺兰', 2014],
+};
+for (const work of examples) {
+  if (metadata[work.id]) [work.creator, work.year] = metadata[work.id];
+}
+
 const reading = examples.find(work => work.id === 'demo-02')!;
-reading.creator = '托马斯·库恩';
-reading.year = 1962;
 reading.inHome = true;
 reading.experiences[0].startedAt = '2026-12-01';
 examples.find(work => work.id === 'demo-01')!.experiences = [
@@ -36,4 +47,11 @@ const homeExamples: DetailWork[] = scenarios.flatMap(scene => scene.works.map((w
 export function mockDetail(id: string) {
   const work = [...examples, ...homeExamples].find(work => work.id === id);
   return work ? structuredClone(work) : undefined;
+}
+
+// 首页的格子边界测试场景不是独立收藏，不将重复的测试作品混入作品库。
+export function mockLibrary() {
+  return examples.map(({id,title,type,creator,year,experiences}) => ({
+    id,title,type,creator,year,experiences: experiences.map(({completedAt}) => ({completedAt})),
+  }));
 }

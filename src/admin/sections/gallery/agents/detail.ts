@@ -11,16 +11,17 @@ export function mountWorkDetail(root: HTMLElement) {
   const params = new URLSearchParams(location.search);
   const back = find<HTMLAnchorElement>('[data-back]');
   const fromCollection = params.get('from') === 'collection';
-  back.href = (root.dataset.base ?? '') + (fromCollection ? '/gallery/collections/example/' : '/gallery/');
-  back.textContent = fromCollection ? '‹ 返回清单' : '‹ 返回陈列室';
+  const fromLibrary = params.get('from') === 'library';
+  back.href = (root.dataset.base ?? '') + (fromCollection ? '/gallery/collections/example/' : fromLibrary ? '/gallery/library/' : '/gallery/');
+  back.textContent = fromCollection ? '‹ 返回清单' : fromLibrary ? '‹ 返回作品库' : '‹ 返回陈列室';
   // 直接访问时仍有确定的返回地址；从清单进入时使用浏览器历史恢复滚动位置。
-  if (document.referrer === back.href && history.length > 1) back.onclick = event => {
+  if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === new URL(back.href).pathname && history.length > 1) back.onclick = event => {
     event.preventDefault(); history.back();
   };
   const work = mockDetail(params.get('id') ?? '');
   if (!work) {
     const error = find('[data-error]');
-    error.textContent = '未找到作品。请从首页或清单进入。';
+    error.textContent = '未找到作品。请从首页、清单或作品库进入。';
     error.hidden = false;
     return;
   }
