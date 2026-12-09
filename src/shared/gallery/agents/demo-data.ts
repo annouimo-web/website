@@ -1,12 +1,14 @@
+import type { ProgressScale } from '../progress.ts';
+
 // 仅用于预览的虚构经历，不读取任何真实私人数据。
 export interface DemoExperience {
   startedAt: string;
   completedAt: string | null;
-  scale: {unit:string;total:number|null} | null;
   records: {occurredAt:string;progress:number}[];
 }
 export interface DemoWork {
   id:string; title:string; type:string; creator:string|null; year:number|null;
+  progressScale:ProgressScale|null;
   inHome:boolean; experiences:DemoExperience[];
 }
 // 独立编造的演示目录，不使用用户私有书单或真实经历。
@@ -21,15 +23,16 @@ const exampleWorks = [
 ];
 
 
-const experience = (startedAt: string, completedAt: string | null, unit: string, total: number | null, values: [string, number][]): DemoExperience =>
-  ({ startedAt, completedAt, scale: { unit, total }, records: values.map(([occurredAt, progress]) => ({ occurredAt, progress })) });
+const experience = (startedAt: string, completedAt: string | null, values: [string, number][]): DemoExperience =>
+  ({ startedAt, completedAt, records: values.map(([occurredAt, progress]) => ({ occurredAt, progress })) });
 
 // 与清单引用使用相同作品 ID；模拟记录与任何真实个人数据无关。
 export const demoWorks: DemoWork[] = exampleWorks.map(work => ({
   id: work.id, title: work.title, type: work.type, creator: null, year: null,
+  progressScale: {unit:'章',total:work.id==='demo-03'?12:15},
   inHome: false,
   experiences: work.experiences.map((entry, i) => experience(
-    i ? '2026-12-01' : '2026-01-01', entry.completedAt, '章', 15,
+    i ? '2026-12-01' : '2026-01-01', entry.completedAt,
     entry.completedAt ? [] : [['2026-12-01', 2], ['2026-12-06', 5.5], ['2026-12-08', 7]],
   )),
 }));
@@ -50,10 +53,10 @@ const reading = demoWorks.find(work => work.id === 'demo-02')!;
 reading.inHome = true;
 reading.experiences[0].startedAt = '2026-12-01';
 demoWorks.find(work => work.id === 'demo-01')!.experiences = [
-  experience('2025-12-12', '2026-01-01', '章', 15, [['2025-12-20', 8], ['2026-01-01', 15]]),
+  experience('2025-12-12', '2026-01-01', [['2025-12-20', 8], ['2026-01-01', 15]]),
 ];
 const reread = demoWorks.find(work => work.id === 'demo-05')!;
-reread.experiences[0] = experience('2025-12-10', '2026-01-01', '章', 15, [['2026-01-01', 15]]);
+reread.experiences[0] = experience('2025-12-10', '2026-01-01', [['2026-01-01', 15]]);
 reread.inHome = true;
 
 
@@ -67,8 +70,12 @@ const more: [string,string,string][] = [
   ['2001 太空漫游','电影','2026-03-20'],['有限与无限的游戏','图书','2026-02-02'],
 ];
 for (const [i,[title,type,startedAt]] of more.entries()) {
-  demoWorks.push({id:'demo-extra-'+i,title,type,creator:null,year:null,inHome:false,
-    experiences:[{startedAt,completedAt:i===6?null:startedAt,scale:null,records:[]}]});
+  demoWorks.push({id:'demo-extra-'+i,title,type,creator:null,year:null,inHome:false,progressScale:null,
+    experiences:[{startedAt,completedAt:i===6?null:startedAt,records:[]}]});
 }
-demoWorks.find(work=>work.id==='demo-06')!.experiences=[experience('2026-11-27',null,'集',11,[['2026-12-05',4]])];
-demoWorks.find(work=>work.id==='demo-07')!.experiences=[{startedAt:'2026-01-15',completedAt:'2026-01-15',scale:null,records:[]}];
+const documentary=demoWorks.find(work=>work.id==='demo-06')!;
+documentary.progressScale={unit:'集',total:11};
+documentary.experiences=[experience('2026-11-27',null,[['2026-12-05',4]])];
+const movie=demoWorks.find(work=>work.id==='demo-07')!;
+movie.progressScale=null;
+movie.experiences=[{startedAt:'2026-01-15',completedAt:'2026-01-15',records:[]}];

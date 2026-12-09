@@ -22,7 +22,7 @@ export function storedProgressHistory(id:string, startedAt:string, store:ReturnT
       // 保证同一次会话内的记录时间可用于准确识别刚新增的快照。
       const last=experience.records.at(-1);
       const now=new Date(Math.max(Date.now(),last?Date.parse(last.occurredAt)+1:0)).toISOString();
-      if(!recordProgress(experience,String(value),now)) return false;
+      if(!recordProgress(experience,next.progressScale,String(value),now)) return false;
       store.save(next,previous);
       snapshot={work:next,experience};
       records.push(experience.records.at(-1)!);

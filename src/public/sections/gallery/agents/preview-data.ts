@@ -8,7 +8,7 @@ export function getPreviewWorks() { return readDemoWorks().filter(work=>work.exp
     const previous=work.experiences.some(e=>e!==latest && e.completedAt!==null);
     const record=latest.records.at(-1);
     const marker=latest.completedAt!==null ? '' : [
-      previous?'✓':'', record && latest.scale?formatProgress(record.progress,latest.scale):'◐'
+      previous?'✓':'', record && work.progressScale?formatProgress(record.progress,work.progressScale):'◐'
     ].filter(Boolean).join(' ');
     return {id:work.id,title:work.title,type:work.type,marker,completed:latest.completedAt!==null,
       previouslyCompleted:previous,startedAt:latest.startedAt};

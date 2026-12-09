@@ -11,18 +11,18 @@ export function mountGallery(root: HTMLElement) {
     for(const work of works) {
       const experience=[...work.experiences].sort((a,b)=>b.startedAt.localeCompare(a.startedAt))[0];
       const href=(root.dataset.base??'')+'/gallery/work/?id='+encodeURIComponent(work.id);
-      if(experience && !experience.completedAt && experience.scale) {
+      if(experience && !experience.completedAt && work.progressScale) {
         const row=find<HTMLTemplateElement>('[data-progress-template]').content.firstElementChild!.cloneNode(true) as HTMLElement;
         const control=row.querySelector<HTMLElement>('progress-control')!;
         const initial=experience.records.at(-1)?.progress??0;
-        control.dataset.scale=JSON.stringify(experience.scale);
+        control.dataset.scale=JSON.stringify(work.progressScale);
         control.dataset.initial=String(initial);
         control.dataset.workId=work.id;
         control.dataset.experienceStart=experience.startedAt;
         const title=control.querySelector<HTMLAnchorElement>('h2 a')!;
         title.textContent=work.title; title.href=href;
         control.querySelector('[data-number]')!.textContent=String(initial);
-        for(const suffix of control.querySelectorAll('.progress-suffix')) suffix.textContent=formatProgress(0,experience.scale).slice(1);
+        for(const suffix of control.querySelectorAll('.progress-suffix')) suffix.textContent=formatProgress(0,work.progressScale).slice(1);
         list.append(row);
       } else {
         const row=find<HTMLTemplateElement>('[data-simple-template]').content.firstElementChild!.cloneNode(true) as HTMLElement;

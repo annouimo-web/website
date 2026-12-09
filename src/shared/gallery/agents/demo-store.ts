@@ -1,7 +1,8 @@
 import { demoWorks, type DemoWork } from './demo-data.ts';
 
 // 仅用于静态预览；公开与管理页面同源，使用同一份本地模拟状态。
-export const DEMO_KEY = 'annouimo-gallery-preview-v1';
+// 作品级计量与旧模拟结构不兼容；新预览从虚构初始数据开始，不迁移浏览器测试记录。
+export const DEMO_KEY = 'annouimo-gallery-preview-v2';
 export interface DemoStorage { getItem(key:string):string|null; setItem(key:string,value:string):void; removeItem(key:string):void; }
 export function createDemoStore(storage: DemoStorage) {
   function read(): DemoWork[] {
