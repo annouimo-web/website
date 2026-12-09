@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: annouimo-web/gallery
-          ref: a14d4f952c484c5406d7aa9b63e741b096378377
+          ref: 6d32e0115f12a6597b8a777558b25b1e82c6cfb0
           path: gallery
       - uses: actions/setup-node@v4
         with:

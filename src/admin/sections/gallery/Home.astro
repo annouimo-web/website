@@ -22,6 +22,7 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.D
   </template>
 </div>
 <script>
+  import './agents/register-control';
   import { mountGallery } from './agents/home';
   document.querySelectorAll<HTMLElement>('[data-gallery-home]').forEach(mountGallery);
 </script>

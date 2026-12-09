@@ -1,7 +1,7 @@
-import { change, type Collection } from '../../../../shared/gallery/agents/api';
+import { change, readCollections, type Collection } from '../../../../shared/gallery/agents/api';
 import { fillWorkReferences } from './work-reference';
 import { renderCollectionMarkdown } from './collection-markdown';
-import { describeWorks, loadOverview } from './view-data';
+import { describeWorks, loadView } from './view-data';
 
 export async function mountCollections(root: HTMLElement) {
   const get = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>('[data-' + name + ']')!;
@@ -21,10 +21,10 @@ export async function mountCollections(root: HTMLElement) {
   }
 
   async function render() {
-    const data = await loadOverview();
     if (mode === 'list') {
+      const collections = await readCollections();
       for (const [group, archived] of [['active', false], ['archived', true]] as const) {
-        const items = data.collections.filter(c => c.archived === archived);
+        const items = collections.filter(c => c.archived === archived);
         const list = get('collection-' + group);
         list.replaceChildren();
         for (const item of items) {
@@ -36,10 +36,12 @@ export async function mountCollections(root: HTMLElement) {
         }
         list.hidden = !items.length;
       }
-      get('collection-empty').hidden = data.collections.length !== 0;
-      get('collection-archive-label').hidden = !data.collections.some(c => c.archived);
+      get('collection-empty').hidden = collections.length !== 0;
+      get('collection-archive-label').hidden = !collections.some(c => c.archived);
       return;
     }
+    if (!id) throw new Error('清单不存在');
+    const data = await loadView('collection', id);
     selected = data.collections.find(item => item.id === id);
     if (!selected) throw new Error('清单不存在');
     get('collection-title').textContent = selected.name;

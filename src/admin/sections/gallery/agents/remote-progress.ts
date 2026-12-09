@@ -1,4 +1,4 @@
-import { change, readOverview, type ProgressRecord } from '../../../../shared/gallery/agents/api';
+import { change, readHistory, type ProgressRecord } from '../../../../shared/gallery/agents/api';
 
 export function remoteProgressHistory(experienceId: string, initial: ProgressRecord[]) {
   let latest = initial;
@@ -20,8 +20,7 @@ export function remoteProgressHistory(experienceId: string, initial: ProgressRec
       records.pop();
       latest = latest.filter(item => item.id !== record.id);
       try {
-        const data = await readOverview();
-        latest = data.progressRecords.filter(r => r.experienceId === experienceId);
+        latest = await readHistory(experienceId);
       } catch {
         // The undo is confirmed. Keep the last locally known preceding record.
       }
