@@ -1,23 +1,24 @@
 import { defineConfig } from 'astro/config';
 import markdown from './src/shared/markdown/agents/config.mjs';
 
-// 正式公开站保持根路径；Pages 预览分别构建入口和真实公开站，再组合静态文件。
-const entry = process.env.WEBSITE_PAGES_PREVIEW === 'entry';
-const publicPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
+// 三个源码目标：正式公开站、独立管理端、仅供开发使用的预览入口。
+const target = process.env.WEBSITE_TARGET || 'public';
+const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
+if (!['public', 'admin', 'preview'].includes(target)) throw new Error('Unknown build target: ' + target);
+if (target === 'preview' && !isPreview) throw new Error('Preview entry cannot be built for production');
+
+const previewBase = target === 'preview' ? '/website' : '/website/' + target;
+const output = isPreview
+  ? (target === 'preview' ? './dist/preview' : './dist/preview/' + target)
+  : './dist/' + target;
 
 export default defineConfig({
   output: 'static',
   markdown,
-  site: 'https://www.annouimo.com',
-  ...(entry ? {
-    site: 'https://annouimo-web.github.io',
-    base: '/website',
-    srcDir: './src/preview',
-    publicDir: './src/preview/public',
-    outDir: './dist',
-  } : publicPreview ? {
-    site: 'https://annouimo-web.github.io',
-    base: '/website/public',
-    outDir: './dist/public',
-  } : {}),
+  srcDir: './src/' + target,
+  publicDir: './src/' + target + '/assets',
+  outDir: output,
+  site: isPreview ? 'https://annouimo-web.github.io'
+    : target === 'admin' ? 'https://admin.annouimo.com' : 'https://www.annouimo.com',
+  ...(isPreview ? { base: previewBase } : {}),
 });

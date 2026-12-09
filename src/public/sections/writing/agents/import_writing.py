@@ -14,7 +14,7 @@ import yaml
 
 from obsidian_links import process_body
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 MODULE = Path(__file__).resolve().parent
 WRITING_URL = "https://github.com/annouimo-web/writing.git"
 SECTIONS = {"随笔": "blog", "研究": "research", "社会": "society", "个人经历": "about"}
@@ -95,7 +95,7 @@ def import_articles(source, prefix):
         filename = Path(article["section"]) / f"{article['slug']}.md"
         outputs[filename] = f"---\n{front}---\n{body}"
     content = MODULE / "generated"
-    assets = ROOT / "public/writing-assets"
+    assets = ROOT / "src/public/assets/writing-assets"
     for directory in (content, assets):
         shutil.rmtree(directory, ignore_errors=True)
         directory.mkdir(parents=True)
@@ -134,7 +134,7 @@ def main():
         "images": image_count,
         "builtAt": datetime.now().astimezone().isoformat(),
     }
-    (ROOT / "public" / "build-info.json").write_text(json.dumps(build_info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "src/public/assets" / "build-info.json").write_text(json.dumps(build_info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Imported {article_count} articles and {image_count} images from writing {writing_sha}")
 
 

@@ -7,7 +7,7 @@ dist/
 .DS_Store
 
 # 构建时导入，不提交 writing 的复制品
-src/sections/writing/agents/generated/
-public/writing-assets/
-public/build-info.json
+src/public/sections/writing/agents/generated/
+src/public/assets/writing-assets/
+src/public/assets/build-info.json
 __pycache__/

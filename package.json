@@ -8,13 +8,15 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run build:public",
     "preview": "astro preview",
-    "content:sync": "python3 src/sections/writing/agents/import_writing.py",
-    "prebuild": "npm run content:sync",
+    "build:public": "node scripts/build.mjs public",
+    "build:admin": "node scripts/build.mjs admin",
+    "build:preview": "node scripts/build.mjs preview",
+    "content:sync": "python3 src/public/sections/writing/agents/import_writing.py",
     "predev": "npm run content:sync",
-    "build:cloudflare": "python3 -m pip install -r src/sections/writing/agents/requirements.txt && npm run build",
-    "deploy:cloudflare": "npx --yes cf@latest deploy ./dist"
+    "build:cloudflare": "python3 -m pip install -r src/public/sections/writing/agents/requirements.txt && npm run build:public",
+    "deploy:cloudflare": "npx --yes cf@latest deploy ./dist/public"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.8",
