@@ -1,3 +1,4 @@
+/* 提交图与提交列表共用行高，连线与相应的提交按钮对齐。 */
 .reader-demo-label{font-size:11px;color:var(--ann-muted);white-space:nowrap}
 .reader-git-panel{--ann-control-height:32px;width:350px;flex:none;min-height:0;display:flex;flex-direction:column;border-inline-start:1px solid var(--ann-border);background:var(--ann-paper);color:var(--ann-text);font-size:13px;overflow:hidden}
 .git-panel-head{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--ann-border)}

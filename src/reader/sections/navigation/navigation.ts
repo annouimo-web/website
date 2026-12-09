@@ -19,7 +19,8 @@ export function changeCountsElement(counts: ChangeCounts) {
 }
 type View = { path: Node[]; reading: boolean; full: boolean; version?: string; animate: boolean; marks?: ReadonlyMap<string, NodeMark> };
 
-/** The compressed tree and columns always reflect the same selected path. */
+// 树和目录列根据同一条选中路径生成；宽度或版本改变时重新布局。
+// 重绘时保留各列的滚动位置和焦点，并用位置动画帮助理解布局变化。
 export function mountNavigation(root: HTMLElement, select: (node: Node) => void) {
  const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
  const stage = $('[data-stage]'), navigation = $('[data-navigation]'), tree = $('[data-tree]'), columns = $('[data-columns]');
@@ -27,7 +28,7 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
  let path: Node[] = [];
  let lastLayout = '';
  let marks: ReadonlyMap<string, NodeMark> | undefined;
- // 同时记录树和列中已经展示子节点的目录；仅展示最低可见节点的变更。
+ // 目录已经展开时，不再重复显示它所包含的文件变更。
  let expanded = new Set<string>();
  function makeNode(n:Node,depth=0,compressed=false){
   const el=$<HTMLTemplateElement>('[data-node-template]').content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
@@ -35,10 +36,6 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   el.dataset.iconKind=iconKind(n);
   el.querySelector('[data-icon]')!.innerHTML=nodeIcon(n);
   el.querySelector('[data-name]')!.textContent=n.name;
-   // 只在当前可见导航的最低层级显示变更。
-  // 文件保留自己的增删改标记；折叠目录暂时显示其未展开的后代变更，
-  // 展开后提示下移到可见子节点，父目录不重复显示同一变更或统计。
-  // 压缩树与逐级目录列合在一起判断可见层级，Git 面板的全局统计不变。
  const mark = expanded.has(n.id) ? undefined : marks?.get(n.id);
   if (typeof mark==='string') {
    el.dataset.change=mark;el.classList.add(tones[mark]);
@@ -84,7 +81,8 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   for(const el of navigation.querySelectorAll<HTMLElement>('[data-scroll-key]'))scroll.set(el.dataset.scrollKey!,el.scrollTop);
   tree.replaceChildren();columns.replaceChildren();
   tree.hidden=!state.tree;navigation.hidden=!state.tree&&!state.cols;
-  // 展开的树节点及可见目录列的所属目录都不重复汇总。
+  // 同时检查树和目录列：折叠的目录显示内部变更统计，展开后由可见子节点承担提示。
+  // Git 面板的全局统计不受影响。
   const dirs=path.filter(n=>n.kind==='dir');
   const treeExpanded=new Set(dirs.slice(0,Math.max(0,state.cut-1)).map(n=>n.id));
   expanded=new Set([...levels.slice(state.cut,state.cut+state.cols).map(level=>level.id),

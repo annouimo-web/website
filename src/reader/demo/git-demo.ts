@@ -7,7 +7,7 @@ import { FileView } from '../sections/reading/view';
 import { fileKind } from '../sections/reading/reading';
 import type { AnnSelect } from '../../shared/design/controls/agents/select';
 
-// Only this design route uses synthetic data. No network or persistent settings.
+// 设计预览使用本地模拟提交和文件，不请求 GitHub，也不保存阅读设置。
 const repo = 'demo/reader';
 type Commit = { id:string; message:string; time:string; parents:string[]; files:Record<string,string> };
 const files = (revision:number, diagnostic=false): Record<string,string> => ({
@@ -49,6 +49,7 @@ function snapshot(id:string): Snapshot {
     return encoder.encode(commit.files[path]);
   }};
 }
+// 复用真实 Reader 的目录、文件阅读和提交图，只用模拟会话替代仓库与版本操作。
 export function mountGitDemo(root:HTMLElement){
   const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
   const stage=$('[data-stage]'), panel=$('[data-git-panel]'), reading=$('[data-reading]'), file=$('[data-file]');

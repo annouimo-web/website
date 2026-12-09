@@ -3,6 +3,7 @@ import type { ReadingSession, Active } from './session';
 import { browseOwner } from './repositories';
 import { errorMessage, savePreferences } from './preferences';
 
+// 设置和路径搜索共用一个原生 dialog；会改变仓库的操作交给应用统一处理。
 export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
  run:(work:(active:Active)=>Promise<void>)=>Promise<void>;
  render:(animate?:boolean)=>void;followPath:(path:string)=>boolean;
@@ -40,6 +41,8 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   void actions.run(work);
  }
 
+ // 关注前先确认能读取公开仓库列表。取消关注、隐藏仓库和显示归档仓库都会更新本地设置。
+ // 清除缓存只影响 Core 中已下载的公开内容，不删除阅读设置。
  function showSettings() {
   const {owner,repo,repos}=s;
   const body = panel('Reader 设置');
@@ -113,6 +116,8 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   if (repo) body.append(button('清除此仓库缓存', clear(() => core.cache.clearRepository(repo))));
  }
 
+ // 在当前目录快照中搜索文件名或路径，不额外请求 GitHub。
+ // 比较时也能找到已删除的文件；最多显示前 100 项。
  function showSearch() {
   if (!s.snapshot) return;
   const fixed = s.navigationSnapshot??s.snapshot;

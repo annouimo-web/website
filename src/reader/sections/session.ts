@@ -5,17 +5,17 @@ import { comparisonView, type NodeMark, type ChangeCounts } from './git/comparis
 
 export type Active = () => boolean;
 
-/** 一个阅读会话：关注的仓库、追踪分支和当前固定版本。
- * 这里不操作 DOM；目录与正文从同一快照派生。比较状态不修改 GitHub。
- * 只有显式切换版本才替换 snapshot。 */
+// 会话只保存状态，不直接操作界面。追踪分支和实际阅读的提交彼此独立：
+// tip 是分支已知的最新提交，snapshot 是正在阅读的固定版本。
+// baseline 是本次比较的起点，可能不同于设置中保存的基准。
 export class ReadingSession {
   readonly settings = loadPreferences();
   owner = this.settings.lastReading?.repo.split('/')[0] ?? this.settings.owners[0] ?? '';
   repo = '';
-  tracked = '';                         // 关注哪个分支的更新
-  tip = '';                             // 该分支已知的最新提交
-  snapshot?: Snapshot;                  // 此刻实际阅读的提交
-  baseline?: Snapshot;                  // 本次比较的固定起点，不等于已保存基准
+  tracked = '';
+  tip = '';
+  snapshot?: Snapshot;
+  baseline?: Snapshot;
   compareKind: 'baseline' | 'temporary' = 'baseline';
   repos: Repository[] = [];
   branches: Branch[] = [];
@@ -42,7 +42,8 @@ export class ReadingSession {
   get baselineKey() { return this.repo + ':' + this.tracked; }
   get savedBaseline() { return this.settings.baselines[this.baselineKey]; }
 
-  /** 设置独立于 Git 对象缓存。记忆每个仓库在本次会话中的阅读位置。 */
+  // 本地设置保存最近一次阅读位置；本次会话还记住每个访问过的仓库的位置。
+  // 这些设置与 Core 的文件缓存分开保存。
   persist() {
     if (this.snapshot) {
       const position = { repo:this.repo, branch:this.tracked, commit:this.snapshot.commit, path:this.currentPath };
@@ -56,7 +57,7 @@ export class ReadingSession {
     return this.repos.filter(item => (this.settings.archived || !item.archived) && !this.settings.hidden.includes(item.fullName));
   }
 
-  // 点击文件时，比较模式默认呈现该文件的差异。关闭比较后回到正文。
+  // 比较期间打开有变化的文件时默认显示差异，普通文件仍显示正文。
   select(node:Node, fragment?:string) {
     this.anchor = fragment;
     this.path = findPath(this.roots, node.id);
@@ -72,8 +73,9 @@ export class ReadingSession {
     return true;
   }
 
-  /** 切换版本或比较状态后重建目录；原路径消失时逐级回退。
-   * 并集只供导航，文件字节仍来自各自的固定版本。 */
+  // 切换阅读版本或开始、结束比较时重建目录。
+  // 比较期间目录包含两个版本的路径，原路径找不到时逐级返回上层目录；
+  // 实际文件内容仍从各自的固定版本读取。
   rebuild(previousPath = this.currentPath) {
     if (!this.snapshot) return;
     const {changes, marks, totals, entries} = comparisonView(this.snapshot, this.baseline);
@@ -91,7 +93,7 @@ export class ReadingSession {
     this.persist();
   }
 
-  // 访问撤销或离开仓库时清除所有由旧快照派生的内容。
+  // 离开仓库或确认失去访问权限时，清空旧版本及其目录和比较结果。
   clearReading() {
     this.snapshot=this.baseline=this.navigationSnapshot=undefined;
     this.difference=this.marks=undefined;
@@ -99,7 +101,7 @@ export class ReadingSession {
     this.roots=[]; this.path=[];
   }
 
-  /** 安装固定版本是切换阅读提交的唯一入口。 */
+  // 切换阅读提交统一经过 installSnapshot，再恢复阅读路径。
   installSnapshot(next:Snapshot, branch:string, head:string, path:string) {
     this.snapshot=next; this.tracked=branch; this.tip=head;
     if(this.baseline && this.baseline.repository!==this.repo) this.baseline=undefined;
@@ -116,7 +118,7 @@ export class ReadingSession {
     return [...this.remembered.keys()].reverse().find(repo=>repo.startsWith(owner+'/'));
   }
 
-  /** 取消关注清理阅读位置；公开缓存由独立的缓存操作处理。 */
+  // 取消关注会清除相关阅读位置，但不会删除 Core 中的公开文件缓存。
   unfollow(owner:string) {
     this.settings.owners=this.settings.owners.filter(value=>value!==owner);
     if(this.settings.lastReading?.repo.startsWith(owner+'/'))this.settings.lastReading=undefined;

@@ -8,7 +8,8 @@ import { mountDialogs } from './dialogs';
 import { errorMessage } from './preferences';
 import type { Node } from './navigation/model';
 
-/** 真实 Reader 的会话、视图、Git 面板与异步操作协调。 */
+// 会话保存阅读状态，view 更新界面，git 管理版本，dialogs 负责设置和搜索。
+// 所有会改变阅读状态的异步操作都经过 run；完成后统一更新界面和 Git 面板。
 export function mountReader(root: HTMLElement, core: Reader) {
   const status=root.querySelector<HTMLElement>('[data-notice]')!;
   const notice=(message:string)=>{status.textContent=message;};
@@ -33,8 +34,8 @@ export function mountReader(root: HTMLElement, core: Reader) {
     }else if(session.difference){session.difference=undefined;render(true);}
   }
 
-  /** 异步操作只允许最新请求安装结果。暂时失败保留已读版本；
-   * 确认访问撤销时立即清空快照与派生视图。 */
+  // 连续操作时只接受最后一次请求的结果，不主动取消已发出的请求。
+  // 网络等临时错误不影响已经打开的版本；确认失去访问权限后清空阅读内容。
   async function run(work:(active:Active)=>Promise<void>) {
     const token=++operation, active=()=>token===operation;
     session.busy=true;notice('正在读取…');render();
@@ -59,7 +60,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
   const git=mountGit(root,session,run,()=>render(true),notice);
   const dialogs=mountDialogs(root,session,{run,render,followPath});
 
-  // 快捷操作不改变阅读版本；Esc 优先关闭弹窗、Git 面板、全屏，再回目录。
+  // Esc 优先交给弹窗，再关闭 Git 面板、退出全屏或返回目录。
   view.bind({
     settings:dialogs.showSettings, search:dialogs.showSearch, endComparison:git.endComparison,
     escape:()=>{
@@ -72,7 +73,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
     session.owner?run(active=>browseOwner(session,session.owner,active)):render());
 }
 
-// 真实阅读器复用独立的 Reader Core；设计预览使用本地模拟数据。
+// 正常入口使用 Reader Core；模拟预览使用独立的本地数据。
 for (const root of document.querySelectorAll<HTMLElement>('[data-reader]')) {
   if (root.hasAttribute('data-git-demo')) {
     mountGitDemo(root);

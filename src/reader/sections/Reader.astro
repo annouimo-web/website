@@ -20,7 +20,7 @@ const breadcrumb = [
 ---
 
 <div class="reader" data-reader data-git-demo={gitDemo ? '' : undefined}>
-  <!-- 顶栏：复用公共 Topbar 和 Select，追踪分支由 Git 面板管理。 -->
+  <!-- 顶栏复用网站的 Topbar 和 Select；追踪分支由 Git 面板管理。 -->
   <div class="reader-toolbar">
     <Topbar breadcrumb={breadcrumb} />
 
@@ -69,7 +69,6 @@ const breadcrumb = [
     </div>
   </div>
 
-  <!-- 工作区：工程结构、文件阅读与 Git 版本管理。 -->
   <div class="reader-workspace">
     <div class="reader-stage" data-stage>
       <Navigation />
@@ -79,7 +78,6 @@ const breadcrumb = [
     <GitPanel demo={gitDemo} />
   </div>
 
-  <!-- 状态栏：阅读版本、比较状态与操作反馈。 -->
   <footer class="reader-status meta">
     <span data-status>正在载入公开仓库…</span>
     {gitDemo ? (
@@ -90,7 +88,6 @@ const breadcrumb = [
     <span data-notice role="status"></span>
   </footer>
 
-  <!-- 路径搜索与设置共用同一个原生对话框。 -->
   <dialog data-panel aria-labelledby="reader-panel-title">
     <header>
       <h2 id="reader-panel-title"></h2>

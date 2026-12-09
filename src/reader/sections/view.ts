@@ -12,6 +12,8 @@ type Actions = {
   browseRepository:(target:string)=>void; browseOwner:(target:string)=>void;
 };
 
+// 每次会话变化时更新顶栏、文件和目录；界面操作通过 actions 交给应用处理。
+// 窗口宽度变化只更新显示，不改变实际阅读版本。
 export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Actions){
  const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
  const stage=$('[data-stage]'),reading=$('[data-reading]'),file=$('[data-file]');
@@ -37,6 +39,8 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
  }
 
 
+ // 顶部显示当前仓库和阅读版本。只有多个候选时才显示选择框。
+ // GitHub 链接指向实际阅读的版本，删除项指向比较基准。
  function updateToolbar() {
   const {path,settings,owner,repo,tracked,snapshot,baseline,difference,busy}=s;
   const crumb = $('[data-breadcrumb]');
@@ -76,6 +80,8 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
  }
 
 
+ // 只有仓库、提交、文件、正文模式或比较基准改变时才重新读取文件。
+ // 换行和全屏仅更新显示，页内锚点可直接滚动到对应标题。
  function drawFile() {
   const {repo,snapshot,baseline,difference,changes,full,source,wrap,anchor}=s;
   const node = current();

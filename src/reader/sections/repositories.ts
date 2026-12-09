@@ -1,14 +1,14 @@
 import { GitHubError, type Snapshot } from '@annouimo-web/reader';
 import type { ReadingSession, Active } from './session';
 
-/** 切换仓库优先恢复上次阅读位置，而不是强制打开最新版本。
- * 只有固定快照读取成功，且仍是最新操作，才替换当前仓库。 */
+// 切换仓库优先恢复上次阅读的分支、提交和路径；没有记录时打开默认分支。
+// Website 特例优先使用 dev。只有旧提交已不存在（404）时才回退到分支最新提交，
+// 临时网络错误不会悄悄改变阅读版本。
 export async function browseRepository(s:ReadingSession,target:string,active:Active) {
   const available=await s.core.listBranches(target);
   if(!active())return;
   const saved=s.rememberedPosition(target);
   const defaultBranch=s.repos.find(item=>item.fullName===target)?.defaultBranch;
-  // Website 的开发版本优先，其余仓库使用自己的默认分支。
   const branch=available.find(item=>item.name===saved?.branch)
     ??available.find(item=>item.name===(target==='annouimo-web/website'?'dev':defaultBranch))
     ??available.find(item=>item.name===defaultBranch)??available[0];
@@ -19,7 +19,6 @@ export async function browseRepository(s:ReadingSession,target:string,active:Act
   let next:Snapshot;
   try{next=await s.core.open(target,saved?.branch===branch.name?saved.commit:branch.commit);}
   catch(error){
-    // 旧提交失效才回退 HEAD，暂时网络错误不悄悄切换版本。
     if(!(error instanceof GitHubError)||error.status!==404||!saved||saved.commit===branch.commit)throw error;
     next=await s.core.open(target,branch.commit);
   }
@@ -28,8 +27,9 @@ export async function browseRepository(s:ReadingSession,target:string,active:Act
   s.installSnapshot(next,branch.name,branch.commit,saved?.path??'');
 }
 
-/** 关注账户只发现公开仓库，不扫描文件和历史。刷新时如果原仓库消失，
- * 额外验证公开性；确认访问撤销后不继续使用旧缓存。 */
+// 关注账户时只读取公开仓库列表，不扫描文件和提交历史。
+// 刷新后如果原仓库从列表中消失，再检查它是否仍可公开访问。
+// 优先保留当前仓库，其次恢复该账户上次访问的仓库。
 export async function browseOwner(s:ReadingSession,target:string,active:Active,refresh=false) {
   const items=await s.core.listRepositories(target,refresh);
   if(!active())return;

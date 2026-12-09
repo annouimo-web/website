@@ -22,7 +22,8 @@ type Host = {
   refresh:()=>void;
 };
 
-/** UI selection and pagination belong to the panel; snapshots and comparison belong to the reader. */
+// 面板只负责选中提交、加载历史和显示操作状态；实际阅读版本由会话管理。
+// 选中提交不等于切换版本，切换仓库时清空旧历史。
 export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
   const panel=$('[data-git-panel]'), toggle=$<HTMLButtonElement>('[data-git-toggle]');
@@ -87,6 +88,8 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
     else graph.replaceChildren();
     signature=next;
   }
+  // 面板打开时才读取提交历史；每个起始提交独立记住下一页，按 SHA 去重。
+  // 当前阅读提交不在已加载历史中时，再单独补取；切换仓库后丢弃旧请求的结果。
   async function load(active:Active,more=false){
     const state=host.state();reset(state);
     if(panel.hidden||!state.current)return;

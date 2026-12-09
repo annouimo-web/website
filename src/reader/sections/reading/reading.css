@@ -5,19 +5,14 @@
 .reader-reading-head .meta{font-size:11px}
 .reader-reading-actions{flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .reader-file{flex:1;min-height:0;overflow:auto;padding:18px 22px}
-/* 注释阅读接近普通文档，不呈现为一组折叠控件。
-   保留原始段落及缩进，展开代码自然插入正文；仅在交互时显示轻量反馈。
-   比较时新增、删除注释采用低饱和度差异提示；
-   注释未变而源码有变更时以细线提示，不添加重复说明文字。 */
+/* 注释像普通正文，点击后在下方展开代码；平时不显示折叠控件。 */
 .reader-file .reader-prose{max-width:var(--ann-reading-width);margin-inline:auto;font-size:var(--ann-body-size);line-height:var(--ann-body-leading);overflow-wrap:anywhere}
 .reader-file img{max-width:100%;height:auto}
 .reader-file .reader-code{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
 .reader-code pre{margin:0;overflow:visible;white-space:pre;padding:12px;border-radius:4px}
 .reader-code pre code{font:inherit}
 .reader-file.is-wrapped pre,.reader-file.is-wrapped pre code{white-space:pre-wrap;overflow-wrap:anywhere}
-/* 比较视图沿用普通源码的字体及语法配色。
-   增删通过行首 + / − 与适合明暗主题的柔和背景表达，不覆盖语法颜色；
-   未修改行与普通源码一致。 */
+/* 增删用柔和的背景和行首标记提示，保留代码原有的语法颜色。注释未变而代码有变化时，用细线提醒。 */
 .reader-diff{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0}
 .reader-diff,.reader-file pre.reader-code{white-space:pre}
 .reader-review-line{display:inline}

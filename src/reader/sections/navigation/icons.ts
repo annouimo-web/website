@@ -1,7 +1,6 @@
 import type { Node } from './model';
 
-// Small monochrome symbols share the existing 16px navigation grid.
-// Only fixed, local SVG markup is used; repository names never enter the markup.
+// 根据文件类型选择内置的单色 SVG 图标，不把仓库提供的文字拼入 SVG。
 const svg = (body: string) => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
 const page = '<path d="M3.5 1.5h5.8l3.2 3.2v9.8h-9zM9.3 1.5v3.2h3.2"/>';
 const folder = '<path d="M1.5 4h5l2 2h6v7H1.5z"/>';

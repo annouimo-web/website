@@ -4,13 +4,8 @@ import { mountGitPanel } from './panel';
 
 type Run = (work:(active:Active)=>Promise<void>)=>Promise<void>;
 
-/**
- * Git 操作的业务边界：
- * - 追踪分支只决定更新来源，阅读提交独立固定。
- * - 保存基准是本地行为；临时比较不改变保存的基准。
- * - 比较始终持有两个固定快照，关闭面板不退出比较。
- * 历史分页、选中行与 SVG 属于面板实现，不属于阅读状态。
- */
+// 追踪分支只决定从哪里检查更新，不会自动切换阅读提交。
+// 保存基准只修改本地设置，临时比较不改变它；比较使用两个固定版本，关闭面板也不会退出比较。
 export function mountGit(root:HTMLElement, s:ReadingSession, run:Run, render:()=>void, notice:(message:string)=>void) {
   function endComparison() {
     if(!s.snapshot||s.busy)return;
@@ -28,8 +23,7 @@ export function mountGit(root:HTMLElement, s:ReadingSession, run:Run, render:()=
     });
   }
 
-  // 首次打开只读取追踪分支和默认分支的近期历史；相同 SHA 去重。
-  // 如当前阅读提交不在其中，面板按需补取，不全量扫描仓库。
+  // 历史从追踪分支和默认分支的最新提交开始读取，相同 SHA 只读一次。
   const historyHeads=()=>[...new Set([s.tip,s.branches.find(b=>
     b.name===s.repos.find(item=>item.fullName===s.repo)?.defaultBranch)?.commit].filter((sha):sha is string=>!!sha))];
   const panel=mountGitPanel(root,s.core,{
@@ -37,7 +31,6 @@ export function mountGit(root:HTMLElement, s:ReadingSession, run:Run, render:()=
       historyHeads:historyHeads(),
       baseline:s.savedBaseline,comparison:s.baseline?.commit,compareKind:s.compareKind,totals:s.totals,busy:s.busy}),
     run,
-    // 仅改变追踪引用，不重新打开仓库或文件。
     track:name=>{
       const branch=s.branches.find(item=>item.name===name);
       if(!branch||s.busy)return;
@@ -53,7 +46,7 @@ export function mountGit(root:HTMLElement, s:ReadingSession, run:Run, render:()=
       delete s.settings.baselines[s.baselineKey];savePreferences(s.settings);render();
     },
     compare:startComparison,
-    // 显式刷新引用。发现新版本只提示，由人决定何时阅读。
+    // 检查更新只提示新版本，由人决定何时切换。
     check:()=>void run(async active=>{
       const latest=await s.core.resolveBranch(s.repo,s.tracked);
       if(!active())return;

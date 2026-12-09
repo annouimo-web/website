@@ -1,5 +1,7 @@
 import { GitHubError } from '@annouimo-web/reader';
 
+// 用 localStorage 保存关注、隐藏的仓库、比较基准及最近阅读位置。
+// 无法使用本地存储时仍可阅读；不把阅读设置混入 Core 的缓存。
 export type Position = { repo: string; branch: string; commit: string; path: string };
 type Preferences = { owners: string[]; hidden: string[]; archived: boolean; baselines: Record<string, string>; lastReading?: Position };
 const key = 'annouimo.reader.preferences.v1';
@@ -12,7 +14,7 @@ export function loadPreferences(): Preferences {
 
 export function savePreferences(preferences: Preferences) {
   try { localStorage.setItem(key, JSON.stringify(preferences)); }
-  catch { /* Reading remains available when persistent settings are disabled. */ }
+  catch {}
 }
 
 export function errorMessage(error: unknown) {

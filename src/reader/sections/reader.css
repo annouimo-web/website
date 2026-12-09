@@ -1,3 +1,4 @@
+/* 整体布局、顶栏、弹窗及共享颜色。导航和文件阅读的独立样式在对应目录中。 */
 .reader{--column:220px;--tree:280px;--reading:700px;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;font-size:14px;line-height:1.5}
 .reader [hidden]{display:none!important}
 .reader-toolbar{flex:none;min-height:60px;padding:4px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;border-bottom:1px solid var(--ann-border)}

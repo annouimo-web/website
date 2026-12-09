@@ -7,7 +7,8 @@ export type GraphRow = {
 };
 export type GraphLayout = { rows: GraphRow[]; lanes: number };
 
-/** Topological order, then date among independent commits. Never infer parents from dates. */
+// 提交图按真实父子关系排列，子提交必须在父提交之前。
+// 只有互不依赖的提交才按日期排序，不通过时间猜测父子关系。
 export function layoutGraph(input: readonly Commit[]): GraphLayout {
   const commits = new Map(input.map(commit => [commit.sha, commit]));
   const children = new Map([...commits.keys()].map(sha => [sha, 0]));
@@ -33,8 +34,8 @@ export function layoutGraph(input: readonly Commit[]): GraphLayout {
   }
   if (sorted.length !== commits.size) throw new Error('Invalid commit graph: cycle');
 
-  // Each active lane points to a particular unrendered parent SHA, not a branch name.
-  // A missing parent is a dashed boundary edge, never a fabricated commit.
+  // 每条尚未结束的线对应一个等待绘制的父提交 SHA，而不是分支名。
+  // 父提交尚未加载时只保留虚线边界，不虚构提交。
   const active: (string | undefined)[] = [];
   const rows: GraphRow[] = [];
   let lanes = 1;

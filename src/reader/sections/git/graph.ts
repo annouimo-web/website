@@ -13,6 +13,9 @@ function svgElement(name:string,attrs:Record<string,string|number>){
 }
 const short=(sha:string)=>sha.slice(0,7);
 
+// 根据 graph-layout 的计算结果绘制 SVG 连线，提交文字使用 HTML 按钮。
+// 阅读中的提交用实心圆，基准用外圈；选中状态不改变实际阅读版本。
+// 重绘后恢复滚动位置及原先的焦点。
 export function renderCommitGraph(container:HTMLElement, commits:readonly Commit[], branches:readonly Branch[],
   state:{selected:string;reading:string;baseline?:string}, select:(sha:string)=>void) {
   const {rows,lanes}=layoutGraph(commits);
