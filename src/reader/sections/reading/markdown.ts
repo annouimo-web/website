@@ -1,5 +1,5 @@
-// 浏览器运行时使用 Markdown-it + KaTeX；代码围栏先生成转义后的纯文本，
-// 由 FileView 异步使用与源码相同的 Shiki 高亮器。
+// 浏览器运行时使用 Markdown-it + KaTeX 与现有代码高亮模块。
+// 代码围栏先生成转义后的纯文本，由 FileView 异步使用与源码相同的 Shiki 高亮器。
 // 没有复用 shared 的 Astro/remark/rehype 构建期处理链，因此目前不具备
 // shared 的 callout 转换和表格滚动包装；两套处理链是否必要仍待评估。
 import MarkdownIt from 'markdown-it';

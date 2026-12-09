@@ -1,5 +1,5 @@
-/* Astro 构建期使用 astro-code，Reader 运行时使用 shiki。
-   两者共用主题变量和网站背景；明暗模式随 color-scheme 自动切换。 */
+/* Shiki emits both token colors. CSS color-scheme follows the manual theme. */
+/* Astro 构建期使用 astro-code，Reader 运行时使用 shiki，两者共用主题变量和网站背景。 */
 pre:is(.astro-code, .shiki) { background: var(--ann-hover) !important; }
 pre:is(.astro-code, .shiki), pre:is(.astro-code, .shiki) span {
   color: light-dark(var(--ann-code-light, var(--shiki-light, var(--ann-text))), var(--ann-code-dark, var(--shiki-dark, var(--ann-text))));
@@ -7,7 +7,7 @@ pre:is(.astro-code, .shiki), pre:is(.astro-code, .shiki) span {
   font-weight: var(--shiki-light-font-weight, normal);
   text-decoration: var(--shiki-light-text-decoration, none);
 }
-/* 保留公共 GitHub 主题对暖色背景的对比度校准。 */
+/* Calibrate the actual GitHub Light token colors against the warm background. */
 pre:is(.astro-code, .shiki) span[style*="--shiki-light:#6a737d" i],
 pre:is(.astro-code, .shiki) span[style*="--shiki-light: #6a737d" i],
 pre:is(.astro-code, .shiki) span[style*="--shiki-light:#6e7781" i],

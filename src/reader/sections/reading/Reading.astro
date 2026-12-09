@@ -1,7 +1,8 @@
 ---
+// 改用 shared 的高亮配色样式，移除 Highlight.js 主题引用。
 // 复用公共正文样式，不复用 Article 组件的文章标题、目录等结构。
 import '../../../shared/design/content/agents/prose.css';
-// 正文样式已引入 shared 的 Shiki 配色；数学公式与公开站共用 KaTeX 样式。
+// 数学公式与公开站共用 KaTeX 样式。
 import 'katex/dist/katex.min.css';
 ---
 <!-- 文件阅读区默认隐藏；文件名、路径/大小及操作状态由上层阅读会话更新。 -->

@@ -54,7 +54,8 @@ export class FileView {
       }
 
       // 普通阅读按类型呈现：图片用临时 URL；Markdown 渲染后可定位标题；
-      // 源码先显示纯文本，再按扩展名异步高亮；不支持或失败时仍保留原文。
+      // 源码按扩展名尝试高亮，不支持时显示纯文本。
+      // 先显示原文，再异步着色；高亮失败时保留原文。
       this.element.replaceChildren();
       if (content.kind === 'image') {
         const img = document.createElement('img');

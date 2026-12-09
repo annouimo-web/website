@@ -1,6 +1,10 @@
-// Reader 运行时使用 Shiki Core；主题配置与公开站共享。
-// 采用 JavaScript 正则引擎，不下载 WebAssembly；语法定义沿用 Shiki，
-// Astro 使用原生混合语言定义，不自行解析前置脚本。
+// 迁移至 Shiki，移除 Highlight.js。
+// Reader 在浏览器运行时完成高亮，使用 shared 的主题配置与配色样式；
+// 运行时高亮器仍归 Reader 所有，不预建公共运行时高亮服务。
+// 使用 Shiki 原生 Astro 语言定义，覆盖前置脚本及模板中的混合语法。
+// 控制浏览器端加载及计算成本，仅加载实际需要的语言；
+// 高亮失败或不支持的语言仍可按纯文本阅读。
+// 具体使用 Shiki Core 与 JavaScript 正则引擎，不下载 WebAssembly。
 import { codeThemes } from '../../../shared/highlight/themes.mjs';
 
 // 仅打包这些入口及其语法依赖；首次遇到相应语言才加载，不自动猜测语言。
