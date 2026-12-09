@@ -62,9 +62,9 @@ export async function localGallery({ browserDemo = false } = {}) {
   const audience = 'local-gallery-test';
   const { privateKey, publicKey } = await generateKeyPair('RS256');
   const jwk = { ...await exportJWK(publicKey), kid:'fixture', alg:'RS256', use:'sig' };
-  const sign = ({ email = 'editor@example.test', aud = audience, iss = issuer, exp = '5m' } = {}) =>
+  const sign = ({ email = 'editor@example.test', aud = audience, iss = issuer, exp = '5m', iat = Math.floor(Date.now() / 1000) } = {}) =>
     new SignJWT({ email }).setProtectedHeader({ alg:'RS256', kid:'fixture' }).setIssuer(iss)
-      .setAudience(aud).setSubject('test-editor').setIssuedAt().setExpirationTime(exp).sign(privateKey);
+      .setAudience(aud).setSubject('test-editor').setIssuedAt(iat).setExpirationTime(exp).sign(privateKey);
   const token = await sign();
   const pub = await listen(), admin = await listen();
   const compatibilityDate = '2026-12-09';

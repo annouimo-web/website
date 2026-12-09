@@ -29,7 +29,7 @@ export async function isAdmin(request: Request, env: AccessEnv) {
       audience: env.ACCESS_AUDIENCE,
       algorithms: ['RS256'],
       requiredClaims: ['exp', 'iat', 'sub', 'email'],
-      maxTokenAge: '24h',
+      // Access controls session duration; JWT expiry is still enforced.
     });
     const allowed = env.ACCESS_EMAILS.split(',').map(value => value.trim().toLowerCase()).filter(Boolean);
     return typeof payload.email === 'string' && payload.sub !== '' && allowed.includes(payload.email.toLowerCase());

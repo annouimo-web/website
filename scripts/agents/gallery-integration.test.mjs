@@ -73,6 +73,12 @@ test('Browser → Website Workers → Gallery RPC → 隔离 D1 / 模拟 GitHub'
       assert.equal((await fetchAdmin(endpoint+'overview',jwt)).status,403);
     }
     assert.equal((await adminWorker.fetch('http://wrong-host.test/gallery/',{headers:{'Cf-Access-Jwt-Assertion':token}})).status,403);
+    // A valid Access session issued more than 24 hours ago remains usable until exp.
+    const iat = Math.floor(Date.now() / 1000) - 2 * 86400;
+    const longSession = await sign({ iat, exp: '5m' });
+    assert.equal((await fetchAdmin(endpoint+'overview',longSession)).status,200);
+    const expiredSession = await sign({ iat, exp: Math.floor(Date.now() / 1000) - 1 });
+    assert.equal((await fetchAdmin(endpoint+'overview',expiredSession)).status,403);
     const authorized = await fetchAdmin('/gallery/',token);
     assert.equal(authorized.status,200);
     assert.match(authorized.headers.get('cache-control'),/no-store/);

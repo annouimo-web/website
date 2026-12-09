@@ -30,7 +30,7 @@ npm run dev:gallery
 | [管理配置](../../wrangler.admin.jsonc) | `dist/admin` | `GALLERY_ADMIN → GalleryAdmin`，经显式 API 获取总览、执行日常操作与维护 |
 | GitHub Pages | `dist/preview` | 静态模拟。产物不包含可调用真实服务的 Gallery 地址 |
 
-管理 Worker 先验证 Access JWT 的 RS256 签名、签发方、应用 audience、有效期、主体和邮件授权，再处理全部页面、资产及 API。设置 `ADMIN_ORIGIN` 为获准的 HTTPS 管理域，`ACCESS_ISSUER` 为组织的 Cloudflare Access team origin，`ACCESS_AUDIENCE` 为应用标识，`ACCESS_EMAILS` 为逗号分隔的授权邮箱。Access 策略也须限制对应身份。管理端响应使用 `no-store`。写入要求 POST、同源 Origin、JSON 和自定义请求头。配置关闭 `workers.dev` 和 Worker preview URL。
+管理 Worker 先验证 Access JWT 的 RS256 签名、签发方、应用 audience、有效期、主体和邮件授权，再处理全部页面、资产及 API。设置 `ADMIN_ORIGIN` 为获准的 HTTPS 管理域，`ACCESS_ISSUER` 为组织的 Cloudflare Access team origin，`ACCESS_AUDIENCE` 为应用标识，`ACCESS_EMAILS` 为逗号分隔的授权邮箱。Access 策略也须限制对应身份。会话时长由 Access 应用统一决定，Worker 不再额外限制 JWT 签发后的最长时间，仍校验 JWT 的有效期。管理端响应使用 `no-store`。写入要求 POST、同源 Origin、JSON 和自定义请求头。配置关闭 `workers.dev` 和 Worker preview URL。
 
 Gallery 的 `getOverview()` 在单个 D1 批次读取管理视图。维护预览仅返回实际差异及为差异解释所需的名称和经历标识。确认使用原方案和签名。前后备份链接使用 Gallery 返回的仓库名和提交哈希。写入状态未知、写后核验失败和后备份失败分别显示，独立重试只调用备份入口。
 
