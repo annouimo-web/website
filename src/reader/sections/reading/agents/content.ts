@@ -1,36 +1,6 @@
 import { resolvePath, type Snapshot } from '@annouimo-web/reader';
-import { readContent, githubUrl, extension, imageTypes, type Comparison } from '../reading';
-import MarkdownIt from 'markdown-it';
-import { katex } from '@mdit/plugin-katex';
-import { diffLines } from 'diff';
-import highlight from 'highlight.js/lib/core';
-import javascript from 'highlight.js/lib/languages/javascript';
-import typescript from 'highlight.js/lib/languages/typescript';
-import xml from 'highlight.js/lib/languages/xml';
-import css from 'highlight.js/lib/languages/css';
-import python from 'highlight.js/lib/languages/python';
-import json from 'highlight.js/lib/languages/json';
-import bash from 'highlight.js/lib/languages/bash';
-import markdownLanguage from 'highlight.js/lib/languages/markdown';
-
-const languages = { javascript, typescript, xml, css, python, json, bash, markdown: markdownLanguage };
-for (const [name, language] of Object.entries(languages)) highlight.registerLanguage(name, language);
-
-const languageFor: Record<string, string> = { js:'javascript',mjs:'javascript',cjs:'javascript',ts:'typescript',tsx:'typescript',jsx:'javascript',astro:'xml',html:'xml',py:'python',sh:'bash',md:'markdown' };
-const highlightText = (text: string, language: string) =>
-  text.length < 100_000 && highlight.getLanguage(language)
-    ? highlight.highlight(text, { language, ignoreIllegals: true }).value
-    : '';
-const markdown = new MarkdownIt({ html: false, highlight: highlightText })
-  .use(katex, { trust: false, throwOnError: false, strict: 'ignore', maxExpand: 500, maxSize: 20 });
-
-// Give the browser no image URL until we have read bytes from the fixed snapshot.
-markdown.renderer.rules.image = (tokens, index, options, env, renderer) => {
-  const token = tokens[index];
-  const path = String(token.attrGet('src') ?? '');
-  const alt = renderer.renderInlineAsText(token.children ?? [], options, env);
-  return '<img data-resource="' + markdown.utils.escapeHtml(path) + '" alt="' + markdown.utils.escapeHtml(alt) + '">';
-};
+import { readContent, githubUrl, extension, imageTypes, markdown, compareLines, imageLoadMargin, type Comparison } from '../reading';
+import { highlightText, languageFor } from '../highlight';
 
 export class FileView {
   private generation = 0;
@@ -58,8 +28,7 @@ export class FileView {
       if(generation!==this.generation)return;
       if(content.kind==='diff'){
         const {before,after}=content;
-        const parts = diffLines(before, after, { timeout: 250 });
-        if (!parts) throw new Error('差异过大');
+        const parts = compareLines(before, after);
         const pre = document.createElement('pre');
         pre.className = 'reader-diff';
         for (const part of parts) {
@@ -130,6 +99,13 @@ export class FileView {
       for (let suffix = 1; this.headings.has(key); suffix++) key = slug + '-' + suffix;
       this.headings.set(key, heading);
     }
+    this.bindSnapshotLinks(prose, snapshot, path);
+    this.element.append(prose);
+    this.observeSnapshotImages(prose, snapshot, path, generation);
+  }
+
+  // 本地链接优先进入同一固定版本，外部链接在新窗口打开。
+  private bindSnapshotLinks(prose: HTMLElement, snapshot: Snapshot, path: string) {
     for (const link of prose.querySelectorAll('a')) {
       const href = link.getAttribute('href') ?? '';
       if (href.startsWith('#')) {
@@ -159,7 +135,10 @@ export class FileView {
             this.follow(target, fragment)) event.preventDefault();
       };
     }
-    this.element.append(prose);
+  }
+
+  // 只读取同一快照里的受支持图片；过期阅读操作不得替换当前图片。
+  private observeSnapshotImages(prose: HTMLElement, snapshot: Snapshot, path: string, generation: number) {
     const observer = new IntersectionObserver(items => {
       for (const { target, isIntersecting } of items) {
         if (!isIntersecting) continue;
@@ -172,7 +151,7 @@ export class FileView {
           if (generation === this.generation) this.setImage(target, bytes, mime);
         }).catch(() => {});
       }
-    }, { root: this.element, rootMargin: '150px' });
+    }, { root: this.element, rootMargin: imageLoadMargin });
     for (const img of prose.querySelectorAll('img[data-resource]')) observer.observe(img);
     this.imageObserver = observer;
   }
