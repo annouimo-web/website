@@ -130,5 +130,11 @@ jobs:
         run: |
           npm run build:public
           npm run build:admin
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("dist/admin/index.html").read_text()
+          assert 'href="/gallery/"' in html, "production admin must link to Gallery"
+          assert "管理应用尚未接入正式服务" not in html
+          PY
           npm run build:reader
           npm run build:workers
