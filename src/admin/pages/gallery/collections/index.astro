@@ -1,12 +1,11 @@
 ---
+import { galleryNavigation } from '../../../sections/gallery/navigation';
 import Page from '../../../../shared/design/layout/Page.astro';
-import Heading from '../../../../shared/design/layout/Heading.astro';
 export const prerender = true;
 if (process.env.WEBSITE_PAGES_PREVIEW !== '1' && !import.meta.env.DEV) return Astro.redirect(import.meta.env.BASE_URL);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Page home={{name:'管理端',href:base+'/'}} section={{name:'陈列室',href:base+'/gallery/'}} title="清单" noindex>
-  <Heading title="清单" />
+<Page {...galleryNavigation(base,'collections')} title="清单" titleInNavigation noindex>
   <ul class="publication-list">
     <li class="publication-entry"><a href={base+'/gallery/collections/example/'}>阅读清单示例</a></li>
   </ul>

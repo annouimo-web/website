@@ -4,8 +4,6 @@
 .gallery-preview { border-top:1px solid var(--ann-border); padding-top:1rem; margin-top:1.5rem; }
 .gallery-preview p { margin:.5rem 0 0; }
 
-.gallery-links { display:flex; gap:1.25rem; flex-wrap:wrap; }
-.gallery-links a { display:inline-flex; align-items:center; min-height:var(--ann-control-height); }
 
 .gallery-simple { display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; }
 .gallery-simple h2 { margin:0; font-size:1.1rem; overflow-wrap:anywhere; }

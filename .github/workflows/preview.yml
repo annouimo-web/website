@@ -89,13 +89,15 @@ jobs:
           assert re.search(r'<ann-select[^>]*id="library-type"', library)
           assert re.search(r'<ann-select[^>]*id="library-experience"', library)
           assert "<select" not in library
-          for page in (home, library, detail, collection):
+          for page in (home, library, detail, collection, directory):
               assert len(re.findall(r"<main\b", page)) == 1, "one shared main layout"
               assert "topbar-inner" in page and "管理端" in page
+              assert "topbar-breadcrumb" in page and 'aria-label="业务导航"' in page
           assert "/website/admin/gallery/library/" in home
           assert not (dist / "public/gallery/library/index.html").exists()
           public_gallery = (dist / "public/gallery/index.html").read_text()
           assert "data-public-gallery" in public_gallery and "work-index" in public_gallery
+          assert 'aria-label="业务导航"' not in public_gallery
           assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery
           assert "物理世界奇遇记" not in public_gallery and "月亮与六便士" not in public_gallery
           assert "科学革命的结构" in public_gallery and "海底两万里" in public_gallery

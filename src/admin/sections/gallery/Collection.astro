@@ -9,7 +9,6 @@ interface Props {
 const { title, headings } = Astro.props;
 ---
 <div class="gallery-collection" data-collection>
-  <p class="meta"><a href={import.meta.env.BASE_URL.replace(/\/$/, "") + "/gallery/collections/"}>‹ 返回清单目录</a></p>
   <p class="meta" data-collection-error role="alert"></p>
   <!-- 清单正文由 Astro 在构建时生成，作品事实与排版结构分离。 -->
   <Article {title} {headings}>

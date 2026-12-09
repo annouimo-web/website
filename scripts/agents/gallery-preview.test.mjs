@@ -25,6 +25,33 @@ try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
+  // 所有管理页面共享同一行顶栏；主入口以选中态表达，详情保留具体对象。
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    for(const [path,active] of [['','首页'],['library/','作品库'],['collections/','清单'],['collections/example/','清单'],['work/?id=demo-02',null]]){
+      await page.goto(base+'admin/gallery/'+path);
+      const nav=page.getByRole('navigation',{name:'业务导航'});
+      assert.deepEqual(await nav.getByRole('link').allTextContents(),['首页','作品库','清单']);
+      const geometry=await page.evaluate(()=>{
+        const crumbs=document.querySelector('.topbar-breadcrumb').getBoundingClientRect();
+        const nav=document.querySelector('.topbar-navigation').getBoundingClientRect();
+        const row=document.querySelector('.topbar-inner').getBoundingClientRect();
+        return {sameRow:Math.abs((crumbs.top+crumbs.bottom)/2-(nav.top+nav.bottom)/2)<2,
+          rightAligned:Math.abs(nav.right-row.right)<2, nonoverlap:crumbs.right<=nav.left+1};
+      });
+      assert.deepEqual(geometry,{sameRow:true,rightAligned:true,nonoverlap:true},'navigation at '+width+' '+path);
+      const selected=nav.locator('[aria-current]');
+      assert.equal(await selected.count(),active?1:0);
+      if(active) assert.equal(await selected.textContent(),active);
+      if(path.startsWith('work/')){
+        await page.waitForFunction(()=>document.querySelector('#gallery-object-crumb')?.textContent==='科学革命的结构');
+        assert.equal(await page.locator('#gallery-object-crumb').isVisible(),width>700);
+        assert.equal(await page.locator('[data-source-nav]').isVisible(),false);
+      }
+      if(!path||path==='library/'||path==='collections/') assert.equal(await page.locator('main > .navigation-title').count(),1);
+    }
+  }
+  await page.setViewportSize({width:390,height:844});
   await page.goto(base+'admin/gallery/');
   await page.locator('progress-control[data-work-id="demo-02"] [data-cells] button').first().waitFor();
   await page.getByRole('link',{name:'清单',exact:true}).click();

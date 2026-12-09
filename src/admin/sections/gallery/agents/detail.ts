@@ -15,7 +15,9 @@ export function mountWorkDetail(root: HTMLElement) {
   const fromCollection = params.get('from') === 'collection';
   const fromLibrary = params.get('from') === 'library';
   back.href = (root.dataset.base ?? '') + (fromCollection ? '/gallery/collections/example/' : fromLibrary ? '/gallery/library/' : '/gallery/');
-  back.textContent = fromCollection ? '‹ 返回清单' : fromLibrary ? '‹ 返回作品库' : '‹ 返回陈列室';
+  back.textContent = fromCollection ? '‹ 返回原清单' : fromLibrary ? '‹ 返回搜索结果' : '‹ 返回陈列室';
+  // 首页已有业务入口；只有保留具体来源及其筛选时才显示返回链接。
+  find('[data-source-nav]').hidden = !fromCollection && !fromLibrary;
   // 直接访问时仍有确定的返回地址；从清单进入时使用浏览器历史恢复滚动位置。
   if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === new URL(back.href).pathname && history.length > 1) back.onclick = event => {
     event.preventDefault(); history.back();
@@ -33,6 +35,8 @@ export function mountWorkDetail(root: HTMLElement) {
   const content = find('[data-content]');
   const title = find('#work-title');
   title.textContent = work.title;
+  const crumb = document.getElementById('gallery-object-crumb');
+  if (crumb) crumb.textContent = work.title;
   document.title = work.title + ' · 陈列室';
   find('[data-meta]').textContent = [work.type, work.creator, work.year].filter(x => x !== null).join(' · ');
   content.hidden = false;

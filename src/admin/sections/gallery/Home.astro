@@ -1,5 +1,4 @@
 ---
-import Heading from '../../../shared/design/layout/Heading.astro';
 import ProgressControl from './ProgressControl.astro';
 import '../../../shared/design/controls/controls.css';
 import './agents/home.css';
@@ -7,18 +6,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const previewBase = base.replace(/\/admin$/, '');
 ---
 <div class="gallery-home" data-gallery-home data-base={base}>
-  <Heading title="陈列室">
-    <nav slot="actions" class="meta gallery-links" aria-label="陈列室功能">
-      <a href={base + '/gallery/library/'}>作品库</a>
-      <a href={base + '/gallery/collections/'}>清单</a>
-      {process.env.WEBSITE_PAGES_PREVIEW === '1' && <a href={previewBase + '/public/gallery/'}>公开陈列室</a>}
-    </nav>
-  </Heading>
   <section data-home-works aria-label="当前关注"></section>
   <p class="meta" data-home-empty hidden>首页暂无作品。可从作品库或清单加入。</p>
   <p class="meta" data-home-error role="alert"></p>
   <footer class="gallery-preview meta">
-    <p>模拟数据保存在当前浏览器，不连接生产服务。</p>
+    <p>模拟数据保存在当前浏览器，不连接生产服务。{process.env.WEBSITE_PAGES_PREVIEW === '1' && <> · <a href={previewBase + '/public/gallery/'}>公开陈列室</a></>}</p>
     <button type="button" data-reset>重置模拟记录</button>
   </footer>
   <template data-progress-template>

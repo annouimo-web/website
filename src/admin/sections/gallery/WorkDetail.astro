@@ -6,7 +6,7 @@ import './agents/progress-bar.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <div class="gallery-detail" data-work-detail data-base={base}>
-  <nav class="meta detail-back"><a data-back href={base + '/gallery/'}>‹ 返回陈列室</a></nav>
+  <nav class="meta detail-back" aria-label="返回来源" data-source-nav hidden><a data-back href={base + '/gallery/'}>‹ 返回陈列室</a></nav>
   <p data-error hidden role="alert"></p>
   <div data-content hidden>
     <Heading title="作品详情" titleId="work-title">

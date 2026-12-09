@@ -1,12 +1,10 @@
 ---
-import Heading from '../../../shared/design/layout/Heading.astro';
 import Select from '../../../shared/design/controls/Select.astro';
 import '../../../shared/design/controls/controls.css';
 import './agents/library.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <div class="gallery-library" data-library data-base={base}>
-  <Heading title="作品库" />
   <!-- 仅供查找作品；收录与批量维护交给 AI，不在此建设编辑功能。 -->
   <div class="library-filters">
     <input type="search" data-search aria-label="搜索作品" placeholder="搜索作品名称、创作者" />

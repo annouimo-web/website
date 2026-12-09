@@ -1,35 +1,52 @@
 ---
 import Site from './Site.astro';
 import Mark from '../mark.svg';
+interface BreadcrumbItem { name: string; href?: string; id?: string; collapse?: boolean; }
+interface NavigationItem { name: string; href: string; current?: 'page' | 'location'; }
 interface Props {
   home?: { name: string; href: string };
   section?: { name: string; href: string };
+  breadcrumb?: BreadcrumbItem[];
+  navigation?: NavigationItem[];
+  titleInNavigation?: boolean;
   title?: string;
   sectionIndex?: boolean;
   wide?: boolean;
   noindex?: boolean;
 }
 const defaultHome = { name: 'Annouimo', href: import.meta.env.BASE_URL.replace(/\/$/, '') + '/' };
-// 公开站和管理端只传入不同导航数据。
-const { home = defaultHome, section, title = section?.name ?? home.name, sectionIndex = false, wide = false, noindex = false } = Astro.props;
+// 旧的公开页面调用保持不变；需要业务导航的页面显式传入位置和功能。
+const { home = defaultHome, section, breadcrumb, navigation = [], title = section?.name ?? home.name, sectionIndex = false, wide = false, noindex = false, titleInNavigation = false } = Astro.props;
+const trail: BreadcrumbItem[] = breadcrumb ?? [
+  { name: home.name, href: home.href },
+  ...(section ? [{ name: section.name, href: sectionIndex ? undefined : section.href }] : []),
+];
+const hasNavigation = navigation.length > 0;
 ---
 <Site title={`${title} · Annouimo`} {noindex}>
   <a class="skip-link" href="#main">跳至正文</a>
   <header class="topbar">
-    <nav class="topbar-inner" aria-label="当前位置">
-      <a class="topbar-home" href={home.href} aria-current={!section ? "page" : undefined}>
-        <Mark width={24} height={24} aria-hidden="true" />
-        <span>{home.name}</span>
-      </a>
-      {section && <>
-      <svg class="topbar-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      {sectionIndex
-        ? <span class="topbar-section" aria-current="page">{section.name}</span>
-        : <a class="topbar-section" href={section.href}>{section.name}</a>}
-      </>}
-    </nav>
+    <div class:list={['topbar-inner', { 'has-navigation': hasNavigation }]}>
+      <nav class="topbar-breadcrumb" aria-label="当前位置">
+        {trail.map((item, i) => {
+          const last = i === trail.length - 1;
+          const current = last && !navigation.some(entry => entry.current === 'page' || entry.current === 'location');
+          return <div class:list={['topbar-crumb', { 'topbar-optional': item.collapse }]}>
+            {i > 0 && <svg class="topbar-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+            {item.href ? <a class={i === 0 ? 'topbar-home' : 'topbar-section'} href={item.href} aria-label={i === 0 ? item.name : undefined} aria-current={current ? 'page' : undefined}>
+              {i === 0 && <Mark width={24} height={24} aria-hidden="true" />}
+              <span id={item.id}>{item.name}</span>
+            </a> : <span class="topbar-section" aria-current={last ? 'page' : undefined}><span id={item.id}>{item.name}</span></span>}
+          </div>;
+        })}
+      </nav>
+      {hasNavigation && <nav class="topbar-navigation" aria-label="业务导航">
+        {navigation.map(item => <a href={item.href} aria-current={item.current}>{item.name}</a>)}
+      </nav>}
+    </div>
   </header>
   <main id="main" class:list={['page-main', wide ? 'page-width' : 'reading-width']}>
+    {titleInNavigation && <h1 class="navigation-title">{title}</h1>}
     <slot />
   </main>
   {Astro.slots.has('footer') && <footer class:list={['page-footer', wide ? 'page-width' : 'reading-width']}><slot name="footer" /></footer>}
@@ -43,17 +60,36 @@ const { home = defaultHome, section, title = section?.name ?? home.name, section
     display: flex;
     align-items: center;
     gap: .45rem;
-    flex-wrap: wrap;
     padding-block: 6px;
     font-size: .9rem;
     line-height: 1.4;
   }
-  .topbar-home, .topbar-section { display: inline-flex; align-items: center; min-height: var(--ann-control-height); gap: .5rem; color: var(--ann-text); text-decoration: none; }
+  .topbar-breadcrumb { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; min-width:0; }
+  .topbar-crumb { display:flex; align-items:center; gap:.45rem; min-width:0; }
+  .topbar-home, .topbar-section { display: inline-flex; align-items: center; min-height: var(--ann-control-height); gap: .5rem; color: var(--ann-text); text-decoration: none; min-width:0; }
   .topbar-home { color: var(--ann-muted); }
   .topbar-home svg, .topbar-chevron { flex: none; }
   .topbar-chevron { color: var(--ann-muted); }
   .topbar-section { font-weight: 600; }
+  .topbar-section > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .topbar a:hover { color: var(--ann-accent); text-decoration: underline; }
+  .has-navigation .topbar-breadcrumb { flex:1; flex-wrap:nowrap; overflow:hidden; }
+  .has-navigation .topbar-crumb:first-child { flex:none; }
+  .topbar-navigation { display:flex; align-items:center; gap:1.25rem; margin-inline-start:auto; flex:none; }
+  .topbar-navigation a { display:inline-flex; align-items:center; min-height:var(--ann-control-height); color:var(--ann-muted); white-space:nowrap; text-decoration:none; }
+  .topbar-navigation a[aria-current] { color:var(--ann-text); font-weight:600; text-decoration:underline; text-underline-offset:.35em; }
+  /* 窄屏优先保留高频入口；具体对象名称在正文标题中已有表达。 */
+  @media(max-width: 700px) {
+    .has-navigation .topbar-optional { display:none; }
+    .has-navigation .topbar-home > span { display:none; }
+    .topbar-navigation { gap:.8rem; }
+  }
+  @media(max-width: 360px) {
+    .has-navigation { gap:.3rem; }
+    .has-navigation .topbar-breadcrumb, .has-navigation .topbar-crumb { gap:.2rem; }
+    .topbar-navigation { gap:.5rem; }
+  }
+  .navigation-title { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .page-main { padding-block: var(--ann-space-section) 3rem; }
   .page-width { width: min(100% - clamp(40px, 8vw, 48px), var(--ann-page-width)); margin-inline: auto; }
   .page-footer { border-top: 1px solid var(--ann-border); padding-block: var(--ann-space-content) 2rem; font-size: var(--ann-meta-size); color: var(--ann-muted); }
