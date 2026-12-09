@@ -21,7 +21,7 @@
 ## 切换前
 
 1. 构建成功后打开新 Worker 的 workers.dev 地址，检查主页、写作归档及正文、软件和研究占位、陈列室旧站外链、/writing/index.xml、/build-info.json。RSS 的正式 URL 固定使用 www.annouimo.com。
-2. 确认 build-info 的 website SHA 对应 main，writing SHA 对应此次构建所取内容；不得出现 /website/ 的 GitHub Pages 前缀，/design/ 仅在预览构建中存在。
+2. 确认 build-info 的 website SHA 对应 main，writing SHA 对应此次构建所取内容；不得出现 /website/ 或 /public/ 的预览前缀；预览入口、/design/ 及管理端预览不得进入公开生产产物。
 3. 在控制台将 www.annouimo.com 的 Custom Domain 从 annouimo-home 转移至 annouimo-website。保持原根域名跳转至 www，其他子域名不动；若失败则恢复原绑定。先不要删除旧 Worker。
 4. 正式域名验证后，再决定是否关闭 workers.dev 入口。后续 main 更新触发正式构建；writing 提交本身不触发，可在 Cloudflare 控制台重建。未来按需添加 Deploy Hook 与 admin。
 

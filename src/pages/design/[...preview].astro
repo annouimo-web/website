@@ -2,9 +2,9 @@
 import Site from '../../shared/design/Site.astro';
 import Preview from '../../shared/design/Preview.astro';
 
-// 仅在预览构建或本地开发中生成设计审核页。
+// 本地普通开发仍可访问设计审核页；Pages 入口构建另有独立路由。
 export function getStaticPaths() {
-  return process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV
+  return import.meta.env.DEV && process.env.WEBSITE_PAGES_PREVIEW !== '1'
     ? [{ params: { preview: undefined } }]
     : [];
 }

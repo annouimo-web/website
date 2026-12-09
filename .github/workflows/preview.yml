@@ -3,20 +3,20 @@ name: Website preview
 on:
   push:
     branches: [dev]
+  pull_request:
+    branches: [dev]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: website-preview
+  group: website-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/dev' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -25,20 +25,20 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install writing importer dependencies
-        run: python -m pip install -r src/sections/writing/agents/requirements.txt
-      - name: Build static preview
-        env:
-          WEBSITE_PAGES_PREVIEW: '1'
+      - name: Install dependencies
         run: |
-          npm run build
+          npm ci --no-audit --no-fund
+          python -m pip install -r src/sections/writing/agents/requirements.txt
+      - name: Build static preview
+        run: |
+          WEBSITE_PAGES_PREVIEW=entry npm exec -- astro build
+          WEBSITE_PAGES_PREVIEW=1 npm run build
+          cp dist/public/build-info.json dist/build-info.json
           printf '%s\n' "$GITHUB_SHA" > dist/revision.txt
-      - name: Check generated writing and RSS
+      - name: Check entry, generated writing and RSS
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -47,22 +47,33 @@ jobs:
           from urllib.parse import urlsplit
           import os
           dist = Path("dist")
+          for route in ("", "public", "admin", "design", "public/writing"):
+              assert (dist / route / "index.html").is_file(), route
+          entry = (dist / "index.html").read_text()
+          for route in ("public", "admin", "design"):
+              assert f'href="/website/{route}/"' in entry, route
+          assert not (dist / "public/design/index.html").exists()
+          assert not (dist / "writing/index.html").exists()
           info = json.loads((dist / "build-info.json").read_text())
-          items = ET.parse(dist / "writing/index.xml").findall("./channel/item")
+          items = ET.parse(dist / "public/writing/index.xml").findall("./channel/item")
           assert len(items) == info["articles"] > 0
           for item in items:
               path = urlsplit(item.findtext("link")).path
-              assert path.startswith("/website/writing/")
+              assert path.startswith("/website/public/writing/")
               assert (dist / path.removeprefix("/website/") / "index.html").is_file(), path
           assert info["website"] == os.environ["GITHUB_SHA"]
-          print(f"Verified {len(items)} published routes, RSS and build info")
+          print(f"Verified preview entry, {len(items)} published routes, RSS and build info")
           PY
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/dev'
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/dev'
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages

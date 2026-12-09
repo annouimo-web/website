@@ -116,7 +116,7 @@ def main():
     parser = argparse.ArgumentParser(description="Import explicitly published writing for each build")
     parser.add_argument("--source", type=Path, help="Optional clean local Git checkout; default fetches writing/main")
     args = parser.parse_args()
-    prefix = "/website" if os.environ.get("WEBSITE_PAGES_PREVIEW") == "1" else ""
+    prefix = "/website/public" if os.environ.get("WEBSITE_PAGES_PREVIEW") == "1" else ""
     with tempfile.TemporaryDirectory(prefix="annouimo-writing-") as temp:
         if args.source:
             source = args.source.resolve(strict=True)
