@@ -163,6 +163,29 @@ try {
     await waitText('[data-status]', 'octocat');
 
     assert.deepEqual(errors, []);
+    // Preview route reuses Reader components and must not use the GitHub API.
+    const requestCount = requests.length;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + 'reader/git-preview/');
+    const git = page.locator('[data-git-panel]');
+    await git.waitFor();
+    await git.locator('[data-commit="d400001"]').click();
+    assert.match(await page.locator('[data-status]').textContent(), /d900001/);
+    await git.getByRole('button', {name:'阅读此版本', exact:true}).click();
+    assert.match(await page.locator('[data-status]').textContent(), /d400001/);
+    await git.locator('[data-commit="d900001"]').click();
+    await git.getByRole('button', {name:'阅读此版本', exact:true}).click();
+    await git.getByRole('button', {name:'比较基准与当前', exact:true}).click();
+    await git.getByRole('button', {name:'关闭 Git 面板'}).click();
+    await page.locator('[data-demo-exit]').waitFor();
+    await page.locator('[data-file] .reader-diff').waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', {name:'Git', exact:true}).click();
+    await git.waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await git.getByRole('button', {name:'关闭 Git 面板'}).click();
+    assert.equal(requests.length, requestCount);
+    assert.deepEqual(errors, []);
     console.log('Reader fixed snapshots, history, comparison, cache, safe rendering and narrow layout verified');
   }
 } finally {

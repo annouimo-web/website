@@ -2,7 +2,7 @@ import { getLevels, layout, type Node } from './model';
 
 import { iconKind, nodeIcon } from './icons';
 
-type View = { path: Node[]; reading: boolean; full: boolean; version?: string; animate: boolean };
+type View = { path: Node[]; reading: boolean; full: boolean; version?: string; animate: boolean; marks?: ReadonlyMap<string, string> };
 
 /** The compressed tree and columns always reflect the same selected path. */
 export function mountNavigation(root: HTMLElement, select: (node: Node) => void) {
@@ -11,12 +11,15 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
  const scroll = new Map<string, number>();
  let path: Node[] = [];
  let lastLayout = '';
+ let marks: ReadonlyMap<string, string> | undefined;
  function makeNode(n:Node,depth=0,compressed=false){
   const el=$<HTMLTemplateElement>('[data-node-template]').content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
   el.dataset.node=n.id;el.title=n.name;el.style.setProperty('--depth',String(depth));
   el.dataset.iconKind=iconKind(n);
   el.querySelector('[data-icon]')!.innerHTML=nodeIcon(n);
   el.querySelector('[data-name]')!.textContent=n.name;
+  const mark = marks?.get(n.id);
+  if (mark) { const label = document.createElement('span'); label.className='reader-change-mark'; label.dataset.change=mark; label.textContent=mark; el.insertBefore(label,el.querySelector('[data-arrow]')); }
   el.querySelector('[data-arrow]')!.textContent=n.kind==='file'?'':compressed&&path.some(p=>p.id===n.id)?'⌄':'›';
   el.classList.toggle('is-muted',!!n.muted);
   if(path.some(p=>p.id===n.id))el.setAttribute('aria-current',path.at(-1)?.id===n.id?'true':'location');
@@ -30,7 +33,8 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   }
   if(aux.length){const row=document.createElement('div');row.className='reader-aux';row.style.setProperty('--depth',String(depth));for(const n of aux)row.append(makeNode(n));parent.append(row)}
  }
- return ({ path: visiblePath, reading, full, version, animate }: View) => {
+ return ({ path: visiblePath, reading, full, version, animate, marks: nextMarks }: View) => {
+  marks = nextMarks;
   path = visiblePath;
   const levels=getLevels(path);
   const state=layout(stage.clientWidth,levels.length,reading,full);

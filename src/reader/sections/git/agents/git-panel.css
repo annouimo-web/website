@@ -1,0 +1,24 @@
+.reader-demo-label{font-size:11px;color:var(--ann-muted);white-space:nowrap}
+.reader-git-panel{width:350px;flex:none;min-height:0;display:flex;flex-direction:column;border-inline-start:1px solid var(--ann-border);background:var(--ann-paper);color:var(--ann-text);font-size:13px;overflow:hidden}
+.git-panel-head,.git-panel-branch{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ann-border)}
+.git-panel-head .meta{flex:1;font-size:11px}
+.git-panel-head button{font-size:19px;line-height:1}
+.git-panel-branch{justify-content:space-between;flex-wrap:wrap}
+.reader-git-panel button:not(.ann-select-trigger){font:inherit;color:inherit;background:transparent;border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);padding:5px 8px;cursor:pointer}
+.reader-git-panel button:hover{background:var(--ann-hover)}
+.reader-git-panel button:disabled{opacity:.5;cursor:default}
+.git-panel-history{flex:1;min-height:0;overflow:auto;padding:8px 0;position:relative}
+.git-graph{position:relative;min-width:0}
+.git-graph > svg{position:absolute;inset:0 auto 0 0;pointer-events:none}
+.git-graph .git-commit{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-width:0;height:54px;padding:3px 8px 3px 64px;border:0!important;border-radius:0!important;text-align:left;gap:3px}
+.git-graph .git-commit[aria-pressed=true]{background:var(--ann-hover);box-shadow:inset -2px 0 var(--ann-accent)}
+.git-commit-title{font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.git-commit-meta{display:flex;gap:6px;align-items:center;max-width:100%;flex-wrap:nowrap;font-size:10px;white-space:nowrap;color:var(--ann-muted)}
+.git-ref{border:1px solid var(--ann-border);border-radius:3px;padding:0 4px;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.git-current{font-weight:600;color:var(--ann-accent)}
+.git-base{color:light-dark(#936919,#e5ba69)}
+.git-panel-selection{display:grid;gap:7px;padding:12px;border-top:1px solid var(--ann-border);background:var(--ann-paper)}
+.git-panel-caption{font-size:12px;color:var(--ann-muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.git-panel-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.git-panel-selection [data-git-compare]{color:var(--ann-accent);border-color:var(--ann-accent)!important}
+@media(max-width:900px){.reader-git-panel{position:absolute;inset:0;z-index:5;width:100%;border:0}.reader[data-git-demo] .reader-stage:has(+ .reader-git-panel:not([hidden])){visibility:hidden}}

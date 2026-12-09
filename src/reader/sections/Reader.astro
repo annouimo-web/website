@@ -3,14 +3,16 @@ import Select from '../../shared/design/controls/Select.astro';
 import Topbar from '../../shared/design/layout/Topbar.astro';
 import Navigation from './navigation/Navigation.astro';
 import Reading from './reading/Reading.astro';
+import GitPanel from './git/GitPanel.astro';
+const { gitDemo = false } = Astro.props;
 import './agents/reader.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const preview = process.env.WEBSITE_PAGES_PREVIEW === '1';
 ---
-<div class="reader" data-reader>
+<div class="reader" data-reader data-git-demo={gitDemo ? "" : undefined}>
   <div class="reader-toolbar">
     <Topbar breadcrumb={[{name:'Annouimo',href:preview?base.replace(/\/reader$/,'')+'/':'https://www.annouimo.com/'},{name:'Reader'}]} />
-    <div class="reader-context">
+    {gitDemo ? <div class="reader-context"><strong>demo / reader</strong><span class="meta" data-demo-tracked>dev</span><span class="reader-demo-label">模拟数据</span></div> : <div class="reader-context">
       <div data-org hidden><Select id="reader-org" label="所有者" options={[]} value="" compact /></div>
       <span class="meta" data-single-org hidden></span>
       <span class="reader-separator" aria-hidden="true">/</span>
@@ -20,24 +22,31 @@ const preview = process.env.WEBSITE_PAGES_PREVIEW === '1';
       <div data-version hidden><Select id="reader-version" label="追踪分支" options={[]} value="" compact /></div>
       <span class="reader-single-version meta" data-single-version hidden></span>
     </div>
+    }
     <nav data-breadcrumb aria-label="工程路径" hidden></nav>
     <div class="reader-actions">
+      {gitDemo ? <button type="button" data-git-toggle aria-expanded="true" aria-controls="reader-git-panel">Git</button> : <>
       <a data-github hidden target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <button type="button" data-reset>根目录</button>
       <button type="button" data-search-open>路径搜索</button>
       <button type="button" data-history-open>版本</button>
       <button type="button" data-settings-open>设置</button>
+      </>}
     </div>
   </div>
+  <div class="reader-workspace">
   <div class="reader-stage" data-stage>
     <Navigation />
     <Reading />
     <div class="reader-placeholder" data-empty hidden></div>
   </div>
+  {gitDemo && <GitPanel />}
+  </div>
   <footer class="reader-status meta">
     <span data-status>正在载入公开仓库…</span>
-    <button type="button" data-check-update>检查分支更新</button>
-    <button type="button" data-accept-update hidden>切换到最新提交</button>
+    {!gitDemo && <><button type="button" data-check-update>检查分支更新</button>
+    <button type="button" data-accept-update hidden>切换到最新提交</button></>}
+    {gitDemo && <button type="button" data-demo-exit hidden>退出比较</button>}
     <span data-notice role="status"></span>
   </footer>
   <dialog data-panel aria-labelledby="reader-panel-title">
@@ -47,5 +56,9 @@ const preview = process.env.WEBSITE_PAGES_PREVIEW === '1';
 </div>
 <script>
   import { mountReader } from './agents/reader';
-  document.querySelectorAll<HTMLElement>('[data-reader]').forEach(mountReader);
+  import { mountGitDemo } from './git/agents/demo';
+  document.querySelectorAll<HTMLElement>('[data-reader]').forEach(root => {
+    if (root.hasAttribute('data-git-demo')) mountGitDemo(root);
+    else mountReader(root);
+  });
 </script>
