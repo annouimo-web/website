@@ -1,73 +1,12 @@
 import { Reader } from '@annouimo-web/reader';
-import { ReadingSession, type Active } from './session';
-import { browseRepository, browseOwner } from './repositories';
-import { mountGit } from './git/git';
-import { mountReaderView } from './agents/view';
-import { mountDialogs } from './agents/dialogs';
-import { errorMessage } from './agents/preferences';
-import type { Node } from './navigation/model';
+import { mountReader } from './agents/reader';
+import { mountGitDemo } from './git/agents/demo';
 
-/** 真实 Reader 的应用入口。表层只协调阅读会话、各视图和异步操作；
- * 具体 DOM、弹窗、渲染和 Git Graph 由相应模块负责。 */
-export function mountReader(root:HTMLElement) {
-  const status=root.querySelector<HTMLElement>('[data-notice]')!;
-  const notice=(message:string)=>{status.textContent=message;};
-  const session=new ReadingSession(new Reader(),notice);
-  let operation=0;
-
-  function render(animate=false) {
-    view.render(animate);
-    git.sync();
+// 真实阅读器复用独立的 Reader Core；设计预览使用本地模拟数据。
+for (const root of document.querySelectorAll<HTMLElement>('[data-reader]')) {
+  if (root.hasAttribute('data-git-demo')) {
+    mountGitDemo(root);
+  } else {
+    mountReader(root, new Reader());
   }
-  function select(node:Node,fragment?:string) {
-    session.select(node,fragment);render(true);
-  }
-  function followPath(path:string,fragment?:string) {
-    if(!session.followPath(path,fragment))return false;
-    render(true);return true;
-  }
-  function closeFile() {
-    if(session.current?.kind==='file'){
-      const parent=session.path.at(-2);
-      if(parent)select(parent);
-    }else if(session.difference){session.difference=undefined;render(true);}
-  }
-
-  /** 异步操作只允许最新请求安装结果。暂时失败保留已读版本；
-   * 确认访问撤销时立即清空快照与派生视图。 */
-  async function run(work:(active:Active)=>Promise<void>) {
-    const token=++operation, active=()=>token===operation;
-    session.busy=true;notice('正在读取…');render();
-    try {
-      await work(active);
-      if(active()&&session.snapshot)await git.load(active);
-      if(active()&&status.textContent==='正在读取…')notice('');
-    }catch(error){
-      if(active()){
-        if(session.snapshot&&!session.core.isAccessible(session.snapshot.repository))session.clearReading();
-        notice(errorMessage(error));
-      }
-    }finally{
-      if(active()){session.busy=false;render(true);}
-    }
-  }
-
-  const view=mountReaderView(root,session,{select,followPath,render,closeFile,
-    browseRepository:target=>void run(active=>browseRepository(session,target,active)),
-    browseOwner:target=>void run(active=>browseOwner(session,target,active)),
-  });
-  const git=mountGit(root,session,run,()=>render(true),notice);
-  const dialogs=mountDialogs(root,session,{run,render,followPath});
-
-  // 快捷操作不改变阅读版本；Esc 优先关闭弹窗、Git 面板、全屏，再回目录。
-  view.bind({
-    settings:dialogs.showSettings, search:dialogs.showSearch, endComparison:git.endComparison,
-    escape:()=>{
-      if(dialogs.open||git.close())return;
-      if(session.full){session.full=false;render(true);}
-      else closeFile();
-    },
-  });
-  void customElements.whenDefined('ann-select').then(()=>
-    session.owner?run(active=>browseOwner(session,session.owner,active)):render());
 }
