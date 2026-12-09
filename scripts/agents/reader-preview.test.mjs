@@ -196,7 +196,9 @@ try {
     assert.equal(await changedNode('src/legacy.js').getAttribute('data-change'),'D');
     await click(repo+'/src/legacy.js');
     await waitText('[data-file] .is-removed','const legacy');
-    assert.match(await page.locator('[data-github]').getAttribute('href'),new RegExp('/blob/'+first+'/src/legacy.js
+    assert.ok((await page.locator('[data-github]').getAttribute('href')).endsWith('/blob/'+first+'/src/legacy.js'));
+    await click(repo+'/src/main.js');
+    await waitText('[data-file] .is-added','new content');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-navigation]').waitFor({ state: 'hidden' });
@@ -330,141 +332,6 @@ try {
     assert.equal(requests.length, requestCount);
     assert.deepEqual(errors, []);
     console.log('Reader real Git graph, multi-head pagination, fixed snapshots, comparison, deleted files, cache, safe rendering and narrow layout verified');
-  }
-} finally {
-  await browser?.close();
-  server.close();
-}
-));
-    await click(repo+'/src/main.js');
-    await waitText('[data-file] .is-added','new content');
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('[data-navigation]').waitFor({ state: 'hidden' });
-    await button('路径搜索').click();
-    await page.getByLabel('文件名或路径').fill('snippet');
-    await button('snippet.html').click();
-    await waitText('[data-file] pre', '<script>');
-    assert.equal(await page.locator('[data-file] script').count(), 0);
-    assert.equal(await page.evaluate(() => window.fixtureScriptExecuted || window.fixtureSvgExecuted || window.fixtureHtmlExecuted), undefined);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-
-    await button('版本').click();
-    await button('加载提交历史').click();
-    await button('1111111 · First revision').click();
-    await waitText('[data-status]', '1111111');
-    await page.reload();
-    await waitText('[data-file] pre', '<script>');
-    assert.equal(requests.filter(path => path.endsWith('/git/blobs/other')).length, 1, 'IndexedDB reused blob after reload');
-    unavailable = true;
-    await button('检查分支更新').click();
-    await waitText('[data-notice]', 'request limit');
-    await waitText('[data-file] pre', '<script>');
-    unavailable = false;
-    await button('设置').click();
-    await button('清除全部缓存').click();
-    await waitText('[data-panel-body]', '0 KiB');
-    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')).baselines['annouimo-web/website:dev']), first);
-    await page.locator('[data-panel-close]').click();
-    revoked = true;
-    await button('检查分支更新').click();
-    await page.locator('[data-reading]').waitFor({ state: 'hidden' });
-    await waitText('[data-notice]', '404');
-    await button('设置').click();
-    await page.getByLabel('关注所有者').fill('octocat');
-    await button('关注').click();
-    await waitText('[data-status]', 'octocat');
-
-    assert.deepEqual(errors, []);
-    // Preview route reuses Reader components and must not use the GitHub API.
-    const requestCount = requests.length;
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(base + 'reader/git-preview/');
-    const git = page.locator('[data-git-panel]');
-    await git.waitFor();
-    // The SVG rail and text occupy distinct grid tracks, with matching row centers.
-    const verifyGraph = async () => {
-      const layout = await git.locator('.git-graph').evaluate(graph => {
-        const rail = graph.querySelector('svg').getBoundingClientRect();
-        const rows = [...graph.querySelectorAll('.git-commit')];
-        const nodes = [...graph.querySelectorAll('svg circle')].filter(c => c.getAttribute('r') !== '8');
-        return rows.map((row,i) => {
-          const rect=row.getBoundingClientRect(), title=row.querySelector('.git-commit-title').getBoundingClientRect();
-          const node=nodes[i].getBoundingClientRect();
-          return {separate:title.left>=rail.right && rect.left>=rail.right-1, aligned:Math.abs(rect.top+rect.height/2-node.top-node.height/2)<1.5,height:rect.height};
-        });
-      });
-      assert.equal(layout.length,8);
-      assert.ok(layout.every(row=>row.separate && row.aligned && row.height===44),JSON.stringify(layout));
-    };
-    await git.locator('[data-commit="d400001"]').waitFor();
-    await verifyGraph();
-    await git.locator('[data-commit="d400001"]').click();
-    assert.equal(await git.locator('[data-commit="d400001"]').getAttribute('aria-pressed'), 'true');
-    assert.deepEqual(errors, []);
-    assert.match(await page.locator('[data-status]').textContent(), /d900001/);
-    await git.getByRole('button', {name:'阅读此版本', exact:true}).click();
-    assert.match(await page.locator('[data-status]').textContent(), /d400001/);
-    await git.locator('[data-commit="d900001"]').click();
-    assert.equal(await git.locator('[data-commit="d900001"]').getAttribute('aria-pressed'), 'true');
-    assert.deepEqual(errors, []);
-    await git.getByRole('button', {name:'阅读此版本', exact:true}).click();
-    await git.getByRole('button', {name:'比较基准与当前', exact:true}).click();
-    await git.getByRole('button', {name:'关闭 Git 面板'}).click();
-    await page.locator('[data-demo-exit]').waitFor();
-    await page.locator('[data-file] .reader-diff').waitFor();
-    // Closing the side panel changes the available width; let ResizeObserver
-    // finish the responsive layout before checking node geometry and colors.
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const node = path=>page.locator('[data-node="demo/reader/'+path+'"]:visible').first();
-    const src=node('src');
-    assert.equal(await src.locator('.reader-change-counts').textContent(),'+1~2−1');
-    for(const [path,kind] of [['src/index.ts','M'],['src/cache.ts','M'],['src/diagnostics.ts','A'],['src/legacy.ts','D']]){
-      assert.equal(await node(path).getAttribute('data-change'),kind);
-    }
-    const verifyColors = async expected => {
-      // Query the current document in one synchronous browser task. Element handles
-      // obtained before a responsive redraw may refer to detached template clones.
-      const readStyles = () => {
-        const getNode = path => [...document.querySelectorAll('[data-node="demo/reader/'+path+'"]')]
-          .find(el=>el.isConnected && el.getClientRects().length && getComputedStyle(el).visibility==='visible');
-        const paths=['src/index.ts','src/diagnostics.ts','src/legacy.ts'];
-        const colors=paths.map(path=>{
-          const el=getNode(path);
-          return el ? ['[data-name]','[data-icon]','.reader-change-mark'].map(selector=>{
-            const child=el.querySelector(selector);
-            return child?.isConnected ? getComputedStyle(child).color : null;
-          }) : null;
-        });
-        const dir=getNode('src');
-        const counts=dir ? [...dir.querySelectorAll('.reader-change-counts > span')].map(el=>getComputedStyle(el).color) : [];
-        return {colors,counts,scheme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
-      };
-      const actual=await page.evaluate(readStyles);
-      assert.deepEqual(actual.colors,expected.map(color=>Array(3).fill(color)),JSON.stringify(actual));
-      assert.deepEqual(actual.counts,[expected[1],expected[0],expected[2]],JSON.stringify(actual));
-    };
-    await page.emulateMedia({colorScheme:'light'});
-    await verifyColors(['rgb(139, 92, 18)','rgb(34, 110, 62)','rgb(163, 44, 44)']);
-    await page.emulateMedia({colorScheme:'dark'});
-    await verifyColors(['rgb(237, 191, 114)','rgb(139, 208, 157)','rgb(244, 160, 160)']);
-    await page.emulateMedia({colorScheme:'light'});
-    assert.equal(await page.evaluate(()=>{
-      const el=[...document.querySelectorAll('[data-node="demo/reader/src/legacy.ts"] [data-name]')].find(el=>el.isConnected&&el.getClientRects().length);
-      return el ? getComputedStyle(el).textDecorationLine : null;
-    }),'line-through');
-    assert.equal(await node('docs/agents').locator('.reader-change-counts').textContent(),'~1');
-    assert.equal(await git.locator('[data-git-summary]').textContent(),'+1~4−1');
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole('button', {name:'Git', exact:true}).click();
-    await git.waitFor();
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    await verifyGraph();
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    await git.getByRole('button', {name:'关闭 Git 面板'}).click();
-    assert.equal(requests.length, requestCount);
-    assert.deepEqual(errors, []);
-    console.log('Reader fixed snapshots, history, comparison, cache, safe rendering and narrow layout verified');
   }
 } finally {
   await browser?.close();
