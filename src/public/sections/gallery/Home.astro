@@ -1,19 +1,12 @@
 ---
 import Page from '../../../shared/design/layout/Page.astro';
-import Heading from '../../../shared/design/layout/Heading.astro';
-import '../../../shared/design/controls/controls.css';
 import { sitePath } from '../index';
 import { getPreviewWorks } from './agents/preview-data';
 const works=getPreviewWorks();
 const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
 ---
-<Page section={{name:'陈列室',href:sitePath('gallery/')}} sectionIndex noindex>
+<Page breadcrumb={[{name:'Annouimo',href:sitePath()},{name:'陈列室',href:sitePath('gallery/'),id:'gallery-root-crumb'}]} navigation={types.map(type=>({name:type,value:type}))} title="陈列室" titleInNavigation noindex>
   <div data-public-gallery>
-    <Heading title="陈列室">
-      <div slot="actions" class="gallery-filters" aria-label="作品类型">
-        {['',...types].map(type=><button type="button" data-type={type} aria-pressed={String(type==='')}>{type||'全部'}</button>)}
-      </div>
-    </Heading>
     <ul class="work-index" aria-label="作品目录">
       {works.map(work=><li data-work data-type={work.type}>
         <span class="work-name">{work.title}</span>
@@ -27,10 +20,6 @@ const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare
   </div>
 </Page>
 <style>
-  .gallery-filters { display:flex; flex-wrap:wrap; gap:.25rem 1.1rem; }
-  .gallery-filters button { padding:0; min-height:var(--ann-control-height); border:0; border-radius:0; background:transparent; color:var(--ann-muted); font-size:var(--ann-meta-size); }
-  .gallery-filters button[aria-pressed="true"] { color:var(--ann-text); text-decoration:underline; text-underline-offset:.3em; font-weight:600; }
-  .gallery-filters button:hover { background:transparent; color:var(--ann-accent); }
   .work-index { display:flex; flex-wrap:wrap; align-items:baseline; gap:.55rem 1.5rem; margin:0; padding:0; list-style:none; }
   .work-index li { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .35rem; min-width:0; max-width:100%; font-size:var(--ann-list-size); line-height:1.6; }
   .work-index [hidden] { display:none; }
@@ -44,13 +33,15 @@ const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare
   import { getPreviewWorks } from './agents/preview-data';
   import { DEMO_KEY } from '../../../shared/gallery/agents/demo-store';
   for(const root of document.querySelectorAll<HTMLElement>('[data-public-gallery]')){
-    const buttons=[...root.querySelectorAll<HTMLButtonElement>('button[data-type]')];
+    const buttons=[...document.querySelectorAll<HTMLButtonElement>('.topbar-navigation button[data-nav-value]')];
     const list=root.querySelector<HTMLUListElement>('.work-index')!;
     const template=root.querySelector<HTMLTemplateElement>('[data-work-template]')!;
     const count=root.querySelector<HTMLElement>('[data-count]')!;
+    const reset=document.getElementById('gallery-root-crumb')?.closest('a');
     let selected='';
     function filter() {
-      for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.type===selected));
+      for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.navValue===selected));
+      if(selected) reset?.removeAttribute('aria-current'); else reset?.setAttribute('aria-current','page');
       const items=[...list.querySelectorAll<HTMLElement>('[data-work]')];
       for(const item of items) item.hidden=!!selected && item.dataset.type!==selected;
       count.textContent=items.filter(item=>!item.hidden).length+' 部作品';
@@ -73,7 +64,7 @@ const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare
         list.replaceChildren(fragment); filter();
       } catch(error) { count.textContent='无法读取本地模拟数据：'+(error as Error).message; }
     }
-    for(const button of buttons) button.addEventListener('click',()=>{selected=button.dataset.type??'';filter();});
+    for(const button of buttons) button.addEventListener('click',()=>{selected=button.dataset.navValue??'';filter();});
     render();
     window.addEventListener('pageshow',render);
     window.addEventListener('storage',event=>{if(event.key===DEMO_KEY) render();});

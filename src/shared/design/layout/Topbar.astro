@@ -1,0 +1,73 @@
+---
+import Mark from '../mark.svg';
+import type { BreadcrumbItem, NavigationItem } from './navigation';
+interface Props {
+  breadcrumb: BreadcrumbItem[];
+  navigation?: NavigationItem[];
+}
+const { breadcrumb, navigation = [] } = Astro.props;
+const active = navigation.some(item => 'href' in item ? item.current : item.pressed);
+---
+<header class="topbar">
+  <div class:list={['topbar-inner', {'has-navigation':navigation.length>0}]}>
+    <nav class="topbar-breadcrumb" aria-label="当前位置">
+      {breadcrumb.map((item,i)=>{
+        const last=i===breadcrumb.length-1;
+        const current=last && (!item.href || !active) ? 'page' : undefined;
+        return <div class:list={['topbar-crumb',{'topbar-optional':item.collapse}]}>
+          {i>0 && <svg class="topbar-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>}
+          {item.href ? <a class={i===0?'topbar-home':'topbar-section'} href={item.href} aria-label={i===0?item.name:undefined} aria-current={current}>
+            {i===0 && <Mark width={24} height={24} aria-hidden="true"/>}
+            <span id={item.id}>{item.name}</span>
+          </a> : <span class="topbar-section" aria-current={current}><span id={item.id}>{item.name}</span></span>}
+        </div>;
+      })}
+    </nav>
+    {navigation.length>0 && <nav class="topbar-navigation" aria-label="栏目导航">
+      {navigation.map(item=>'href' in item
+        ? <a href={item.href} aria-current={item.current}>{item.name}</a>
+        : <button type="button" data-nav-value={item.value} aria-pressed={String(!!item.pressed)}>{item.name}</button>)}
+    </nav>}
+  </div>
+</header>
+<style>
+  .topbar { border-bottom:1px solid var(--ann-border); }
+  .topbar-inner {
+    width:min(100% - clamp(40px, 8vw, 48px), var(--ann-page-width));
+    min-height:60px; margin-inline:auto; display:flex; align-items:center; gap:.45rem;
+    padding-block:6px; font-size:.9rem; line-height:1.4;
+  }
+  .topbar-breadcrumb { display:flex; align-items:center; gap:.45rem; min-width:0; flex:1; }
+  .topbar-crumb { display:flex; align-items:center; gap:.45rem; min-width:0; }
+  .topbar-crumb:first-child { flex:none; }
+  .topbar-home,.topbar-section { display:inline-flex; align-items:center; min-height:var(--ann-control-height); gap:.5rem; color:var(--ann-text); text-decoration:none; min-width:0; }
+  .topbar-home { color:var(--ann-muted); }
+  .topbar-home svg,.topbar-chevron { flex:none; }
+  .topbar-chevron { color:var(--ann-muted); }
+  .topbar-section { font-weight:600; }
+  .topbar-section > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .topbar a:hover { color:var(--ann-accent); text-decoration:underline; }
+  .topbar-navigation { display:flex; align-items:center; gap:1.25rem; margin-inline-start:auto; flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; }
+  .topbar-navigation::-webkit-scrollbar { display:none; }
+  .topbar-navigation a,.topbar-navigation button {
+    display:inline-flex; align-items:center; flex:none; min-height:var(--ann-control-height);
+    padding:0; border:0; border-radius:0; background:transparent; color:var(--ann-muted);
+    font:inherit; white-space:nowrap; text-decoration:none; cursor:pointer;
+  }
+  .topbar-navigation button:hover { background:transparent; color:var(--ann-accent); }
+  .topbar-navigation a[aria-current],.topbar-navigation button[aria-pressed="true"] {
+    color:var(--ann-text); font-weight:600; text-decoration:underline; text-underline-offset:.35em;
+  }
+  .topbar-navigation :is(a,button):focus-visible { outline:2px solid var(--ann-focus); outline-offset:-2px; }
+  /* 优先保留栏目入口和高频导航，重复的对象名由正文标题承担。 */
+  @media(max-width:700px) {
+    .topbar-optional { display:none; }
+    .has-navigation .topbar-home > span { display:none; }
+    .has-navigation .topbar-breadcrumb { flex:0 0 auto; }
+    .topbar-navigation { gap:.65rem; }
+  }
+  @media(max-width:360px) {
+    .topbar-inner,.topbar-breadcrumb,.topbar-crumb { gap:.2rem; }
+    .topbar-navigation { gap:.4rem; }
+  }
+</style>

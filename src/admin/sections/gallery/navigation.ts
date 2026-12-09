@@ -4,7 +4,6 @@ type ObjectCrumb = { name: string; id?: string };
 export function galleryNavigation(base: string, active?: Section, object?: ObjectCrumb) {
   const root = base + '/gallery/';
   const entries: {key:Section;name:string;href:string}[] = [
-    {key:'home',name:'首页',href:root},
     {key:'library',name:'作品库',href:root+'library/'},
     {key:'collections',name:'清单',href:root+'collections/'},
   ];

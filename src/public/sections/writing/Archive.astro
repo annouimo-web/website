@@ -1,19 +1,14 @@
 ---
 import Page from '../../../shared/design/layout/Page.astro';
-import Heading from '../../../shared/design/layout/Heading.astro';
-import { articles, categories, categoryHref, writing, type Category } from './index';
+import { writingNavigation } from './navigation';
+import { articles, categories, writing, type Category } from './index';
 interface Props { category?: Category; }
 const { category } = Astro.props;
 const entries = category ? articles.filter(article => article.category === category) : articles;
 const years = [...new Set(entries.map(article => article.date.slice(0, 4)))];
 const title = category ? categories[category] : writing.name;
 ---
-<Page section={writing} {title} sectionIndex={!category}>
-  <Heading {title}>
-    {!category && <nav slot="actions" class="categories" aria-label="文章分类">
-      {Object.entries(categories).map(([key, label]) => <a href={categoryHref(key as Category)}>{label}</a>)}
-    </nav>}
-  </Heading>
+<Page {...writingNavigation(category)} {title} titleInNavigation>
   {years.map(year => (
     <section class="year-group" aria-labelledby={`year-${year}`}>
       <h2 id={`year-${year}`} class="year">{year}</h2>
@@ -31,9 +26,6 @@ const title = category ? categories[category] : writing.name;
   {!category && <a slot="footer" href={writing.href + "index.xml"}>RSS</a>}
 </Page>
 <style>
-  .categories { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: var(--ann-meta-size); }
-  .categories a { display: inline-flex; align-items: center; min-height: var(--ann-control-height); text-decoration: none; }
-  .categories a:hover { text-decoration: underline; }
   .year-group + .year-group { margin-block-start: var(--ann-space-section); }
   .year { font-size: var(--ann-subheading-size); font-weight: var(--ann-heading-weight); color: var(--ann-muted); }
   .publication-list { margin-block: 0; }

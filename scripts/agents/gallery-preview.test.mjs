@@ -25,21 +25,58 @@ try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  // 所有管理页面共享同一行顶栏；主入口以选中态表达，详情保留具体对象。
+  // 所有栏目共享单行顶栏；默认视图由面包屑返回。
+  async function checkTopbar(width,path) {
+    const geometry=await page.evaluate(()=>{
+      const crumbs=document.querySelector('.topbar-breadcrumb').getBoundingClientRect();
+      const navEl=document.querySelector('.topbar-navigation');
+      const nav=navEl.getBoundingClientRect();
+      const row=document.querySelector('.topbar-inner').getBoundingClientRect();
+      return {sameRow:Math.abs((crumbs.top+crumbs.bottom)/2-(nav.top+nav.bottom)/2)<2,
+        rightAligned:Math.abs(nav.right-row.right)<2, nonoverlap:crumbs.right<=nav.left+1,
+        itemsFit:navEl.scrollWidth<=navEl.clientWidth+2};
+    });
+    assert.deepEqual(geometry,{sameRow:true,rightAligned:true,nonoverlap:true,itemsFit:true},'navigation at '+width+' '+path);
+  }
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:844});
-    for(const [path,active] of [['','首页'],['library/','作品库'],['collections/','清单'],['collections/example/','清单'],['work/?id=demo-02',null]]){
+    await page.goto(base+'public/writing/');
+    let nav=page.getByRole('navigation',{name:'栏目导航'});
+    assert.deepEqual(await nav.getByRole('link').allTextContents(),['随笔','社会','个人经历','研究']);
+    assert.equal(await nav.locator('[aria-current]').count(),0);
+    await checkTopbar(width,'writing');
+    await nav.getByRole('link',{name:'随笔',exact:true}).click();
+    assert.equal(await nav.locator('[aria-current]').textContent(),'随笔');
+    await checkTopbar(width,'writing category');
+    await page.getByRole('navigation',{name:'当前位置'}).getByRole('link',{name:'写作',exact:true}).click();
+    assert.equal(await nav.locator('[aria-current]').count(),0);
+    const first=page.locator('.publication-entry a').first();
+    await first.waitFor();
+    const articleTitle=await first.textContent();
+    await first.click();
+    assert.equal(await nav.locator('[aria-current="location"]').count(),1);
+    assert.equal(await page.locator('main article h1').textContent(),articleTitle);
+    await checkTopbar(width,'article');
+    await page.goto(base+'public/gallery/');
+    nav=page.getByRole('navigation',{name:'栏目导航'});
+    assert.equal(await nav.getByRole('button',{name:'全部',exact:true}).count(),0);
+    await checkTopbar(width,'public gallery');
+    const all=await page.locator('[data-work]:visible').count();
+    await nav.getByRole('button',{name:'图书',exact:true}).click();
+    assert.equal(await nav.locator('[aria-pressed="true"]').textContent(),'图书');
+    assert.ok(await page.locator('[data-work]:visible').count()<all);
+    await page.getByRole('navigation',{name:'当前位置'}).getByRole('link',{name:'陈列室',exact:true}).click();
+    assert.equal(await nav.locator('[aria-pressed="true"]').count(),0);
+    assert.equal(await page.locator('[data-work]:visible').count(),all);
+  }
+  // 管理页面的功能选择与具体对象保持独立。
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    for(const [path,active] of [['',null],['library/','作品库'],['collections/','清单'],['collections/example/','清单'],['work/?id=demo-02',null]]){
       await page.goto(base+'admin/gallery/'+path);
-      const nav=page.getByRole('navigation',{name:'业务导航'});
-      assert.deepEqual(await nav.getByRole('link').allTextContents(),['首页','作品库','清单']);
-      const geometry=await page.evaluate(()=>{
-        const crumbs=document.querySelector('.topbar-breadcrumb').getBoundingClientRect();
-        const nav=document.querySelector('.topbar-navigation').getBoundingClientRect();
-        const row=document.querySelector('.topbar-inner').getBoundingClientRect();
-        return {sameRow:Math.abs((crumbs.top+crumbs.bottom)/2-(nav.top+nav.bottom)/2)<2,
-          rightAligned:Math.abs(nav.right-row.right)<2, nonoverlap:crumbs.right<=nav.left+1};
-      });
-      assert.deepEqual(geometry,{sameRow:true,rightAligned:true,nonoverlap:true},'navigation at '+width+' '+path);
+      const nav=page.getByRole('navigation',{name:'栏目导航'});
+      assert.deepEqual(await nav.getByRole('link').allTextContents(),['作品库','清单']);
+      await checkTopbar(width,path);
       const selected=nav.locator('[aria-current]');
       assert.equal(await selected.count(),active?1:0);
       if(active) assert.equal(await selected.textContent(),active);

@@ -1,7 +1,9 @@
 ---
-import Site from '../../../shared/design/layout/Site.astro';
+import Page from '../../../shared/design/layout/Page.astro';
 import Preview from '../../sections/design/Preview.astro';
+import { designNavigation } from '../../sections/design/navigation';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
-<Site title="公共视觉设计 · Annouimo" noindex>
+<Page {...designNavigation(base)} title="设计预览" titleInNavigation noindex>
   <Preview />
-</Site>
+</Page>

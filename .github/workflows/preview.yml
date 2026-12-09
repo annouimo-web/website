@@ -92,12 +92,23 @@ jobs:
           for page in (home, library, detail, collection, directory):
               assert len(re.findall(r"<main\b", page)) == 1, "one shared main layout"
               assert "topbar-inner" in page and "管理端" in page
-              assert "topbar-breadcrumb" in page and 'aria-label="业务导航"' in page
+              assert "topbar-breadcrumb" in page and 'aria-label="栏目导航"' in page
           assert "/website/admin/gallery/library/" in home
           assert not (dist / "public/gallery/library/index.html").exists()
           public_gallery = (dist / "public/gallery/index.html").read_text()
           assert "data-public-gallery" in public_gallery and "work-index" in public_gallery
-          assert 'aria-label="业务导航"' not in public_gallery
+          assert 'aria-label="栏目导航"' in public_gallery
+          assert "data-nav-value" in public_gallery and "gallery-filters" not in public_gallery
+          assert "gallery-root-crumb" in public_gallery
+          for route in ("public/writing", "public/writing/blog", "public/writing/society", "public/writing/about", "public/writing/research", "design"):
+              html = (dist / route / "index.html").read_text()
+              assert 'aria-label="栏目导航"' in html, route
+              assert len(re.findall(r"<main\b", html)) == 1, route
+          for item in items:
+              path = urlsplit(item.findtext("link")).path
+              html = (dist / path.removeprefix("/website/") / "index.html").read_text()
+              assert 'aria-label="栏目导航"' in html
+          assert "topbar-navigation" not in (dist / "public/index.html").read_text()
           assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery
           assert "物理世界奇遇记" not in public_gallery and "月亮与六便士" not in public_gallery
           assert "科学革命的结构" in public_gallery and "海底两万里" in public_gallery
@@ -105,7 +116,7 @@ jobs:
           assert "/website/public/gallery/" in (dist / "public/index.html").read_text()
           print(f"Verified preview entry, {len(items)} published routes, RSS, build info and compiled collection")
           PY
-      - name: Gallery browser integration
+      - name: Website navigation and Gallery browser integration
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
