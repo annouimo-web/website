@@ -27,7 +27,7 @@
 
 ## 管理端
 
-管理端独立构建 `npm run build:admin`，使用 `wrangler.admin.jsonc` 和独立 Access 应用。全部页面和 API 先经 Worker 验证身份和授权，再调用私有 Gallery RPC。配置要求与本地验收入口见 [陈列室联调交接](agents/gallery-integration-delivery.md)。
+管理端独立构建 `npm run build:admin`，使用 `wrangler.admin.jsonc` 和独立 Access 应用。全部页面和 API 先经 Worker 验证身份和授权，再通过 `GALLERY_ADMIN` 调用 `annouimo-gallery` 的 `GalleryAdmin` RPC。公开站的 `GALLERY` 绑定同一 Worker 的 `GalleryPublic` 入口，二者不直接绑定 D1。配置要求与本地验收入口见 [陈列室联调交接](agents/gallery-integration-delivery.md)。
 
 ## 切换前
 
