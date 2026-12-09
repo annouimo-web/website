@@ -1,8 +1,8 @@
-import { getLevels, layout, type Node } from '../model';
+import { getLevels, layout, type Node } from './model';
 
 import { iconKind, nodeIcon } from './icons';
 
-import type { ChangeKind, ChangeCounts, NodeMark } from '../../git/comparison';
+import type { ChangeKind, ChangeCounts, NodeMark } from '../git/comparison';
 const names: Record<ChangeKind,string> = {A:'新增',M:'修改',D:'删除'};
 const signs: Record<ChangeKind,string> = {A:'+',M:'~',D:'−'};
 const tones: Record<ChangeKind,string> = {A:'change-added',M:'change-modified',D:'change-deleted'};

@@ -1,6 +1,6 @@
 import type { ReadingSession, Active } from '../session';
-import { savePreferences } from '../agents/preferences';
-import { mountGitPanel } from './agents/panel';
+import { savePreferences } from '../preferences';
+import { mountGitPanel } from './panel';
 
 type Run = (work:(active:Active)=>Promise<void>)=>Promise<void>;
 

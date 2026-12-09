@@ -1,6 +1,6 @@
 import { searchPaths } from '@annouimo-web/reader';
-import type { ReadingSession, Active } from '../session';
-import { browseOwner } from '../repositories';
+import type { ReadingSession, Active } from './session';
+import { browseOwner } from './repositories';
 import { errorMessage, savePreferences } from './preferences';
 
 export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{

@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
-import { layoutGraph } from '../../src/reader/sections/git/agents/graph-layout.ts';
+import { layoutGraph } from '../../src/reader/sections/git/graph-layout.ts';
 
 // Loaded ancestry, rather than timestamps or branch names, determines the order and lanes.
 {

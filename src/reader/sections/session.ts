@@ -1,5 +1,5 @@
 import { type Reader, type Repository, type Branch, type Snapshot, type FileChange } from '@annouimo-web/reader';
-import { loadPreferences, savePreferences, type Position } from './agents/preferences';
+import { loadPreferences, savePreferences, type Position } from './preferences';
 import { makeTree, findPath, type Node } from './navigation/model';
 import { comparisonView, type NodeMark, type ChangeCounts } from './git/comparison';
 
