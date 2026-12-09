@@ -9,5 +9,5 @@ test('日常首页、清单和作品库共用模拟作品；控件边界测试�
     assert.equal(mockDetail(work.id)?.title,work.title);
   }
   assert.equal(library.some(work=>work.id.startsWith('home-')),false);
-  assert.ok(mockDetail('home-single-0'));
+  assert.equal(mockDetail('home-single-0'),undefined);
 });

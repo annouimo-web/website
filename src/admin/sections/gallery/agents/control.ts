@@ -1,5 +1,6 @@
 import { createProgressHistory, formatProgress, gridWindow, parseProgress, windowAfterRecord, type ProgressScale } from './progress';
 import { updateProgressBar } from './progress-bar';
+import { storedProgressHistory } from './stored-progress';
 import { slideWindow } from './motion';
 
 export function mountProgressControl(root: HTMLElement) {
@@ -7,7 +8,9 @@ export function mountProgressControl(root: HTMLElement) {
   root.dataset.mounted = 'true';
   const find = <T extends HTMLElement>(name: string) => root.querySelector<T>('[data-' + name + ']')!;
   const scale: ProgressScale = JSON.parse(root.dataset.scale!);
-  const history = createProgressHistory(Number(root.dataset.initial), scale);
+  const history = root.dataset.workId && root.dataset.experienceStart
+    ? storedProgressHistory(root.dataset.workId,root.dataset.experienceStart)
+    : createProgressHistory(Number(root.dataset.initial), scale);
   const value = find<HTMLButtonElement>('value');
   const number = find('number');
   const numberArea = find('number-area');
@@ -94,7 +97,8 @@ export function mountProgressControl(root: HTMLElement) {
   }
 
   function record(position: number) {
-    if (!history.record(position)) return;
+    try { if (!history.record(position)) return; }
+    catch(error) { feedback((error as Error).message); return; }
     feedback('已记录');
     updatePosition(position);
   }
@@ -156,7 +160,8 @@ export function mountProgressControl(root: HTMLElement) {
     if (event.relatedTarget && !editor.contains(event.relatedTarget as Node)) closeEditor();
   });
   undo.addEventListener('click', () => {
-    if (!history.undo()) return;
+    try { if (!history.undo()) return; }
+    catch(error) { feedback((error as Error).message); return; }
     feedback('已撤销');
     updatePosition(history.current());
     if (undo.hidden) value.focus({ preventScroll: true });

@@ -1,11 +1,11 @@
 // 仅用于预览的虚构经历，不读取任何真实私人数据。
-interface DemoExperience {
+export interface DemoExperience {
   startedAt: string;
   completedAt: string | null;
   scale: {unit:string;total:number|null} | null;
   records: {occurredAt:string;progress:number}[];
 }
-interface DemoWork {
+export interface DemoWork {
   id:string; title:string; type:string; creator:string|null; year:number|null;
   inHome:boolean; experiences:DemoExperience[];
 }

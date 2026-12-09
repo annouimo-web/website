@@ -1,0 +1,27 @@
+---
+import Page from '../../../shared/design/layout/Page.astro';
+import Heading from '../../../shared/design/layout/Heading.astro';
+import Select from '../../../shared/design/controls/Select.astro';
+import ProgressControl from '../../../admin/sections/gallery/ProgressControl.astro';
+import { scenarios } from '../../sections/design/agents/gallery-progress';
+import '../../../admin/sections/gallery/agents/home.css';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<Page home={{name:'工程预览',href:base+'/'}} section={{name:'设计预览',href:base+'/design/'}} title="进度控件" noindex>
+  <Heading title="进度控件">
+    <p slot="description">独立边界测试，不修改日常模拟记录。</p>
+  </Heading>
+  <Select id="gallery-scenario" label="模拟场景" value={scenarios[0].id} options={scenarios.map(scene=>({value:scene.id,label:scene.name}))} />
+  <div class="gallery-home" data-progress-demo>
+    {scenarios.map((scenario,i)=><section data-scenario={scenario.id} hidden={i!==0} aria-label={scenario.name}>
+      {scenario.works.map(work=><article class="gallery-work"><ProgressControl title={work.title} scale={work.scale} initial={work.progress} /></article>)}
+    </section>)}
+  </div>
+</Page>
+<script>
+  import type { AnnSelect } from '../../../shared/design/controls/agents/select';
+  const select=document.querySelector<AnnSelect>('#gallery-scenario')!;
+  select.addEventListener('change',()=>{
+    for(const scene of document.querySelectorAll<HTMLElement>('[data-scenario]')) scene.hidden=scene.dataset.scenario!==select.value;
+  });
+</script>

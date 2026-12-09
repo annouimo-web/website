@@ -1,4 +1,4 @@
-import type { ProgressScale } from './progress';
+import type { ProgressScale } from '../../../../shared/gallery/progress';
 
 interface MockWork {
   title: string;

@@ -34,7 +34,7 @@ jobs:
         continue-on-error: true
         run: node --test src/admin/sections/gallery/agents/progress.test.ts
       - name: Gallery reference, detail and library tests
-        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts
+        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts src/admin/sections/gallery/agents/demo-store.test.ts
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
@@ -74,7 +74,16 @@ jobs:
           assert "data-work-detail" in detail
           assert not (dist / "public/gallery/work/index.html").exists()
           home = (dist / "admin/gallery/index.html").read_text()
-          assert "/website/admin/gallery/work/?id=home-single-0" in home
+          assert "data-progress-template" in home and "data-home-works" in home
+          assert "gallery-scenario" not in home
+          assert "/website/admin/gallery/collections/" in home
+          assert "/website/public/gallery/" in home
+          directory = (dist / "admin/gallery/collections/index.html").read_text()
+          assert "/website/admin/gallery/collections/example/" in directory
+          assert "/website/admin/gallery/collections/" in collection
+          boundary = (dist / "design/gallery-progress/index.html").read_text()
+          assert "gallery-scenario" in boundary and "progress-control" in boundary
+          assert not (dist / "public/gallery/collections/index.html").exists()
           library = (dist / "admin/gallery/library/index.html").read_text()
           assert "data-library" in library and "data-search" in library
           assert re.search(r'<ann-select[^>]*id="library-type"', library)
@@ -94,6 +103,11 @@ jobs:
           assert "/website/public/gallery/" in (dist / "public/index.html").read_text()
           print(f"Verified preview entry, {len(items)} published routes, RSS, build info and compiled collection")
           PY
+      - name: Gallery browser integration
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          node scripts/agents/gallery-preview.test.mjs
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
         with:

@@ -3,7 +3,8 @@ import Page from '../../../shared/design/layout/Page.astro';
 import Heading from '../../../shared/design/layout/Heading.astro';
 import '../../../shared/design/controls/controls.css';
 import { sitePath } from '../index';
-import { previewWorks as works } from './agents/preview-data';
+import { getPreviewWorks } from './agents/preview-data';
+const works=getPreviewWorks();
 const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
 ---
 <Page section={{name:'陈列室',href:sitePath('gallery/')}} sectionIndex noindex>
@@ -20,8 +21,9 @@ const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare
         {work.completed && <span class="sr-only">已完成</span>}
       </li>)}
     </ul>
+    <template data-work-template><li data-work><span class="work-name"></span><span class="work-progress" hidden></span><span class="sr-only" hidden>已完成</span></li></template>
     <p class="meta" data-count role="status">{works.length} 部作品</p>
-    <p class="meta">虚构经历，仅用于设计预览。</p>
+    <p class="meta">虚构经历，仅用于设计预览；与本浏览器中的管理端模拟记录同步。</p>
   </div>
 </Page>
 <style>
@@ -31,7 +33,7 @@ const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare
   .gallery-filters button:hover { background:transparent; color:var(--ann-accent); }
   .work-index { display:flex; flex-wrap:wrap; align-items:baseline; gap:.55rem 1.5rem; margin:0; padding:0; list-style:none; }
   .work-index li { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .35rem; min-width:0; max-width:100%; font-size:var(--ann-list-size); line-height:1.6; }
-  .work-index li[hidden] { display:none; }
+  .work-index [hidden] { display:none; }
   .work-name { font-weight:500; overflow-wrap:anywhere; }
   .work-progress { font-size:.76em; color:var(--ann-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -39,14 +41,41 @@ const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare
   @media(max-width:480px) { .work-index { column-gap:1.1rem; } }
 </style>
 <script>
+  import { getPreviewWorks } from './agents/preview-data';
+  import { DEMO_KEY } from '../../../shared/gallery/agents/demo-store';
   for(const root of document.querySelectorAll<HTMLElement>('[data-public-gallery]')){
     const buttons=[...root.querySelectorAll<HTMLButtonElement>('button[data-type]')];
-    const items=[...root.querySelectorAll<HTMLElement>('[data-work]')];
+    const list=root.querySelector<HTMLUListElement>('.work-index')!;
+    const template=root.querySelector<HTMLTemplateElement>('[data-work-template]')!;
     const count=root.querySelector<HTMLElement>('[data-count]')!;
-    for(const button of buttons) button.addEventListener('click',()=>{
-      for(const b of buttons) b.setAttribute('aria-pressed',String(b===button));
-      for(const item of items) item.hidden=!!button.dataset.type && item.dataset.type!==button.dataset.type;
+    let selected='';
+    function filter() {
+      for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.type===selected));
+      const items=[...list.querySelectorAll<HTMLElement>('[data-work]')];
+      for(const item of items) item.hidden=!!selected && item.dataset.type!==selected;
       count.textContent=items.filter(item=>!item.hidden).length+' 部作品';
-    });
+    }
+    function render() {
+      try {
+        const works=getPreviewWorks();
+        const fragment=document.createDocumentFragment();
+        for(const work of works){
+          const item=template.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+          item.dataset.type=work.type;
+          item.querySelector('.work-name')!.textContent=work.title;
+          const mark=item.querySelector<HTMLElement>('.work-progress')!;
+          mark.hidden=!work.marker;
+          mark.textContent=work.marker;
+          if(work.marker) mark.setAttribute('aria-label',work.previouslyCompleted?'曾经完成；本次进度 '+work.marker.replace('✓','').trim():work.marker==='◐'?'尚未完成，无进度记录':'尚未完成，进度 '+work.marker);
+          item.querySelector<HTMLElement>('.sr-only')!.hidden=!work.completed;
+          fragment.append(item);
+        }
+        list.replaceChildren(fragment); filter();
+      } catch(error) { count.textContent='无法读取本地模拟数据：'+(error as Error).message; }
+    }
+    for(const button of buttons) button.addEventListener('click',()=>{selected=button.dataset.type??'';filter();});
+    render();
+    window.addEventListener('pageshow',render);
+    window.addEventListener('storage',event=>{if(event.key===DEMO_KEY) render();});
   }
 </script>

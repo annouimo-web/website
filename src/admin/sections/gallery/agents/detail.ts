@@ -1,5 +1,6 @@
 import { currentProgress, parseScale, recordProgress, type DetailExperience } from './detail-model';
 import { updateProgressBar } from './progress-bar';
+import { saveDemoWork } from '../../../../shared/gallery/agents/demo-store';
 import { mockDetail } from './detail-mock';
 import { formatProgress, parseProgress } from './progress';
 
@@ -19,7 +20,10 @@ export function mountWorkDetail(root: HTMLElement) {
   if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === new URL(back.href).pathname && history.length > 1) back.onclick = event => {
     event.preventDefault(); history.back();
   };
-  const work = mockDetail(params.get('id') ?? '');
+  let work: ReturnType<typeof mockDetail>;
+  try { work = mockDetail(params.get('id') ?? ''); } catch(e) {
+    const error=find('[data-error]'); error.textContent='无法读取模拟数据：'+(e as Error).message; error.hidden=false; return;
+  }
   if (!work) {
     const error = find('[data-error]');
     error.textContent = '未找到作品。请从首页、清单或作品库进入。';
@@ -39,6 +43,16 @@ export function mountWorkDetail(root: HTMLElement) {
   const feedback = find('[data-feedback]');
   const list = find('[data-experiences]');
   const template = find<HTMLTemplateElement>('[data-experience-template]');
+  let previous = structuredClone(work);
+  function persist() {
+    try { saveDemoWork(work!, previous); previous=structuredClone(work!); return true; }
+    catch(error) {
+      work=structuredClone(previous);
+      feedback.textContent='未保存：'+(error as Error).message;
+      renderExperiences(); return false;
+    }
+  }
+  window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
 
   function updateActions() {
     home.textContent = work!.inHome ? '移出首页' : '加入首页';
@@ -46,9 +60,10 @@ export function mountWorkDetail(root: HTMLElement) {
     start.hidden = work!.experiences.some(e => e.completedAt === null) || !startForm.hidden;
   }
   home.onclick = () => {
-    work.inHome = !work.inHome;
+    work!.inHome = !work!.inHome;
+    if(!persist()) return;
     updateActions();
-    feedback.textContent = work.inHome ? '已模拟加入首页' : '已模拟移出首页';
+    feedback.textContent = work!.inHome ? '已模拟加入首页' : '已模拟移出首页';
   };
   start.onclick = () => {
     startForm.reset();
@@ -67,8 +82,9 @@ export function mountWorkDetail(root: HTMLElement) {
     const form = new FormData(startForm);
     try {
       const scale = parseScale(String(form.get('unit') ?? ''), String(form.get('total') ?? ''));
-      work.experiences.push({ startedAt: now(), completedAt: null, scale, records: [] });
-      if (form.has('home')) work.inHome = true;
+      work!.experiences.push({ startedAt: now(), completedAt: null, scale, records: [] });
+      if (form.has('home')) work!.inHome = true;
+      if(!persist()) return;
       startForm.hidden = true;
       feedback.textContent = '已模拟开始';
       renderExperiences();
@@ -132,11 +148,13 @@ export function mountWorkDetail(root: HTMLElement) {
         error.textContent = '请输入有效范围内的数值'; return;
       }
       if (!recordProgress(experience, input.value, now())) { error.textContent = '进度未变化'; return; }
+      if(!persist()) return;
       feedback.textContent = '已模拟记录进度';
       renderExperiences();
     };
     get<HTMLButtonElement>('[data-complete]').onclick = () => {
       experience.completedAt = now();
+      if(!persist()) return;
       feedback.textContent = '已模拟完成；首页不自动移除';
       renderExperiences();
     };

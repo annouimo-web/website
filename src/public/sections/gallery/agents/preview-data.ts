@@ -1,8 +1,8 @@
-import { demoWorks } from '../../../../shared/gallery/agents/demo-data';
-import { formatProgress } from '../../../../shared/gallery/progress';
+import { readDemoWorks } from '../../../../shared/gallery/agents/demo-store.ts';
+import { formatProgress } from '../../../../shared/gallery/progress.ts';
 
 // 只在静态预览构建时使用虚构数据；正式接入后由 Gallery 服务端返回已排序摘要。
-export const previewWorks = demoWorks.filter(work=>work.experiences.length)
+export function getPreviewWorks() { return readDemoWorks().filter(work=>work.experiences.length)
   .map(work=>{
     const latest=[...work.experiences].sort((a,b)=>b.startedAt.localeCompare(a.startedAt))[0];
     const previous=work.experiences.some(e=>e!==latest && e.completedAt!==null);
@@ -13,4 +13,5 @@ export const previewWorks = demoWorks.filter(work=>work.experiences.length)
     return {id:work.id,title:work.title,type:work.type,marker,completed:latest.completedAt!==null,
       previouslyCompleted:previous,startedAt:latest.startedAt};
   }).sort((a,b)=>b.startedAt.localeCompare(a.startedAt)||(a.id<b.id?-1:1))
-  .map(({startedAt,...work})=>work);
+  .map(({startedAt,...work})=>work); }
+

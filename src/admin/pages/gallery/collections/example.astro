@@ -2,7 +2,6 @@
 import Page from '../../../../shared/design/layout/Page.astro';
 import Collection from '../../../sections/gallery/Collection.astro';
 import Example, { getHeadings } from '../../../sections/gallery/agents/example-collection.md';
-import { mockLibrary } from '../../../sections/gallery/agents/detail-mock';
 
 export const prerender = true;
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
@@ -10,7 +9,7 @@ if (!isPreview) return Astro.redirect(import.meta.env.BASE_URL);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Page home={{name:'管理端',href:base + '/'}} section={{name:'陈列室',href:base + '/gallery/'}} title="阅读清单示例" noindex>
-  <Collection title="阅读清单示例" headings={getHeadings()} works={mockLibrary()}>
+  <Collection title="阅读清单示例" headings={getHeadings()}>
     <Example />
   </Collection>
 </Page>

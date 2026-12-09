@@ -1,20 +1,6 @@
-import { parseProgress, type ProgressScale, type ProgressRecord } from './progress.ts';
-
-export interface DetailExperience {
-  startedAt: string;
-  completedAt: string | null;
-  scale: ProgressScale | null;
-  records: ProgressRecord[];
-}
-export interface DetailWork {
-  id: string;
-  title: string;
-  type: string;
-  creator: string | null;
-  year: number | null;
-  inHome: boolean;
-  experiences: DetailExperience[];
-}
+import { parseProgress, type ProgressScale } from './progress.ts';
+import type { DemoExperience as DetailExperience } from '../../../../shared/gallery/agents/demo-data.ts';
+export type { DemoExperience as DetailExperience, DemoWork as DetailWork } from '../../../../shared/gallery/agents/demo-data.ts';
 
 export function currentProgress(experience: DetailExperience) {
   return experience.records.at(-1)?.progress ?? null;

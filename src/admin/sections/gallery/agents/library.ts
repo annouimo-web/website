@@ -7,7 +7,10 @@ import { fillExperienceMark } from './work-reference';
 export function mountLibrary(root: HTMLElement) {
   const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   // 模拟数据与详情共用 ID；接入后端后只需替换这次列表读取。
-  const works = mockLibrary();
+  let works: ReturnType<typeof mockLibrary>;
+  try { works=mockLibrary(); } catch(error) {
+    find('[data-count]').textContent='无法读取模拟数据：'+(error as Error).message; return;
+  }
   const search = find<HTMLInputElement>('[data-search]');
   const type = find<AnnSelect>('#library-type');
   const experience = find<AnnSelect>('#library-experience');
@@ -37,6 +40,7 @@ export function mountLibrary(root: HTMLElement) {
   }
   // URL 保存筛选条件，使详情页返回时仍能找到原来的结果。
   function restore() {
+    try { works=mockLibrary(); } catch(error) { count.textContent=(error as Error).message; return; }
     const params = new URLSearchParams(location.search);
     search.value = params.get('q') ?? '';
     type.value = params.get('type') ?? '';
