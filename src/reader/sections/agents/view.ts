@@ -1,7 +1,7 @@
 import type { ReadingSession } from '../session';
 import type { Node } from '../navigation/model';
 import type { AnnSelect } from '../../../shared/design/controls/agents/select';
-import { FileView } from '../reading/agents/content';
+import { FileView } from '../reading/view';
 import { fileKind, githubUrl } from '../reading/reading';
 import { mountNavigation } from '../navigation/agents/navigation';
 

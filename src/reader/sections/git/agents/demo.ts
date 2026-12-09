@@ -3,7 +3,7 @@ import { makeTree, findPath, type Node } from '../../navigation/model';
 import { mountNavigation, changeCountsElement } from '../../navigation/agents/navigation';
 import { comparisonView } from '../comparison';
 import { renderCommitGraph } from './graph';
-import { FileView } from '../../reading/agents/content';
+import { FileView } from '../../reading/view';
 import { fileKind } from '../../reading/reading';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
 

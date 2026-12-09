@@ -1,7 +1,12 @@
+// 文件视图只负责呈现：文件内容及差异由 reading 提供，Markdown 和语法高亮分别复用本模块的渲染器。
+// 仓库相对路径解析沿用 Core，不自行实现路径规则。
 import { resolvePath, type Snapshot } from '@annouimo-web/reader';
-import { readContent, githubUrl, extension, imageTypes, markdown, compareLines, imageLoadMargin, type Comparison } from '../reading';
-import { highlightText, languageFor } from '../highlight';
+import { readContent, githubUrl, extension, imageTypes, compareLines, type Comparison } from './reading';
+import { markdown, imageLoadMargin } from './markdown';
+import { highlightText, languageFor } from './highlight';
 
+// 一个视图维护当前阅读任务、图片临时 URL、标题锚点及图片观察器；
+// 路径跳转交给外部阅读会话，不自行修改仓库或版本。
 export class FileView {
   private generation = 0;
   private urls: string[] = [];
@@ -9,6 +14,7 @@ export class FileView {
 
   constructor(private readonly element: HTMLElement, private readonly follow: (path: string, anchor?: string) => boolean) {}
 
+  // 切换或关闭文件时，使旧异步任务失效、停止图片观察、清空正文与锚点，并释放临时 URL。
   clear() {
     this.generation++;
     this.imageObserver?.disconnect();
@@ -18,16 +24,20 @@ export class FileView {
     this.urls = [];
   }
 
+  // 每次打开文件从顶部显示加载状态，只允许当前任务安装读取结果；旧请求不主动取消。
   async show(snapshot: Snapshot, path: string, source: boolean, comparison?: Comparison, anchor?: string) {
     this.clear();
     this.element.scrollTop = 0;
     const generation = this.generation;
     this.element.textContent = '正在读取…';
     try {
-      const content=await readContent(snapshot,path,source,comparison);
-      if(generation!==this.generation)return;
-      if(content.kind==='diff'){
-        const {before,after}=content;
+      const content = await readContent(snapshot, path, source, comparison);
+      if (generation !== this.generation) return;
+
+      // 差异以带增删标记的纯文本行显示，不提供编辑器或双栏对比。
+      // 正文无变化时提示对象模式或类型变化。
+      if (content.kind === 'diff') {
+        const { before, after } = content;
         const parts = compareLines(before, after);
         const pre = document.createElement('pre');
         pre.className = 'reader-diff';
@@ -43,16 +53,18 @@ export class FileView {
         return;
       }
 
+      // 普通阅读按类型呈现：图片用临时 URL；Markdown 渲染后可定位标题；
+      // 源码按扩展名尝试高亮，不支持时显示纯文本。
       this.element.replaceChildren();
-      if(content.kind==='image'){
-        const img=document.createElement('img');
-        img.alt=path.split('/').at(-1)??path;
-        this.setImage(img,content.bytes,content.mime);
+      if (content.kind === 'image') {
+        const img = document.createElement('img');
+        img.alt = path.split('/').at(-1) ?? path;
+        this.setImage(img, content.bytes, content.mime);
         this.element.append(img);
-      }else if(content.kind==='markdown'){
-        this.showMarkdown(content.text,snapshot,path,generation);
-        if(anchor)this.scrollTo(anchor);
-      }else{
+      } else if (content.kind === 'markdown') {
+        this.showMarkdown(content.text, snapshot, path, generation);
+        if (anchor) this.scrollTo(anchor);
+      } else {
         const pre = document.createElement('pre');
         pre.className = 'reader-code';
         const code = document.createElement('code');
@@ -64,6 +76,8 @@ export class FileView {
         pre.append(code);
         this.element.append(pre);
       }
+    // 读取或渲染失败时提供错误信息及固定版本 GitHub 链接；
+    // 已删除文件的比较链接指向基准版本。
     } catch (error) {
       if (generation !== this.generation) return;
       const message = document.createElement('p');
@@ -79,20 +93,24 @@ export class FileView {
     }
   }
 
+  // 图片通过 Blob URL 在 img 中呈现，SVG 也不内联到页面；记录 URL 以便清理。
   private setImage(img: HTMLImageElement, bytes: Uint8Array, type: string) {
     const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type }));
     this.urls.push(url);
     img.src = url;
   }
 
+  // 解析标题锚点并滚动；无效锚点不打断阅读。
   scrollTo(anchor: string) {
     try { this.headings.get(decodeURIComponent(anchor))?.scrollIntoView(); } catch {}
   }
 
+  // 正文沿用 shared 的 prose 样式；生成标题索引、处理链接并按需加载图片。
   private showMarkdown(text: string, snapshot: Snapshot, path: string, generation: number) {
     const prose = document.createElement('div');
     prose.className = 'prose reader-prose';
     prose.innerHTML = markdown.render(text);
+    // 标题锚点按小写文本生成，移除特殊符号，空格改为连字符；重复标题增加数字后缀。
     for (const heading of prose.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6')) {
       const slug = (heading.textContent ?? '').trim().toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replace(/ /g, '-');
       let key = slug;
@@ -104,7 +122,9 @@ export class FileView {
     this.observeSnapshotImages(prose, snapshot, path, generation);
   }
 
-  // 本地链接优先进入同一固定版本，外部链接在新窗口打开。
+  // 页内链接定位标题，HTTP(S) 和 mailto 外链在新窗口打开。
+  // 相对链接解析到同一快照：存在的目标优先在 Reader 打开；
+  // 修饰键点击或无法内部跳转时保留 GitHub 固定版本链接，非法路径禁用。
   private bindSnapshotLinks(prose: HTMLElement, snapshot: Snapshot, path: string) {
     for (const link of prose.querySelectorAll('a')) {
       const href = link.getAttribute('href') ?? '';
@@ -137,7 +157,9 @@ export class FileView {
     }
   }
 
-  // 只读取同一快照里的受支持图片；过期阅读操作不得替换当前图片。
+  // 用 IntersectionObserver 在图片接近阅读区域时读取一次。
+  // 仅解析同一快照中的受支持图片；失败保留占位，不自动重试。
+  // 过期任务不得替换当前图片；资源释放由 clear 负责。
   private observeSnapshotImages(prose: HTMLElement, snapshot: Snapshot, path: string, generation: number) {
     const observer = new IntersectionObserver(items => {
       for (const { target, isIntersecting } of items) {

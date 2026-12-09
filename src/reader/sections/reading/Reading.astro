@@ -5,9 +5,14 @@ import '../../../shared/design/content/agents/prose.css';
 import 'highlight.js/styles/github.css';
 import 'katex/dist/katex.min.css';
 ---
+<!-- 文件阅读区默认隐藏；文件名、路径/大小及操作状态由上层阅读会话更新。 -->
 <section class="reader-reading" data-reading aria-label="文件阅读" hidden>
   <header class="reader-reading-head">
-    <div><strong data-filename></strong><div class="meta" data-filemeta></div></div>
+    <div>
+      <strong data-filename></strong>
+      <div class="meta" data-filemeta></div>
+    </div>
+    <!-- 使用原生按钮；差异、源码和换行按阅读内容启用，另提供全屏与关闭。 -->
     <div class="reader-reading-actions">
       <button type="button" data-diff hidden>差异</button>
       <button type="button" data-source hidden>源码</button>
@@ -16,5 +21,6 @@ import 'katex/dist/katex.min.css';
       <button type="button" data-close aria-label="关闭文件">关闭</button>
     </div>
   </header>
+  <!-- 内容容器可获得键盘焦点，具体正文由 FileView 渲染。 -->
   <div class="reader-file" data-file tabindex="0"></div>
 </section>
