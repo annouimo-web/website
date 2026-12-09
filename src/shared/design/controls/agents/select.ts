@@ -45,10 +45,30 @@ export class AnnSelect extends HTMLElement {
     else if (item.offsetTop + item.offsetHeight > this.menu.scrollTop + this.menu.clientHeight)
       this.menu.scrollTop = item.offsetTop + item.offsetHeight - this.menu.clientHeight;
   }
+  /** Anchor to the leading edge, then constrain both axes to the visible viewport. */
+  private positionMenu() {
+    if (!this.opened) return;
+    const menu=this.menu, field=this.trigger.parentElement!;
+    const rect=field.getBoundingClientRect();
+    const viewport=document.documentElement.clientWidth, height=document.documentElement.clientHeight;
+    const margin=8, gap=4;
+    menu.style.left='0px'; menu.style.right='auto';
+    menu.style.top='calc(100% + 4px)'; menu.style.bottom='auto';
+    menu.style.minWidth=Math.min(rect.width,Math.max(0,viewport-margin*2))+'px';
+    menu.style.maxHeight='16rem';
+    const width=menu.getBoundingClientRect().width;
+    const left=Math.max(margin,Math.min(rect.left,viewport-margin-width));
+    menu.style.left=(left-rect.left)+'px';
+    const below=height-rect.bottom-gap-margin, above=rect.top-gap-margin;
+    const up=below<menu.getBoundingClientRect().height && above>below;
+    if(up){menu.style.top='auto';menu.style.bottom='calc(100% + 4px)'}
+    menu.style.maxHeight=Math.max(0,Math.min(up?above:below,16*parseFloat(getComputedStyle(document.documentElement).fontSize)))+'px';
+  }
   private open(index = Math.max(0,this.options.findIndex(o=>o.dataset.value === this.value))) {
     if (!this.options.length) return;
     this.menu.hidden = false;
     this.trigger.setAttribute('aria-expanded','true');
+    this.positionMenu();
     this.highlight(index);
   }
   private close() {
@@ -76,6 +96,8 @@ export class AnnSelect extends HTMLElement {
     if (this.listeners) return;
     this.listeners = new AbortController();
     const signal = this.listeners.signal;
+    window.addEventListener('resize',()=>this.positionMenu(),{signal});
+    window.addEventListener('scroll',event=>{if(event.target!==this.menu)this.positionMenu()},{signal,capture:true,passive:true});
     this.value = this.value;
     const optionIndex = (target: EventTarget | null) => {
       const item = target instanceof Element ? target.closest<HTMLElement>('[role="option"]') : null;

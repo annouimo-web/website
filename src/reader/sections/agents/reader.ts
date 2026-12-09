@@ -9,11 +9,11 @@ const icons:Record<string,string>={
 export function mountReader(root:HTMLElement){
  const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
  const stage=$('[data-stage]'),navigation=$('[data-navigation]'),tree=$('[data-tree]'),columns=$('[data-columns]'),reading=$('[data-reading]'),file=$('[data-file]');
- const version=$<AnnSelect>('#reader-version'),repository=$<AnnSelect>('#reader-repository');
+ const version=$<AnnSelect>('#reader-version'),repository=$<AnnSelect>('#reader-repository'),organization=$<AnnSelect>('#reader-org');
  const versions=new Map<string,string>();for(const s of snapshots)if(!versions.has(s.repo))versions.set(s.repo,s.branch);
  let roots=makeTree(versions),path:Node[]=findPath(roots,snapshots[0].repo),full=false,source=false,wrap=true;
- const remembered=new Map<string,string>();
- let displayed='',lastRepo='',lastLayout='',lastWidth=0;
+ const remembered=new Map<string,string>(), rememberedRepos=new Map<string,string>();
+ let displayed='',lastRepo='',lastOrg='',lastLayout='',lastWidth=0;
  const scroll=new Map<string,number>();
  const base=import.meta.env.BASE_URL.replace(/\/$/,'');
  const current=()=>path.at(-1);
@@ -56,14 +56,13 @@ export function mountReader(root:HTMLElement){
   if(state.tree){
    tree.dataset.scrollKey='tree';
    const project=path.find(n=>n.kind==='repo')!;
-   const title=document.createElement('div');title.className='reader-column-title';title.textContent=project.name;tree.append(title);
+   tree.setAttribute('aria-label',project.name+' 工程树');
    const dirs=path.filter(n=>n.kind==='dir');
    list(tree,project.children,0,new Set(dirs.slice(0,Math.max(0,state.cut-1)).map(n=>n.id)));
   }
   for(const level of levels.slice(state.cut,state.cut+state.cols)){
    const col=document.createElement('section');col.className='reader-column';col.dataset.scrollKey=level.id;col.setAttribute('aria-label',level.title);
-   const title=document.createElement('div');title.className='reader-column-title';title.textContent=level.title;title.title=level.title;col.append(title);
-   list(col,level.items);columns.append(col);
+    list(col,level.items);columns.append(col);
   }
   for(const el of navigation.querySelectorAll<HTMLElement>('[data-scroll-key]'))el.scrollTop=scroll.get(el.dataset.scrollKey!)||0;
   if(focused){const el=[...navigation.querySelectorAll<HTMLElement>('[data-node]')].find(e=>e.dataset.node===focused);el?.focus({preventScroll:true})}
@@ -82,6 +81,15 @@ export function mountReader(root:HTMLElement){
   for(const n of path.filter(n=>n.kind==='dir'||n.kind==='file')){const sep=document.createElement('span');sep.textContent='›';sep.setAttribute('aria-hidden','true');crumb.append(sep,button(n.name,()=>select(n)))}
   crumb.scrollLeft=crumb.scrollWidth;
   const s=snap(),repo=s?.repo||'';
+  const owner=repo.split('/')[0], repos=[...new Set(snapshots.filter(x=>x.repo.startsWith(owner+'/')).map(x=>x.repo))];
+  $('[data-repository]').hidden=repos.length<=1;
+  $('[data-single-repository]').hidden=repos.length!==1;
+  $('[data-single-repository]').textContent=project.name;
+  if(typeof repository.setOptions==='function'){
+   if(owner!==lastOrg){repository.setOptions(repos.map(value=>({value,label:value.split('/')[1]})),repo);lastOrg=owner}
+   else if(repository.value!==repo)repository.value=repo;
+   if(organization.value!==owner)organization.value=owner;
+  }
   const choices=snapshots.filter(x=>x.repo===repo);
   $('[data-version]').hidden=choices.length<=1;
   $('[data-single-version]').hidden=choices.length!==1;
@@ -130,12 +138,17 @@ export function mountReader(root:HTMLElement){
  }
  function render(animate=false){updateToolbar();drawFile();drawNav(animate)}
  version.addEventListener('change',()=>{const s=snap();if(!s)return;const old=path.map(n=>n.id);versions.set(s.repo,version.value);roots=makeTree(versions);path=[];for(const id of old.reverse()){const found=findPath(roots,id);if(found.length){path=found;break}}full=false;source=false;lastLayout='';render(true)});
- repository.addEventListener('change',()=>{
-  const old=current();if(old?.repo)remembered.set(old.repo,old.id);
-  const repo=repository.value;
+ function switchRepository(repo:string){
+  const old=current();if(old?.repo){remembered.set(old.repo,old.id);rememberedRepos.set(old.repo.split('/')[0],old.repo)}
   path=findPath(roots,remembered.get(repo)||repo);
   if(!path.length)path=findPath(roots,repo);
   full=false;source=false;lastLayout='';render(true);
+ }
+ repository.addEventListener('change',()=>switchRepository(repository.value));
+ organization.addEventListener('change',()=>{
+  const owner=organization.value;
+  const repo=rememberedRepos.get(owner)||snapshots.find(x=>x.repo.startsWith(owner+'/'))?.repo;
+  if(repo)switchRepository(repo);
  });
  $('[data-reset]').onclick=()=>{const project=path.find(n=>n.kind==='repo');if(project)select(project)};
  $('[data-close]').onclick=close;

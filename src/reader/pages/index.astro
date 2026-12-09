@@ -1,17 +1,11 @@
 ---
 import Site from '../../shared/design/layout/Site.astro';
-import Topbar from '../../shared/design/layout/Topbar.astro';
 import Reader from '../sections/Reader.astro';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const preview = process.env.WEBSITE_PAGES_PREVIEW === '1';
 ---
 <Site title="Reader · Annouimo" noindex>
-  <Topbar breadcrumb={[{name:'Annouimo',href:preview?base.replace(/\/reader$/,'')+'/':'https://www.annouimo.com/'},{name:'Reader'}]} />
   <main id="main"><Reader /></main>
 </Site>
 <style>
   :global(body) { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
-  :global(body > .topbar) { flex:none; }
-  :global(body > .topbar .topbar-inner) { width:calc(100% - 32px); max-width:none; }
   main { flex:1; min-height:0; display:flex; }
 </style>
