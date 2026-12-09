@@ -62,7 +62,7 @@ export function mountGitDemo(root:HTMLElement){
   const baselines:Record<string,string>={dev:'d400001',main:'m100001','feature/diagnostics':'d400001'};
   let comparison:string|undefined, compareKind:'baseline'|'temporary'='baseline';
   let path='src/index.ts', roots:Node[]=[], chosen:Node[]=[], source=false, full=false, wrap=true, showDiff=true;
-  let displayed='';
+  let displayed='', graphSignature='', lastStageWidth=-1;
   const view=new FileView(file, target=>selectPath(target));
   const navigation=mountNavigation(root,node=>selectPath(node.path??''));
   function selectPath(target:string){
@@ -71,6 +71,8 @@ export function mountGitDemo(root:HTMLElement){
   }
   function setPanel(open:boolean){panel.hidden=!open;$('[data-git-toggle]').setAttribute('aria-expanded',String(open));}
   function graph(){
+    const signature=JSON.stringify([selected,current,tracked,baselines[tracked]]);
+    if(signature===graphSignature)return;
     const container=$('[data-git-history]'), scroll=container.scrollTop;
     const graphElement=document.createElement('div');graphElement.className='git-graph';
     graphElement.style.setProperty('--git-rail',railWidth+'px');
@@ -99,6 +101,7 @@ export function mountGitDemo(root:HTMLElement){
       button.append(title,meta);button.onclick=()=>{selected=c.id;renderPanel();graph();container.querySelector<HTMLElement>('[data-commit="'+c.id+'"]')?.focus({preventScroll:true});};graphElement.append(button);
     }
     graphElement.append(svg);container.replaceChildren(graphElement);container.scrollTop=scroll;
+    graphSignature=signature;
   }
   function renderPanel(){
     $('[data-git-selected]').textContent=selected;
@@ -112,6 +115,7 @@ export function mountGitDemo(root:HTMLElement){
     $('[data-git-compare]').textContent=comparison?'退出比较':'比较基准与当前';
   }
   function render(){
+    lastStageWidth=stage.clientWidth;
     const currentSnapshot=snapshot(current), before=comparison?snapshot(comparison):undefined;
     const changes=before?compare(before,currentSnapshot):[];
     const marks=new Map<string,NodeMark>(), counts=new Map<string,ChangeCounts>();
@@ -178,6 +182,11 @@ export function mountGitDemo(root:HTMLElement){
   $('[data-wrap]').onclick=()=>{wrap=!wrap;render();};
   $('[data-full]').onclick=()=>{full=!full;render();};
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)setPanel(false);});
-  new ResizeObserver(()=>render()).observe(stage);
+  new ResizeObserver(()=>{
+    const width=stage.clientWidth;
+    if(width===lastStageWidth)return;
+    lastStageWidth=width;
+    render();
+  }).observe(stage);
   render();
 }

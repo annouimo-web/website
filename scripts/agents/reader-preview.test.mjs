@@ -200,6 +200,9 @@ try {
     await git.getByRole('button', {name:'关闭 Git 面板'}).click();
     await page.locator('[data-demo-exit]').waitFor();
     await page.locator('[data-file] .reader-diff').waitFor();
+    // Closing the side panel changes the available width; let ResizeObserver
+    // finish the responsive layout before checking node geometry and colors.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const node = path=>page.locator('[data-node="demo/reader/'+path+'"]:visible').first();
     const src=node('src');
     assert.equal(await src.locator('.reader-change-counts').textContent(),'+1~2−1');
@@ -207,25 +210,42 @@ try {
       assert.equal(await node(path).getAttribute('data-change'),kind);
     }
     const verifyColors = async expected => {
-      const paths=['src/index.ts','src/diagnostics.ts','src/legacy.ts'];
-      for (const [i,path] of paths.entries()) {
-        const actual=await node(path).evaluate(el=>['[data-name]','[data-icon]','.reader-change-mark'].map(selector=>getComputedStyle(el.querySelector(selector)).color));
-        assert.deepEqual(actual,Array(3).fill(expected[i]),path+' name/icon/mark colors');
-      }
-      const counts=await src.locator('.reader-change-counts > span').evaluateAll(els=>els.map(el=>getComputedStyle(el).color));
-      assert.deepEqual(counts,[expected[1],expected[0],expected[2]]);
+      // Query the current document in one synchronous browser task. Element handles
+      // obtained before a responsive redraw may refer to detached template clones.
+      const readStyles = () => {
+        const getNode = path => [...document.querySelectorAll('[data-node="demo/reader/'+path+'"]')]
+          .find(el=>el.isConnected && el.getClientRects().length && getComputedStyle(el).visibility==='visible');
+        const paths=['src/index.ts','src/diagnostics.ts','src/legacy.ts'];
+        const colors=paths.map(path=>{
+          const el=getNode(path);
+          return el ? ['[data-name]','[data-icon]','.reader-change-mark'].map(selector=>{
+            const child=el.querySelector(selector);
+            return child?.isConnected ? getComputedStyle(child).color : null;
+          }) : null;
+        });
+        const dir=getNode('src');
+        const counts=dir ? [...dir.querySelectorAll('.reader-change-counts > span')].map(el=>getComputedStyle(el).color) : [];
+        return {colors,counts,scheme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
+      };
+      const actual=await page.evaluate(readStyles);
+      assert.deepEqual(actual.colors,expected.map(color=>Array(3).fill(color)),JSON.stringify(actual));
+      assert.deepEqual(actual.counts,[expected[1],expected[0],expected[2]],JSON.stringify(actual));
     };
     await page.emulateMedia({colorScheme:'light'});
     await verifyColors(['rgb(139, 92, 18)','rgb(34, 110, 62)','rgb(163, 44, 44)']);
     await page.emulateMedia({colorScheme:'dark'});
     await verifyColors(['rgb(237, 191, 114)','rgb(139, 208, 157)','rgb(244, 160, 160)']);
     await page.emulateMedia({colorScheme:'light'});
-    assert.equal(await node('src/legacy.ts').locator('[data-name]').evaluate(el=>getComputedStyle(el).textDecorationLine),'line-through');
+    assert.equal(await page.evaluate(()=>{
+      const el=[...document.querySelectorAll('[data-node="demo/reader/src/legacy.ts"] [data-name]')].find(el=>el.isConnected&&el.getClientRects().length);
+      return el ? getComputedStyle(el).textDecorationLine : null;
+    }),'line-through');
     assert.equal(await node('docs/agents').locator('.reader-change-counts').textContent(),'~1');
     assert.equal(await git.locator('[data-git-summary]').textContent(),'+1~4−1');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', {name:'Git', exact:true}).click();
     await git.waitFor();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     await verifyGraph();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await git.getByRole('button', {name:'关闭 Git 面板'}).click();
