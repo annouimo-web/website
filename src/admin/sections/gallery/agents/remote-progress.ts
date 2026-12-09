@@ -21,8 +21,7 @@ export function remoteProgressHistory(experienceId: string, initial: ProgressRec
       latest = latest.filter(item => item.id !== record.id);
       try {
         const data = await readOverview();
-        latest = data.progressRecords.filter(r => r.experienceId === experienceId).sort((a, b) =>
-          (b.occurredAt ?? '').localeCompare(a.occurredAt ?? '') || a.id.localeCompare(b.id));
+        latest = data.progressRecords.filter(r => r.experienceId === experienceId);
       } catch {
         // The undo is confirmed. Keep the last locally known preceding record.
       }

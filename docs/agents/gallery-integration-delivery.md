@@ -4,7 +4,7 @@ Website 以 `1905a9b` 接手，并在联调中纳入并行进入 `dev` 的 Reade
 
 ## 本地入口
 
-需要 Node.js 24、Python 3、同级 `gallery` 检出及公开 Writing/Reader 构建依赖。Gallery 联调版本为 `2a734ad`，包含 `getOverview`、维护名称上下文和 `backupRepository` 契约。可通过 `GALLERY_DIR` 指定不同路径。
+需要 Node.js 24、Python 3、同级 `gallery` 检出及公开 Writing/Reader 构建依赖。Gallery 联调版本为 `a14d4f9`，包含 `getOverview`、维护名称上下文和 `backupRepository` 契约。可通过 `GALLERY_DIR` 指定不同路径。
 
 ```sh
 npm ci
@@ -41,3 +41,5 @@ Gallery 的 `getOverview()` 在单个 D1 批次读取管理视图。维护预览
 - 分别构建 public、admin、preview，两个 Website Worker 完成 Wrangler dry-run。CI 通过独立 [Gallery integration](../../.github/workflows/gallery-integration.yml) 工作流使用固定 Gallery 实现运行浏览器链路。浏览器链路通过真实 Service Binding 调用本地 Gallery Worker，使用实际 Miniflare D1 和模拟 GitHub API。
 - 浏览器覆盖 320/390/1280px、Access 拒绝路径与跨站写入、首次开始及重读、未知完成日期、精确记录和撤销、首页重排与增删、清单编辑与归档、公开目录隔离，以及维护冲突、审核过期、故障状态和独立重试。数据库传输不确定性也由 Gallery 的独立测试覆盖。
 - 后续云端验收需分别确认测试和生产账户、隔离的 D1 与备份仓库、Access 应用和独立的 Gallery Secret。只读核实 `annouimo-web/gallery-storage` 可见性为私有，默认分支为 `main`，最小凭证、分支权限、实际写入耗时及真实恢复仍需在获准环境验证。历史日期、ID、计量与重叠经历等沿用 Gallery 的独立迁移清单。
+
+历史迁移后的管理详情沿用 Gallery 提供的经历和进度顺序。开始日期未知时，使用最早可靠进度或完成日期确定该经历在详情中的位置，日期标签仍显示实际日期或未知。联调仍只使用合成夹具。

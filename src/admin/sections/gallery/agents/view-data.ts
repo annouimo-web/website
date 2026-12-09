@@ -10,10 +10,10 @@ export async function loadOverview(): Promise<Overview> {
     experiences: demo.flatMap(work => work.experiences.map(e => ({
       id: work.id + '/' + e.startedAt, workId: work.id, startedAt: e.startedAt,
       completedAt: e.completedAt, completed: e.completedAt !== null,
-    }))),
+    }))).sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? '') || a.id.localeCompare(b.id)),
     progressRecords: demo.flatMap(work => work.experiences.flatMap(e => e.records.map((r, i) => ({
       ...r, id: work.id + '/' + e.startedAt + '/' + i, experienceId: work.id + '/' + e.startedAt,
-    })))),
+    })))).sort((a, b) => (b.occurredAt ?? '').localeCompare(a.occurredAt ?? '') || a.id.localeCompare(b.id)),
     home: { workIds: demo.filter(work => work.inHome).map(work => work.id) },
     collections: [],
   };
@@ -26,12 +26,11 @@ export function describeWorks(data: Overview) {
   return data.works.map(work => ({
     ...work, type: types.get(work.typeId) ?? work.typeId, year: work.releaseYear,
     inHome: data.home.workIds.includes(work.id),
-    experiences: (experiences.get(work.id) ?? []).sort((a, b) =>
-      (b.startedAt ?? '').localeCompare(a.startedAt ?? '') || a.id.localeCompare(b.id)).map(experience => ({
-        ...experience,
-        records: (records.get(experience.id) ?? []).sort((a, b) =>
-          (b.occurredAt ?? '').localeCompare(a.occurredAt ?? '') || a.id.localeCompare(b.id)),
-      })),
+    // Gallery orders its management facts the same way as the public directory.
+    experiences: (experiences.get(work.id) ?? []).map(experience => ({
+      ...experience,
+      records: records.get(experience.id) ?? [],
+    })),
   }));
 }
 export type ViewWork = ReturnType<typeof describeWorks>[number];

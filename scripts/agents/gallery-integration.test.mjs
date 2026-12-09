@@ -212,5 +212,15 @@ test('Browser → Website Workers → Gallery RPC → 隔离 D1 / 模拟 GitHub'
     assert.equal((await row('SELECT revision FROM gallery_revision WHERE singleton=?',1)).revision,revision);
     assert.equal(await page.locator('[data-receipts] a').count(),2);
   });
+  await t.test('管理详情保留 Gallery 的历史日期回退顺序', async () => {
+    await db.prepare("INSERT INTO experiences (id,work_id,started_at,completed,completed_at) VALUES ('older-known','legacy-a',?,1,?)")
+      .bind('2022-01-01T04:00:00.000Z','2022-02-01T04:00:00.000Z').run();
+    await db.prepare("INSERT INTO progress_records (id,experience_id,occurred_at,progress) VALUES ('historical-order','legacy-history',?,1)")
+      .bind('2024-01-01T04:00:00.000Z').run();
+    await page.goto(detail);
+    await page.getByText('开始日期未知 — 完成日期未知').waitFor();
+    const periods = await page.locator('[data-period]').allTextContents();
+    assert.ok(periods.findIndex(value => value.includes('开始日期未知')) < periods.findIndex(value => value.includes('2022-01-01')));
+  });
   assert.deepEqual(errors,[]);
 });
