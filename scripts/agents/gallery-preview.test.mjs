@@ -93,10 +93,10 @@ try {
   // 管理页面的功能选择与具体对象保持独立。
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:844});
-    for(const [path,active] of [['',null],['library/','作品库'],['collections/','清单'],['collections/example/','清单'],['work/?id=demo-02',null]]){
+    for(const [path,active] of [['',null],['library/','作品库'],['collections/','清单'],['collections/example/','清单'],['maintenance/','维护'],['work/?id=demo-02',null]]){
       await page.goto(base+'admin/gallery/'+path);
       const nav=page.getByRole('navigation',{name:'栏目导航'});
-      assert.deepEqual(await nav.getByRole('link').allTextContents(),['作品库','清单']);
+      assert.deepEqual(await nav.getByRole('link').allTextContents(),['作品库','清单','维护']);
       await checkTopbar(width,path);
       const selected=nav.locator('[aria-current]');
       assert.equal(await selected.count(),active?1:0);
@@ -106,7 +106,7 @@ try {
         assert.equal(await page.locator('#gallery-object-crumb').isVisible(),width>700);
         assert.equal(await page.locator('[data-source-nav]').isVisible(),false);
       }
-      const expectedTitle=path==='library/'?'作品库':path==='collections/'?'清单':path==='collections/example/'?'阅读清单示例':path.startsWith('work/')?'科学革命的结构':'陈列室';
+      const expectedTitle=path==='library/'?'作品库':path==='collections/'?'清单':path==='collections/example/'?'阅读清单示例':path==='maintenance/'?'维护':path.startsWith('work/')?'科学革命的结构':'陈列室';
       assert.equal(await page.locator('main .page-heading h1:visible').textContent(),expectedTitle);
     }
   }
@@ -162,6 +162,50 @@ try {
   await page.goto(base+'public/gallery/');
   await page.waitForFunction(()=>document.querySelector('[data-count]').textContent.includes('部作品'));
   assert.equal(await item.count(),0);
+  // 维护预览：整份审核、导入、错误回传、失败后的安全重试。
+  await page.goto(base+'admin/gallery/maintenance/');
+  await page.locator('[data-example="success"]').click();
+  const sample=await page.locator('[data-plan]').inputValue();
+  await page.locator('[data-preview]').click();
+  await page.locator('[data-review]').waitFor();
+  assert.match(await page.locator('[data-summary]').textContent(),/新增 1 项 · 修改 5 项 · 删除 2 项/);
+  assert.equal(await page.locator('[data-difference] .maintenance-group').count(),6);
+  assert.equal(await page.locator('[data-difference] .maintenance-operation[data-operation="delete"]').count(),2);
+  assert.match(await page.locator('[data-difference] .maintenance-markdown strong').textContent(),/科学革命的结构/);
+  assert.equal(await page.locator('[data-difference] input').count(),0);
+  await page.locator('[data-return]').click();
+  assert.equal(await page.locator('[data-plan]').inputValue(),sample);
+  await page.locator('[data-file]').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(sample)});
+  await page.locator('[data-preview]').click();
+  await page.locator('[data-confirm]').click();
+  assert.equal(await page.locator('[data-confirm]').isDisabled(),true);
+  await page.locator('[data-result]').waitFor();
+  assert.equal(await page.locator('[data-result-title]').textContent(),'修改已完成');
+  for(const [scenario,title] of [['invalid','校验失败'],['conflict','存在冲突']]){
+    await page.locator('[data-example="'+scenario+'"]').click();
+    await page.locator('[data-preview]').click();
+    assert.equal(await page.locator('[data-result-title]').textContent(),title);
+    assert.equal(await page.locator('[data-copy]').isVisible(),true);
+  }
+  for(const [scenario,title] of [['stale','审核已过期'],['before-failed','执行前备份失败'],['unconfirmed','执行结果未知'],['unchanged','无需修改'],['after-failed','修改已完成，后备份失败']]){
+    await page.locator('[data-example="'+scenario+'"]').click();
+    await page.locator('[data-preview]').click();
+    await page.locator('[data-confirm]').click();
+    await page.locator('[data-result]').waitFor();
+    assert.equal(await page.locator('[data-result-title]').textContent(),title);
+    assert.equal(await page.locator('[data-confirm]').isVisible(),false);
+    assert.equal(await page.locator('[data-retry]').isVisible(),scenario==='after-failed');
+  }
+  await page.locator('[data-retry]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-result-title]').textContent==='修改已完成');
+  await page.locator('[data-backup]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-backup-result]').textContent.includes('模拟备份成功'));
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    await page.locator('[data-example="success"]').click();
+    await page.locator('[data-preview]').click();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'maintenance horizontal overflow '+width);
+  }
   assert.deepEqual(errors,[]);
   console.log('Gallery browser workflow passed');
 } finally { await browser?.close(); await new Promise(r=>server.close(r)); }

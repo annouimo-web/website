@@ -93,6 +93,10 @@ jobs:
               assert len(re.findall(r"<main\b", page)) == 1, "one shared main layout"
               assert "topbar-inner" in page and "管理端" in page
               assert "topbar-breadcrumb" in page and 'aria-label="栏目导航"' in page
+          maintenance = (dist / "admin/gallery/maintenance/index.html").read_text()
+          assert "data-maintenance" in maintenance and "data-review" in maintenance
+          assert "/website/admin/gallery/maintenance/" in home
+          assert not (dist / "public/gallery/maintenance/index.html").exists()
           assert "/website/admin/gallery/library/" in home
           assert not (dist / "public/gallery/library/index.html").exists()
           public_gallery = (dist / "public/gallery/index.html").read_text()

@@ -1,0 +1,69 @@
+---
+import '../../../shared/design/controls/controls.css';
+import '../../../shared/design/content/agents/prose.css';
+import './agents/maintenance.css';
+---
+<div class="gallery-maintenance" data-maintenance>
+  <p class="meta">模拟维护 · 不连接真实数据库或备份仓库。</p>
+  <section class="maintenance-section" aria-labelledby="backup-heading">
+    <div class="maintenance-row">
+      <div>
+        <h2 id="backup-heading">数据备份</h2>
+        <p class="meta">将当前业务数据同步至 GitHub。</p>
+      </div>
+      <button type="button" data-backup>立即备份</button>
+    </div>
+    <p><a href="https://github.com/annouimo-web/gallery-storage" target="_blank" rel="noopener noreferrer">查看备份仓库</a></p>
+    <p data-backup-result role="status" class="meta" hidden></p>
+  </section>
+  <section class="maintenance-section" aria-labelledby="plan-heading">
+    <h2 id="plan-heading">修改方案</h2>
+    <div data-entry>
+      <label for="maintenance-plan" class="meta">粘贴 AI 生成的 JSON 修改方案，或导入 JSON 文件。</label>
+      <textarea id="maintenance-plan" data-plan rows="8" spellcheck="false" placeholder="在此粘贴 JSON……"></textarea>
+      <div class="maintenance-actions">
+        <button type="button" data-import>导入文件</button>
+        <input type="file" accept=".json,application/json" data-file hidden />
+        <button type="button" class="primary" data-preview>预览修改</button>
+      </div>
+    </div>
+    <div data-review hidden>
+      <h3 data-description></h3>
+      <p class="meta" data-summary></p>
+      <div data-difference></div>
+      <p class="meta">确认将整体执行以上修改。若有不认可的内容，请交由 AI 调整后重新提交。</p>
+      <div class="maintenance-actions">
+        <button type="button" data-return>返回修改</button>
+        <button type="button" class="primary" data-confirm>确认执行</button>
+      </div>
+    </div>
+    <div data-result role="status" tabindex="-1" hidden>
+      <h3 data-result-title></h3>
+      <p data-result-message></p>
+      <div data-receipts></div>
+      <div class="maintenance-actions">
+        <button type="button" data-copy hidden>复制错误信息</button>
+        <button type="button" data-retry hidden>重试备份</button>
+        <button type="button" data-next>返回录入</button>
+      </div>
+    </div>
+  </section>
+  <section class="maintenance-samples" data-samples>
+    <h2>预览示例</h2>
+    <p class="meta">以下仅用于体验不同的审核和执行结果。</p>
+    <div class="maintenance-actions">
+      <button type="button" data-example="success">正常修改</button>
+      <button type="button" data-example="conflict">字段冲突</button>
+      <button type="button" data-example="invalid">校验失败</button>
+      <button type="button" data-example="stale">审核已过期</button>
+      <button type="button" data-example="before-failed">前备份失败</button>
+      <button type="button" data-example="after-failed">后备份失败</button>
+      <button type="button" data-example="unconfirmed">执行结果未知</button>
+      <button type="button" data-example="unchanged">无变化</button>
+    </div>
+  </section>
+</div>
+<script>
+  import { mountMaintenance } from './agents/maintenance';
+  document.querySelectorAll<HTMLElement>('[data-maintenance]').forEach(mountMaintenance);
+</script>

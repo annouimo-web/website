@@ -7,7 +7,7 @@ Annouimo 网站的统一前端工程。公开页面静态生成，内容与独�
 
 当前：主页、共享页面结构、写作归档及真实内容导入已完成；软件与研究暂为占位。陈列室公开目录、管理首页、作品库、清单及作品详情的第一轮前端设计已通过人工审核和浏览器测试。预览使用共享虚构数据及浏览器本地存储，支持开始、再次开始、记录进度、撤销、完成及首页维护；作品统一持有计量方式。正式公开站仍链接旧陈列室，管理端不连接真实数据。
 
-陈列室前端本阶段收尾，后续由 [Gallery](https://github.com/annouimo-web/gallery) 独立建设 D1、业务接口及备份恢复。后端验证后再接入 Website；GitHub Pages 保持模拟数据，供其他栏目的前端开发继续使用。
+[Gallery](https://github.com/annouimo-web/gallery) 后端已完成本地验证。Website 本阶段增加 [维护页面预览](https://annouimo-web.github.io/website/admin/gallery/maintenance/)，模拟录入、整体差异审核、冲突及备份结果，尚未接入真实服务。人工审核后集中实现接口接入；GitHub Pages 保持模拟数据。
 
 Reader 的固定公开快照前端原型已得到阶段性认可，下一步由 [Reader Core](https://github.com/annouimo-web/reader/tree/dev/core) 建设真实 GitHub 数据获取与缓存，接入后继续调整前端细节。Reader 暂不连接运行时 GitHub API，未部署生产。
 
