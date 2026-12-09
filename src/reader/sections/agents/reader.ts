@@ -27,7 +27,7 @@ export function mountReader(root:HTMLElement){
  if (settings.lastReading) remembered.set(settings.lastReading.repo, settings.lastReading);
  const navigation = mountNavigation(root, select);
  const drawNav = (animate: boolean) => navigation({
-  path, reading: current()?.kind === 'file' || !!difference, full, version: snapshot?.commit + ':' + (baseline?.commit ?? ''), animate, marks:baseline?marks:undefined,
+  path, reading: current()?.kind === 'file' || !!difference, full, version: (snapshot?.commit ?? '') + ':' + (baseline?.commit ?? ''), animate, marks:baseline?marks:undefined,
  });
  const current = () => path.at(-1);
  const button = (label: string, action: () => void) => {
@@ -409,10 +409,11 @@ export function mountReader(root:HTMLElement){
 
  const baselineKey=()=>repo+':'+tracked;
  function endComparison(){
-  if(!snapshot)return;
+  if(!snapshot||busy)return;
   baseline=undefined;rebuild(current()?.path??'');render(true);
  }
  function startComparison(commit:string|undefined,kind:'baseline'|'temporary'){
+  if(busy)return;
   if(!commit){endComparison();return;}
   void run(async active=>{
    if(!snapshot)return;

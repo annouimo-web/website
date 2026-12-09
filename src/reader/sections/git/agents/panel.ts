@@ -27,14 +27,15 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   const panel=$('[data-git-panel]'), toggle=$<HTMLButtonElement>('[data-git-toggle]');
   const branch=$<AnnSelect>('#git-branch'), graph=$('[data-git-history]');
   const commits=new Map<string,Commit>(), cursors=new Map<string,number|undefined>();
-  let repository='', selected='', signature='';
+  let repository='', selected='', signature='', lastReading='';
   const short=(sha?:string)=>sha?.slice(0,7)||'—';
   function reset(state:State){
     if(repository!==state.repo||!state.current){
-      repository=state.repo;commits.clear();cursors.clear();selected=state.current;signature='';
+      repository=state.repo;commits.clear();cursors.clear();selected=state.current;signature='';lastReading=state.current;
       graph.replaceChildren();
     }
-    if(!selected)selected=state.current;
+    if(!selected||selected===lastReading&&lastReading!==state.current)selected=state.current;
+    lastReading=state.current;
   }
   function starts(state:State){
     return [...new Set([state.tip,state.branches.find(b=>b.name===state.defaultBranch)?.commit]
@@ -105,12 +106,12 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
     if(active()&&!primary.includes(state.current)&&(cursors.has(state.current)||!commits.has(state.current)))await loadStart(state.current);
   }
   toggle.onclick=()=>{
-    if(!panel.hidden){setOpen(false);return;}
+    if(!panel.hidden){setOpen(false);sync();return;}
     setOpen(true);sync();void host.run(active=>load(active));
   };
-  $('[data-git-close]').onclick=()=>{setOpen(false);toggle.focus({preventScroll:true});};
+  $('[data-git-close]').onclick=()=>{setOpen(false);sync();toggle.focus({preventScroll:true});};
   branch.addEventListener('change',()=>host.track(branch.value));
-  $('[data-git-tip]').onclick=()=>host.read(host.state().tip);
+  $('[data-git-tip]').onclick=()=>{const tip=host.state().tip;if(tip){selected=tip;host.read(tip);}};
   $('[data-git-check]').onclick=host.check;
   $('[data-git-refresh]').onclick=host.refresh;
   $('[data-git-more]').onclick=()=>void host.run(active=>load(active,true));
@@ -121,7 +122,7 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   $('[data-git-remove-base]').onclick=host.removeBaseline;
   $<HTMLFormElement>('[data-git-sha-form]').onsubmit=event=>{
     event.preventDefault();const sha=$<HTMLInputElement>('[data-git-sha]').value.trim().toLowerCase();
-    if(/^[0-9a-f]{40}$/.test(sha)&&!host.state().busy){selected=sha;host.read(sha);}
+    if(/^[0-9a-f]{40}$/.test(sha)&&!host.state().busy)host.read(sha);
   };
-  return {sync,load,close:()=>{if(panel.hidden)return false;setOpen(false);return true;}};
+  return {sync,load,close:()=>{if(panel.hidden)return false;setOpen(false);sync();return true;}};
 }
