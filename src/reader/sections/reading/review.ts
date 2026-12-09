@@ -1,11 +1,45 @@
-// 只读呈现同一份源码及行差异；不修改文件，不生成额外的设计文档。
+// 打开文件时先显示源码，完成高亮和注释识别后，再切换到注释阅读。
+// 如果某个非空版本的高亮失败，或没有可提取的注释，就保留原始代码。
+// 两种阅读方式共用已经读取的内容和高亮结果，切换时不用再请求仓库。
 import { compareLines } from './reading';
 import { highlightSource } from './highlight';
 
+export function mountSourceReview(element: HTMLElement, after: string, language: string, before?: string) {
+  const comparing = before !== undefined;
+  const rows = rowsFor(after, before);
+  const host = document.createElement('div');
+  element.replaceChildren(host);
+  const button = element.closest('[data-reading]')?.querySelector<HTMLButtonElement>('[data-review-mode]');
+  let oldColors: Colored, newColors: Colored;
+  let raw = false;
+  let documentView: HTMLElement | undefined;
+  const draw = () => {
+    host.replaceChildren(!raw && documentView ? documentView : codeBlock(rows, oldColors, newColors, comparing));
+    if (button) {
+      button.hidden = !documentView;
+      button.textContent = raw ? '注释' : '原始代码';
+    }
+  };
+  draw();
+  if (button) button.onclick = () => { raw = !raw; draw(); };
+  void Promise.all([
+    before === undefined ? undefined : highlightSource(before, language, supportsReview(language)),
+    highlightSource(after, language, supportsReview(language)),
+  ]).then(([oldResult, newResult]) => {
+    if (!host.isConnected) return;
+    oldColors = oldResult; newColors = newResult;
+    if (supportsReview(language) && (!before || oldColors) && (!after || newColors)) {
+      documentView = commentDocument(rows, oldColors, newColors, comparing);
+    }
+    draw();
+  }).catch(() => {});
+}
+
+// 比较时根据行差异，分别从修改前后的完整文件中取出已经高亮的代码。
+// 增删标记不改变语法颜色；如果高亮后的文字与原文不一致，就显示原文。
 type Row = { text: string; kind: 'same' | 'added' | 'removed'; old?: number; next?: number };
 type Colored = Awaited<ReturnType<typeof highlightSource>>;
 
-// 按原始行建立比较视图，保留空行、换行与两版本各自的行索引。
 function rowsFor(after: string, before?: string): Row[] {
   const lines = (text: string) => text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
   if (before === undefined) return lines(after).map((text, next) => ({ text, next, kind: 'same' }));
@@ -16,21 +50,6 @@ function rowsFor(after: string, before?: string): Row[] {
   })));
 }
 
-// 初版仅分离 TS、JS、Astro、CSS 的完整注释行；其它语言继续原始阅读。
-export function supportsReview(language: string) {
-  return ['ts','tsx','mts','cts','js','jsx','mjs','cjs','astro','css','typescript','javascript'].includes(language);
-}
-
-// 注释定界符只从已被语法识别为注释的行移除；保留原有缩进与段落。
-function commentText(text: string) {
-  const line = text.replace(/\r?\n$/, '');
-  const indent = line.match(/^\s*/)?.[0] ?? '';
-  return indent + line.trimStart().replace(/^(?:\*\/|-->)\s*$/, '').replace(/^(?:\/\/|\/\*+|<!--|\*+)[ \t]?/, '')
-    .replace(/[ \t]*(?:\*\/|-->)[ \t]*$/, '');
-}
-
-// 展开区使用完整版本的着色节点；若行不匹配则使用原始文本。
-// 增删标记与正文分开，不覆盖语法颜色；原有行序不变。
 function codeBlock(rows: Row[], before: Colored, after: Colored, comparing: boolean) {
   const pre = document.createElement('pre');
   pre.className = comparing ? 'reader-diff' : 'reader-code';
@@ -58,8 +77,22 @@ function codeBlock(rows: Row[], before: Colored, after: Colored, comparing: bool
   return pre;
 }
 
-// 初版按相邻完整注释行和随后的代码段顺序关联，不推测语法树层级。
-// 代码变更而注释未变时标记该段；缺少前置注释的代码也有折叠入口。
+// 目前只支持 TS、JS、Astro 和 CSS，只提取独占一行的注释。
+// 去掉注释符号，保留原来的缩进。
+export function supportsReview(language: string) {
+  return ['ts','tsx','mts','cts','js','jsx','mjs','cjs','astro','css','typescript','javascript'].includes(language);
+}
+
+function commentText(text: string) {
+  const line = text.replace(/\r?\n$/, '');
+  const indent = line.match(/^\s*/)?.[0] ?? '';
+  return indent + line.trimStart().replace(/^(?:\*\/|-->)\s*$/, '').replace(/^(?:\/\/|\/\*+|<!--|\*+)[ \t]?/, '')
+    .replace(/[ \t]*(?:\*\/|-->)[ \t]*$/, '');
+}
+
+// 一段连续的注释对应它之后、下一段注释之前的代码，不考虑函数和类的嵌套关系。
+// 用 HTML 原生的 details 元素折叠代码；没有注释的代码也有单独的展开入口。
+// 如果代码有变化但注释没变，就在注释旁标记；没有代码的注释不用展开。
 function commentDocument(rows: Row[], before: Colored, after: Colored, comparing: boolean) {
   const isComment = (row: Row) => row.kind === 'removed'
     ? before?.commentLines.has(row.old!) : after?.commentLines.has(row.next!);
@@ -86,7 +119,6 @@ function commentDocument(rows: Row[], before: Colored, after: Colored, comparing
         summary.append(line);
       }
     }
-    // 注释自身是原生键盘可访问的展开入口；没有代码的注释不提供空折叠。
     if (code.length) {
       details.append(summary, codeBlock(code, before, after, comparing));
       section.append(details);
@@ -99,39 +131,4 @@ function commentDocument(rows: Row[], before: Colored, after: Colored, comparing
     article.append(section);
   }
   return article;
-}
-
-// 原文先显示；完整高亮完成后替换同一阅读区域。
-// 仅有可靠注释才启用分离视图；切换文件后不安装过期结果。
-// 两种模式共用本次读取和高亮结果，切换不再请求仓库。
-export function mountSourceReview(element: HTMLElement, after: string, language: string, before?: string) {
-  const comparing = before !== undefined;
-  const rows = rowsFor(after, before);
-  const host = document.createElement('div');
-  element.replaceChildren(host);
-  const button = element.closest('[data-reading]')?.querySelector<HTMLButtonElement>('[data-review-mode]');
-  let oldColors: Colored, newColors: Colored;
-  let raw = false;
-  let documentView: HTMLElement | undefined;
-  const draw = () => {
-    host.replaceChildren(!raw && documentView ? documentView : codeBlock(rows, oldColors, newColors, comparing));
-    if (button) {
-      button.hidden = !documentView;
-      button.textContent = raw ? '注释' : '原始代码';
-    }
-  };
-  draw();
-  if (button) button.onclick = () => { raw = !raw; draw(); };
-  void Promise.all([
-    before === undefined ? undefined : highlightSource(before, language, supportsReview(language)),
-    highlightSource(after, language, supportsReview(language)),
-  ]).then(([oldResult, newResult]) => {
-    if (!host.isConnected) return;
-    oldColors = oldResult; newColors = newResult;
-    // 任一非空版本缺少可靠语法结果时，不对比较内容做部分分离。
-    if (supportsReview(language) && (!before || oldColors) && (!after || newColors)) {
-      documentView = commentDocument(rows, oldColors, newColors, comparing);
-    }
-    draw();
-  }).catch(() => {});
 }

@@ -1,21 +1,16 @@
 ---
-// 改用 shared 的高亮配色样式，移除 Highlight.js 主题引用。
-// 复用公共正文样式，不复用 Article 组件的文章标题、目录等结构。
+// 复用公开站的正文、高亮和公式样式，不使用 Article 的文章布局。
 import '../../../shared/design/content/agents/prose.css';
-// 数学公式与公开站共用 KaTeX 样式。
 import 'katex/dist/katex.min.css';
 ---
-<!-- 文件阅读区默认隐藏；文件名、路径/大小及操作状态由上层阅读会话更新。 -->
 <section class="reader-reading" data-reading aria-label="文件阅读" hidden>
   <header class="reader-reading-head">
     <div>
       <strong data-filename></strong>
       <div class="meta" data-filemeta></div>
     </div>
-    <!-- 源码只提供注释阅读与原始代码两种模式，默认注释阅读；
-         比较视图使用同一模式切换，不另设多种审核模式。
-         Markdown 正文预览等现有阅读能力不受影响。 -->
-    <!-- 使用原生按钮；差异、源码和换行按阅读内容启用，另提供全屏与关闭。 -->
+    <!-- 源码和比较视图共用注释阅读与原始代码切换按钮。
+         其他按钮随文件类型和比较状态显示。 -->
     <div class="reader-reading-actions">
       <button type="button" data-diff hidden>差异</button>
       <button type="button" data-source hidden>源码</button>
@@ -25,9 +20,7 @@ import 'katex/dist/katex.min.css';
       <button type="button" data-close aria-label="关闭文件">关闭</button>
     </div>
   </header>
-  <!-- 注释以普通正文呈现，本身即为展开入口。
-       默认不显示箭头、行数、重复提示、边框或背景；悬停或聚焦时给予轻量反馈。
-       展开代码插在注释下方，再次点击收起。 -->
-  <!-- 内容容器可获得键盘焦点，具体正文由 FileView 渲染。 -->
+  <!-- 注释本身就是展开入口，不另加箭头和提示文字；
+       悬停或聚焦时给出轻量反馈，代码在注释下方展开。 -->
   <div class="reader-file" data-file tabindex="0"></div>
 </section>

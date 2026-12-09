@@ -1,17 +1,14 @@
-// 浏览器运行时使用 Markdown-it + KaTeX 与现有代码高亮模块。
-// 代码围栏先生成转义后的纯文本，由 FileView 异步使用与源码相同的 Shiki 高亮器。
-// 没有复用 shared 的 Astro/remark/rehype 构建期处理链，因此目前不具备
-// shared 的 callout 转换和表格滚动包装；两套处理链是否必要仍待评估。
+// 浏览器中使用 Markdown-it 和 KaTeX，不沿用公开站的构建期 Markdown 处理流程。
+// 因此目前没有公开站的 callout 转换和表格滚动包装。
+// 不允许原始 HTML 或 KaTeX 可信命令；公式错误不抛出异常，宏展开最多 500 次、尺寸最多 20 em。
 import MarkdownIt from 'markdown-it';
 import { katex } from '@mdit/plugin-katex';
 
-// 不可信正文禁止原始 HTML 和 KaTeX 可信命令；数学公式错误不抛出，
-// 忽略严格模式警告，并限制宏展开次数（500）和尺寸（20 em）。
 export const markdown = new MarkdownIt({ html: false })
   .use(katex, { trust: false, throwOnError: false, strict: 'ignore', maxExpand: 500, maxSize: 20 });
 
-// Markdown 图片仅生成占位元素，转义路径和替代文本，不设置 src；
-// 后续由阅读视图从当前快照按需读取，不向外部图片服务器发起请求。
+// 图片先生成不带 src 的占位元素，避免浏览器向外部图片服务器发请求。
+// 等图片距离可见区域不到 150px 时，再由 FileView 从当前版本读取。
 function deferImages(markdown: MarkdownIt) {
   markdown.renderer.rules.image = (tokens, index, options, env, renderer) => {
     const token = tokens[index];
@@ -22,5 +19,4 @@ function deferImages(markdown: MarkdownIt) {
 }
 deferImages(markdown);
 
-// 阅读视图在图片接近可见区域（提前 150px）时启动读取。
 export const imageLoadMargin = '150px';
