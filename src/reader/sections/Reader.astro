@@ -1,0 +1,26 @@
+---
+import Select from '../../shared/design/controls/Select.astro';
+import Navigation from './navigation/Navigation.astro';
+import Reading from './reading/Reading.astro';
+import './agents/reader.css';
+---
+<!-- 导航路径是唯一状态；树与列是同一工程结构的不同展示密度。 -->
+<div class="reader" data-reader>
+  <div class="reader-toolbar">
+    <nav data-breadcrumb aria-label="工程路径"></nav>
+    <div class="reader-actions">
+      <div data-version hidden><Select id="reader-version" label="版本" options={[{value:'dev',label:'dev'}]} value="dev" compact /></div>
+      <a data-github hidden target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button type="button" data-reset>总览</button>
+    </div>
+  </div>
+  <div class="reader-stage" data-stage>
+    <Navigation />
+    <Reading />
+  </div>
+  <footer class="reader-status meta"><span data-status>公开仓库固定快照 · 原型</span><span>仅阅读 · 无实时同步</span></footer>
+</div>
+<script>
+  import { mountReader } from './agents/reader';
+  document.querySelectorAll<HTMLElement>('[data-reader]').forEach(mountReader);
+</script>

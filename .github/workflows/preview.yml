@@ -46,10 +46,10 @@ jobs:
           from urllib.parse import urlsplit
           import os
           dist = Path("dist/preview")
-          for route in ("", "public", "admin", "design", "public/writing"):
+          for route in ("", "public", "admin", "design", "reader", "public/writing"):
               assert (dist / route / "index.html").is_file(), route
           entry = (dist / "index.html").read_text()
-          for route in ("public", "admin", "design"):
+          for route in ("public", "admin", "design", "reader"):
               assert f'href="/website/{route}/"' in entry, route
           assert not (dist / "public/design/index.html").exists()
           assert not (dist / "writing/index.html").exists()
@@ -128,6 +128,7 @@ jobs:
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
           node scripts/agents/gallery-preview.test.mjs
+          node scripts/agents/reader-preview.test.mjs
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
         with:
