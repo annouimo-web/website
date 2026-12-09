@@ -30,6 +30,9 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           python -m pip install -r src/public/sections/writing/agents/requirements.txt
+      - name: Gallery progress unit tests
+        continue-on-error: true
+        run: node --test src/admin/sections/gallery/agents/progress.test.ts
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS

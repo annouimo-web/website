@@ -1,23 +1,52 @@
-progress-control { display:block; --grid-done:var(--ann-accent); --grid-empty:var(--ann-paper); }
+/* 基础按钮、输入框与焦点沿用 shared controls.css；这里只定义进度专用的变体。 */
+progress-control {
+  display:block;
+  --grid-tint:color-mix(in srgb, var(--ann-accent) 13%, var(--ann-canvas));
+  --grid-current:var(--ann-accent);
+  --cell-width:44px;
+}
 progress-control [hidden] { display:none !important; }
-.progress-heading { display:flex; justify-content:space-between; align-items:center; gap:.5rem 1rem; flex-wrap:wrap; margin-bottom:.65rem; }
-.progress-heading h2 { margin:0; font-size:1.16rem; font-weight:600; overflow-wrap:anywhere; }
-progress-control button, progress-control input { font:inherit; color:inherit; }
-progress-control button { cursor:pointer; border:1px solid var(--ann-border); border-radius:var(--ann-control-radius); background:var(--ann-paper); }
-progress-control button:disabled { opacity:.38; cursor:default; }
-.progress-value { color:var(--ann-muted)!important; font-variant-numeric:tabular-nums!important; border-color:transparent!important; background:transparent!important; padding:.15rem .25rem; min-height:40px; text-decoration:underline dotted; text-underline-offset:4px; }
-.progress-editor { display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
-.progress-editor input { width:5em; min-height:40px; background:var(--ann-paper); border:1px solid var(--ann-control-border); border-radius:var(--ann-control-radius); padding:.25rem .4rem; }
-.progress-editor button { min-height:40px; padding:.2rem .5rem; }
+.progress-heading { display:flex; justify-content:space-between; align-items:center; gap:.25rem .75rem; flex-wrap:wrap; margin-bottom:.45rem; }
+.progress-heading h2 { margin:0; font-size:1.1rem; font-weight:600; overflow-wrap:anywhere; }
+.progress-number { margin-inline-start:auto; min-width:min(10rem,100%); display:flex; justify-content:flex-end; align-items:center; min-height:var(--ann-control-height); }
+progress-control .progress-value { display:inline-flex; align-items:center; gap:.45rem; padding-inline:.2rem; border-color:transparent; background:transparent; color:var(--ann-muted); font-variant-numeric:tabular-nums; }
+.progress-value svg { flex:none; }
+.progress-editor { display:flex; align-items:center; gap:.35rem; font-variant-numeric:tabular-nums; max-width:100%; }
+.progress-editor input { min-width:4ch; max-width:min(18ch,45vw); text-align:right; padding-inline:.4rem; }
+.progress-editor > span { color:var(--ann-muted); white-space:nowrap; }
+.progress-editor button { display:grid; place-items:center; width:var(--ann-control-height); padding:0; flex:none; }
 .progress-window { display:flex; align-items:center; gap:4px; }
-.progress-window > button { width:28px; height:40px; flex:none; font-size:1.3rem; background:transparent; }
-.progress-cells { display:flex; flex-wrap:wrap; gap:4px; flex:1; min-width:0; }
-.progress-cells button { width:40px; height:40px; flex:none; padding:0; font-size:.85rem; font-variant-numeric:tabular-nums; background:linear-gradient(to right,var(--grid-done) var(--fraction),var(--grid-empty) var(--fraction)); }
-.progress-cells button.filled { color:var(--ann-canvas); border-color:var(--grid-done); }
-.progress-cells button[aria-current=true] { outline:1px solid var(--grid-done); outline-offset:1px; }
-.progress-cells button:not(.filled):hover { border-color:var(--ann-accent); }
-.progress-track { height:4px; margin-top:.65rem; background:var(--ann-border); overflow:hidden; border-radius:2px; }
-.progress-track span { display:block; height:100%; background:var(--ann-accent); }
-.progress-feedback { min-height:2rem; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
-.progress-feedback button { border:0; background:transparent; color:var(--ann-accent); font-size:var(--ann-meta-size); padding:.25rem .4rem; min-height:36px; }
-@media(max-width:380px) { .gallery-home { width:calc(100% - 24px); } }
+.progress-window > button { width:44px; flex:none; display:grid; place-items:center; padding:0; background:transparent; border-color:transparent; color:var(--ann-muted); }
+.progress-window > button:disabled { opacity:.36; }
+.progress-viewport { position:relative; flex:0 1 auto; min-width:0; overflow:hidden; padding-block:2px; }
+.progress-cells, .progress-motion { display:flex; flex-wrap:nowrap; gap:4px; width:max-content; }
+.progress-motion { position:absolute; inset-block-start:2px; inset-inline-start:0; pointer-events:none; }
+.progress-cells.is-moving { opacity:0; pointer-events:none; }
+.progress-window .progress-cells button, .progress-window .progress-motion button {
+  position:relative; flex:none; width:var(--cell-width); height:var(--ann-control-height); padding:0;
+  font-size:.85rem; font-variant-numeric:tabular-nums; border-color:transparent; background:var(--ann-hover);
+  transition:background-color 120ms ease,color 120ms ease,transform 90ms ease;
+}
+.progress-window button[data-state=done] { background:var(--grid-tint); color:var(--ann-accent); }
+.progress-window button[data-state=current] { background:var(--grid-current); color:var(--ann-canvas); }
+.progress-window button[data-state=partial] { background:var(--grid-tint); color:var(--ann-accent); border-color:var(--grid-current); }
+.progress-window button[data-state=partial]::after {
+  content:""; position:absolute; inset-inline-start:4px; inset-block-end:4px; height:3px;
+  width:var(--fraction); max-width:calc(100% - 8px); border-radius:2px; background:var(--grid-current);
+}
+.progress-window .progress-cells button:not(:disabled):hover { border-color:var(--ann-accent); }
+.progress-window .progress-cells button[data-state=current]:hover { background:var(--grid-current); }
+.progress-window .progress-cells button:active { transform:scale(.94); }
+.progress-window .progress-cells button:focus-visible { box-shadow:inset 0 0 0 2px var(--ann-focus); }
+.progress-window .progress-cells button[data-state=current]:focus-visible { box-shadow:inset 0 0 0 2px var(--ann-canvas); }
+.progress-track { height:3px; margin-top:.45rem; background:var(--ann-border); overflow:hidden; border-radius:2px; }
+.progress-track span { display:block; height:100%; background:var(--ann-accent); transition:width 200ms ease; }
+.progress-feedback { min-height:var(--ann-control-height); display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+.progress-feedback button { border-color:transparent; background:transparent; color:var(--ann-accent); padding-inline:.25rem; font-size:var(--ann-meta-size); }
+@media(prefers-reduced-motion:reduce) {
+  progress-control *, progress-control *::after { transition:none!important; }
+}
+@media(forced-colors:active) {
+  .progress-window button[data-state=done] { border-color:GrayText; }
+  .progress-window button[data-state=current],.progress-window button[data-state=partial] { border:2px solid Highlight; }
+}

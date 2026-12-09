@@ -8,29 +8,40 @@ interface Props {
   initial: number;
 }
 const { title, scale, initial } = Astro.props;
+const suffix = scale.unit === '%' && scale.total === 100
+  ? '%' : scale.total === null ? ' ' + scale.unit : ' / ' + scale.total + ' ' + scale.unit;
 ---
 <progress-control data-scale={JSON.stringify(scale)} data-initial={initial}>
   <div class="progress-heading">
     <h2>{title}</h2>
-    <!-- 数值是精确输入入口，格子只是整数位置的快捷操作。 -->
-    <button type="button" class="progress-value" data-value aria-label="编辑精确进度"></button>
-    <form data-editor class="progress-editor" hidden>
-      <input type="text" inputmode="decimal" aria-label="精确进度" autocomplete="off" data-input />
-      <span data-unit>{scale.unit}</span>
-      <button type="submit">记录</button>
-      <button type="button" data-cancel aria-label="取消编辑">×</button>
-    </form>
+    <!-- 同一个位置显示或精确编辑数值；整数格子仍然点击即记录。 -->
+    <div class="progress-number">
+      <button type="button" class="progress-value" data-value aria-label="编辑精确进度">
+        <span><span data-number>{initial}</span><span>{suffix}</span></span>
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="m10.5 3.5 2 2M3 13l.6-3 7.5-7.5 2.4 2.4L6 12.4 3 13Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <form data-editor class="progress-editor" hidden>
+        <input type="text" inputmode="decimal" aria-label="精确进度" autocomplete="off" data-input />
+        <span>{suffix}</span>
+        <button class="primary" type="submit" aria-label="记录精确进度">
+          <svg viewBox="0 0 16 16" width="18" height="18" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </div>
   </div>
 
-  <!-- 总量较大或未知时仅显示整数窗口；浏览窗口不产生记录。 -->
+  <!-- 数字序列连续移动；浏览窗口与写入记录相互独立。 -->
   <div class="progress-window" data-window>
-    <button type="button" data-prev aria-label="上一组进度格子">‹</button>
-    <div class="progress-cells" data-cells aria-label="整数进度快捷记录"></div>
-    <button type="button" data-next aria-label="下一组进度格子">›</button>
+    <button type="button" data-prev aria-label="上一组进度格子"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" aria-hidden="true"><path d="m10 3-5 5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="progress-viewport" data-viewport>
+      <div class="progress-cells" data-cells aria-label="整数进度快捷记录"></div>
+      <div class="progress-motion" data-motion aria-hidden="true" inert hidden></div>
+    </div>
+    <button type="button" data-next aria-label="下一组进度格子"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="progress-track" data-track aria-hidden="true" hidden><span data-fill></span></div>
 
-  <!-- 格子点击立即记录；撤销删除本次记录，而不是补写倒退进度。 -->
+  <!-- 反馈只说明已发生的操作；撤销取消记录而非补写倒退进度。 -->
   <div class="progress-feedback">
     <span class="meta" data-status role="status"></span>
     <button type="button" data-undo hidden>撤销</button>

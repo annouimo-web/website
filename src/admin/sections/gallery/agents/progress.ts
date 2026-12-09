@@ -52,3 +52,17 @@ export function formatProgress(value: number, scale: ProgressScale) {
   if (scale.unit === '%' && scale.total === 100) return value + '%';
   return scale.total === null ? value + ' ' + scale.unit : value + ' / ' + scale.total + ' ' + scale.unit;
 }
+
+/** 记录时保留当前窗口；只有越出范围或接近仍可继续浏览的边缘才重新定位。 */
+export function windowAfterRecord(value: number, total: number | null, capacity: number, start: number) {
+  const grid = gridWindow(value, total, capacity, start);
+  if (grid.full || !grid.positions.length) return grid.start;
+  const end = grid.positions.at(-1)!;
+  const position = Math.ceil(value);
+  const nearLeft = grid.canPrev && position <= grid.start;
+  const nearRight = grid.canNext && position >= end - 1;
+  if (position < grid.start || position > end || nearLeft || nearRight) {
+    return gridWindow(value, total, capacity).start;
+  }
+  return grid.start;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createProgressHistory, parseProgress, gridWindow, formatProgress } from './progress.ts';
+import { createProgressHistory, parseProgress, gridWindow, formatProgress, windowAfterRecord } from './progress.ts';
 
 test('一次位置跳转只产生一条记录，重复值不写入，撤销删除记录', () => {
   const h = createProgressHistory(7, { unit: '章', total: 15 });
@@ -34,4 +34,13 @@ test('格子按空间切换完整或局部窗口，边界不越界', () => {
   assert.equal(gridWindow(1, 100, 9, -8).start, 1);
   assert.ok(gridWindow(38, null, 9).positions.includes(38));
   assert.deepEqual(gridWindow(.5, .5, 9).positions, []);
+});
+
+test('日常记录保持原窗口，靠近边缘才移位', () => {
+  assert.equal(windowAfterRecord(48, 100, 9, 44), 44);
+  assert.equal(windowAfterRecord(7, 15, 20, 1), 1);
+  assert.equal(windowAfterRecord(51, 100, 9, 44), 48);
+  assert.equal(windowAfterRecord(100, 100, 9, 44), 92);
+  assert.equal(windowAfterRecord(97, 100, 9, 92), 92);
+  assert.equal(windowAfterRecord(40, null, 9, 36), 36);
 });
