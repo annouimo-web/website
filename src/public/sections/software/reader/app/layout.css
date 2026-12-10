@@ -79,9 +79,9 @@
 
 .reader-toolbar .reader-more{padding-inline-start:0}
 .reader dialog[data-panel]{padding:0;max-height:calc(100dvh - 24px);overflow:auto}
-.reader dialog[data-panel] .ann-dialog-head{position:sticky;top:0;background:var(--ann-paper);z-index:2;margin:0}
+.reader dialog[data-panel] .ann-dialog-head{position:sticky;top:0;background:var(--ann-paper);z-index:2;margin:0;border-bottom:0}
 .reader dialog[data-panel] [data-panel-body]{display:block;padding:12px 16px 16px}
-.reader-settings-section+.reader-settings-section{border-top:1px solid var(--ann-border);margin-top:12px;padding-top:10px}
+.reader-settings-section+.reader-settings-section{margin-top:22px}
 .reader-settings-section h3{font-size:13px;margin:0 0 4px}
 .reader-settings-section .ann-setting-row{min-height:var(--ann-control-height);padding-block:0}
 .reader-settings-section .ann-setting-row>span:first-child{overflow-wrap:anywhere}
@@ -108,3 +108,8 @@
 .reader-open-form .reader-open-actions{display:flex;justify-content:flex-end;gap:8px;}
 .reader-open-feedback:empty{display:none;}
 .reader-open-feedback{margin-top:8px!important;color:var(--ann-muted);overflow-wrap:anywhere;}
+
+.reader-source-modes{display:flex;gap:4px;margin-bottom:16px;}
+.reader-source-modes button{flex:1;min-height:40px;}
+.reader-source-modes button[aria-pressed=true]{background:var(--ann-hover);color:var(--ann-accent);border-color:var(--ann-control-border);}
+.reader-source-modes button[aria-pressed=false]{border-color:transparent;}

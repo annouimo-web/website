@@ -72,7 +72,7 @@ files."Reader.astro" = { name = "阅读器界面与顶栏", method = "独立应�
 name = "应用协调与布局"
 files."bootstrap.ts" = { name = "应用协调" }
 files."session.ts" = { name = "阅读会话与版本状态", method = "Reader Core 快照与按需变化分析" }
-files."app-view.ts" = { name = "应用界面与操作菜单", method = "公共 Select 与应用操作" }
+files."app-view.ts" = { name = "应用界面与操作菜单", method = "仓库选择器按当前所有者、关注来源、添加入口分组" }
 files."layout.css" = { name = "阅读器布局与控件样式", method = "局部 CSS" }
 
 ["src/public/sections/software/reader/workspace"]
@@ -81,7 +81,7 @@ files."repositories.ts" = { name = "仓库与分支选择", method = "Reader Cor
 files."preferences.ts" = { name = "阅读设置", method = "localStorage" }
 files."links.ts" = { name = "阅读链接", method = "URL 参数" }
 files."credentials.ts" = { name = "浏览器凭证", method = "独立 localStorage 键，不进入缓存或分享链接" }
-files."dialogs.ts" = { name = "打开仓库与设置弹窗", method = "复用公共控件；紧凑多列名单、按需编辑 Token、额度与缓存管理" }
+files."dialogs.ts" = { name = "添加阅读来源与设置", method = "打开仓库与关注所有者共用入口；设置管理已有来源、Token 与缓存" }
 
 ["src/public/sections/software/reader/navigation"]
 name = "目录导航"

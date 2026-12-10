@@ -1,4 +1,4 @@
-export interface SelectOption { value: string; label: string; }
+export interface SelectOption { value: string; label: string; group?: string; }
 
 /** value 与 setOptions 供调用者恢复状态、加载选项；只有用户更改才触发 change。 */
 export class AnnSelect extends HTMLElement {
@@ -17,7 +17,16 @@ export class AnnSelect extends HTMLElement {
   }
   setOptions(options: readonly SelectOption[], value = this.value) {
     this.close();
-    this.menu.replaceChildren(...options.map((option, index) => {
+    this.menu.replaceChildren();
+    let group:HTMLElement|undefined, groupName:string|undefined;
+    options.forEach((option, index) => {
+      if(option.group!==groupName){
+        groupName=option.group;group=undefined;
+        if(groupName){
+          group=document.createElement('li');group.setAttribute('role','group');group.setAttribute('aria-label',groupName);group.className='ann-select-group';
+          const title=document.createElement('div');title.className='ann-select-group-title';title.textContent=groupName;title.setAttribute('aria-hidden','true');group.append(title);this.menu.append(group);
+        }
+      }
       const item = document.createElement('li');
       item.id = this.id + '-option-' + index;
       item.setAttribute('role','option');
@@ -29,8 +38,8 @@ export class AnnSelect extends HTMLElement {
       const label = document.createElement('span');
       label.textContent = option.label;
       item.append(check,label);
-      return item;
-    }));
+      (group??this.menu).append(item);
+    });
     this.value = value;
   }
   private get opened() { return !this.menu.hidden; }
@@ -41,9 +50,10 @@ export class AnnSelect extends HTMLElement {
     options.forEach((option,i) => option.toggleAttribute('data-active',i === this.active));
     const item = options[this.active];
     this.trigger.setAttribute('aria-activedescendant',item.id);
-    if (item.offsetTop < this.menu.scrollTop) this.menu.scrollTop = item.offsetTop;
-    else if (item.offsetTop + item.offsetHeight > this.menu.scrollTop + this.menu.clientHeight)
-      this.menu.scrollTop = item.offsetTop + item.offsetHeight - this.menu.clientHeight;
+    const offset=item.getBoundingClientRect().top-this.menu.getBoundingClientRect().top+this.menu.scrollTop;
+    if (offset < this.menu.scrollTop) this.menu.scrollTop = offset;
+    else if (offset + item.offsetHeight > this.menu.scrollTop + this.menu.clientHeight)
+      this.menu.scrollTop = offset + item.offsetHeight - this.menu.clientHeight;
   }
   /** Anchor to the leading edge, then constrain both axes to the visible viewport. */
   private positionMenu() {

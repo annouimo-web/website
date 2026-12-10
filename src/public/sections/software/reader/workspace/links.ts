@@ -8,6 +8,12 @@ export function repositoryName(value:string,allowUrl=false) {
   return name.toLowerCase();
 }
 
+export function ownerName(value:string){
+  const name=value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\/$/,'');
+  if(!/^[\w-]+$/.test(name))throw new Error('请输入 GitHub 组织或账户的登录名。');
+  return name.toLowerCase();
+}
+
 // 链接只决定首次打开的内容，不改变地址栏。
 export function readingTarget(search:string):ReadingTarget|{owner:string}|undefined {
   const query=new URLSearchParams(search);

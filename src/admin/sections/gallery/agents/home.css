@@ -8,8 +8,8 @@
 .gallery-home .progress-feedback { min-height:0; }
 .gallery-home .progress-number .progress-value { font-size:var(--ann-meta-size); }
 .gallery-home .progress-feedback:not(:has([data-undo][hidden])) { min-height:var(--ann-control-height); }
-.gallery-work + .gallery-work { border-top:1px solid var(--ann-border); }
-.gallery-preview { border-top:1px solid var(--ann-border); padding-top:1rem; margin-top:1.5rem; }
+.gallery-work + .gallery-work { margin-block-start:.7rem; }
+.gallery-preview { margin-top:2rem; }
 .gallery-preview p { margin:.5rem 0 0; }
 
 
