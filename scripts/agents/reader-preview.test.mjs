@@ -41,7 +41,7 @@ try {
   const first = '1'.repeat(40), second = '2'.repeat(40), third = '3'.repeat(40);
   const files = {
     readme: '# Fixed snapshot\n\n[Script](src/main.js) · [Unsafe](javascript:alert%281%29)\n\n![Diagram](assets/diagram.svg)\n\n$x^2$\n\n```astro\n---\nconst title: string = "Reader";\n---\n<h1>{title}</h1>\n```\n\n<script>window.fixtureScriptExecuted = true</script>',
-    astro: '---\n// Reader fixture\nconst title: string = "Reader";\n---\n<h1>{title}</h1>\n',
+    astro: '---\n// ## Reader fixture\n//\n// **Readable comment**\nconst title: string = "Reader";\n---\n<h1>{title}</h1>\n',
     svg: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"><script>window.fixtureSvgExecuted=true</script><rect width="80" height="20" fill="green"/></svg>',
     old: 'const version = "old content";\n',
     new: 'const version = "new content";\n',
@@ -238,8 +238,15 @@ try {
     const comments = page.locator('[data-file] .reader-comment-document');
     await comments.waitFor({ timeout: 30_000 });
     assert.match(await comments.textContent(), /Reader fixture/);
-    const summary = comments.locator('summary').filter({ hasText: 'Reader fixture' });
-    await summary.click();
+    await comments.getByRole('heading',{name:'Reader fixture'}).waitFor();
+    assert.equal(await comments.locator('strong').filter({hasText:'Readable comment'}).count(),1);
+    const section = comments.locator('.reader-comment-section').filter({hasText:'Reader fixture'});
+    const toggle = section.getByRole('button',{name:'展开源码'});
+    assert.equal(await section.locator('pre').isVisible(),false);
+    await section.getByRole('heading').click();
+    assert.equal(await section.locator('pre').isVisible(),false);
+    await toggle.click();
+    await section.locator('pre').waitFor();
     await verifyAstro();
     await button('原始代码').click();
     await verifyAstro();

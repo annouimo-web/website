@@ -3,6 +3,7 @@
 // 两种阅读方式共用已经读取的内容和高亮结果，切换时不用再请求仓库。
 import { compareLines } from './reading';
 import { highlightSource } from './highlight';
+import { markdown } from './markdown';
 
 export function mountSourceReview(element: HTMLElement, after: string, language: string, before?: string) {
   const comparing = before !== undefined;
@@ -84,10 +85,39 @@ export function supportsReview(language: string) {
 }
 
 function commentText(text: string) {
-  const line = text.replace(/\r?\n$/, '');
-  const indent = line.match(/^\s*/)?.[0] ?? '';
-  return indent + line.trimStart().replace(/^(?:\*\/|-->)\s*$/, '').replace(/^(?:\/\/|\/\*+|<!--|\*+)[ \t]?/, '')
+  const line = text.replace(/\r?\n$/, '').trimStart();
+  return line.replace(/^(?:\*\/|-->)\s*$/, '')
+    .replace(/^(?:\/\/|\/\*+|<!--|\*)[ \t]?/, '')
     .replace(/[ \t]*(?:\*\/|-->)[ \t]*$/, '');
+}
+
+function renderComments(rows: Row[], comparing: boolean) {
+  const prose = document.createElement('div');
+  prose.className = 'reader-comment-prose prose';
+  // 普通阅读按连续注释渲染；有变化时按连续同类行渲染，不分析 Markdown 结构。
+  const groups: Row[][] = [];
+  for (const row of rows) {
+    const last = groups.at(-1);
+    if (last && (!comparing || last[0].kind === row.kind)) last.push(row);
+    else groups.push([row]);
+  }
+  const texts = rows.map(row => commentText(row.text));
+  const indents = texts.filter(text => text.trim()).map(text => text.match(/^[ \t]*/)?.[0].length ?? 0);
+  const indent = indents.length ? Math.min(...indents) : 0;
+  let offset = 0;
+  for (const group of groups) {
+    const lines = texts.slice(offset, offset + group.length).map(text => text.slice(indent));
+    offset += group.length;
+    const part = document.createElement('div');
+    part.className = 'reader-comment-part' + (group[0].kind === 'same' ? '' : ' reader-comment-line is-' + group[0].kind);
+    part.innerHTML = markdown.render(lines.join('\n'));
+    // 此处只需要基本文字排版。图片不加载；链接保留文字，不允许相对路径跳出 Reader。
+    for (const img of part.querySelectorAll('img')) img.replaceWith(document.createTextNode(img.alt));
+    for (const link of part.querySelectorAll('a')) link.replaceWith(...link.childNodes);
+    if (part.childNodes.length) prose.append(part);
+    else if (group[0].kind !== 'same') { part.textContent = ' '; prose.append(part); }
+  }
+  return prose;
 }
 
 // 一段连续的注释对应它之后、下一段注释之前的代码，不考虑函数和类的嵌套关系。
@@ -109,31 +139,40 @@ function commentDocument(rows: Row[], before: Colored, after: Colored, comparing
     const comments: Row[] = [], code: Row[] = [];
     while (i < rows.length && isComment(rows[i])) comments.push(rows[i++]);
     while (i < rows.length && !isComment(rows[i])) code.push(rows[i++]);
+    // 空白行不单独生成可折叠代码；真实源码仍原样保留在原始模式中。
+    const hasCode = code.some(row => row.text.trim() || row.kind !== 'same');
+    const prose = renderComments(comments, comparing);
+    const hasText = !!prose.textContent?.trim() || !!prose.querySelector('hr');
+    if (!hasCode && !hasText) continue;
     const section = document.createElement('section');
-    const details = document.createElement('details');
-    const summary = document.createElement('summary');
-    if (code.some(row => row.kind !== 'same') && !comments.some(row => row.kind !== 'same')) summary.classList.add('has-code-change');
-    if (!comments.length) {
-      summary.classList.add('reader-unannotated');
-      summary.textContent = '未注释的源码';
-    } else {
-      for (const row of comments) {
-        const line = document.createElement('span');
-        line.className = 'reader-comment-line' + (row.kind === 'same' ? '' : ' is-' + row.kind);
-        const text = commentText(row.text);
-        line.textContent = text.trim() ? text : (row.kind !== 'same' ? ' ' : '');
-        summary.append(line);
+    section.className = 'reader-comment-section';
+    if (hasCode) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'reader-code-toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', '展开源码');
+      toggle.title = '展开源码';
+      if (code.some(row => row.kind !== 'same')) toggle.classList.add('has-code-change');
+      const arrow = document.createElement('span');
+      arrow.className = 'reader-code-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      toggle.append(arrow);
+      const block = codeBlock(code, before, after, comparing);
+      block.hidden = true;
+      toggle.onclick = () => {
+        block.hidden = !block.hidden;
+        toggle.setAttribute('aria-expanded', String(!block.hidden));
+        toggle.setAttribute('aria-label', block.hidden ? '展开源码' : '折叠源码');
+        toggle.title = block.hidden ? '展开源码' : '折叠源码';
+      };
+      section.append(toggle);
+      if (!hasText) {
+        prose.classList.add('reader-unannotated');
+        prose.textContent = '源码';
       }
-    }
-    if (code.length) {
-      details.append(summary, codeBlock(code, before, after, comparing));
-      section.append(details);
-    } else {
-      const paragraph = document.createElement('div');
-      paragraph.className = summary.className;
-      paragraph.append(...summary.childNodes);
-      section.append(paragraph);
-    }
+      section.append(prose, block);
+    } else section.append(prose);
     article.append(section);
   }
   return article;
