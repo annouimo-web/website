@@ -14,7 +14,7 @@ const base = publicBase.replace(/\/$/, '');
 
 ---
 
-<div class="reader" data-reader data-git-demo={gitDemo ? '' : undefined}>
+<div class="reader ann-compact" data-reader data-git-demo={gitDemo ? '' : undefined}>
   <div class="reader-toolbar">
     <a class="reader-home" href={base + "/software/"}>‹ Reader</a>
 
@@ -47,10 +47,10 @@ const base = publicBase.replace(/\/$/, '');
       {!gitDemo && (
         <>
           <div class="reader-more">
-            <button type="button" data-more-toggle aria-label="更多操作" aria-expanded="false" aria-controls="reader-more-actions" title="更多操作">
+            <button class="ann-button" data-variant="icon" type="button" data-more-toggle aria-label="更多操作" aria-expanded="false" aria-controls="reader-more-actions" title="更多操作">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
             </button>
-            <div id="reader-more-actions" class="reader-more-actions" data-more-actions hidden>
+            <div id="reader-more-actions" class="ann-menu reader-more-actions" data-more-actions hidden>
               <button type="button" data-semantic-toggle aria-pressed="false" hidden>语义化文件树</button>
               <button type="button" data-copy-link hidden>复制阅读链接</button>
               <a data-github hidden target="_blank" rel="noopener noreferrer">在 GitHub 中打开 ↗</a>
@@ -86,7 +86,7 @@ const base = publicBase.replace(/\/$/, '');
 
   <div class="reader-notice" data-notice role="status"></div>
 
-  <dialog data-panel aria-labelledby="reader-panel-title">
+  <dialog class="ann-dialog" data-panel aria-labelledby="reader-panel-title">
     <header>
       <h2 id="reader-panel-title"></h2>
       <button type="button" data-panel-close>关闭</button>

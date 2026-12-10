@@ -33,3 +33,7 @@
   --ann-control-padding: 12px;
   --ann-focus: var(--ann-accent);
 }
+
+/* 显式声明当前方案，保留 light-dark() 作为统一配色来源。 */
+@media (prefers-color-scheme: light) { :root { color-scheme: light; } }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }

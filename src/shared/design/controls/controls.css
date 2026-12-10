@@ -78,3 +78,23 @@ input::placeholder { color: var(--ann-muted); }
     outline-offset: 2px;
   }
 }
+
+/* 工具界面可独立选择密度，不改变普通表单的尺寸。 */
+.ann-compact { --ann-control-height: 32px; --ann-control-padding: 8px; }
+button.ann-button { min-height:var(--ann-control-height); padding:4px var(--ann-control-padding); font-size:inherit; line-height:1.4; border:1px solid var(--ann-border); border-radius:var(--ann-control-radius); background:transparent; }
+button.ann-button[data-variant="quiet"],button.ann-button[data-variant="icon"] {border-color:transparent;box-shadow:none}
+button.ann-button[data-variant="icon"] {display:inline-grid;place-items:center;width:var(--ann-control-height);padding:0;flex:none}
+button.ann-button[data-variant="primary"] {background:var(--ann-accent);color:var(--ann-canvas);border-color:var(--ann-accent)}
+button.ann-button[data-variant="primary"]:hover:not(:disabled){background:var(--ann-accent);opacity:.88}
+button.ann-button:disabled {opacity:.45;cursor:default}
+button.ann-button:focus-visible {outline:2px solid var(--ann-focus);outline-offset:1px}
+.ann-menu {position:absolute;z-index:25;min-width:150px;padding:4px;background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);box-shadow:0 6px 20px #0002;display:grid;gap:1px}
+.ann-menu :is(button,a){display:block;width:100%;min-height:32px;text-align:start;font:inherit;color:var(--ann-text);text-decoration:none;border:0;background:transparent;padding:6px 9px;border-radius:3px;white-space:nowrap;cursor:pointer}
+.ann-menu :is(button,a):hover{background:var(--ann-hover)}
+.ann-menu button:disabled{opacity:.45;cursor:default}
+.ann-dialog {color:var(--ann-text);background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px)}
+.ann-dialog::backdrop{background:#0006}
+.ann-dialog-head{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--ann-border)}
+.ann-dialog-head h2{margin:0;font-size:16px}
+.ann-dialog-scroll{min-height:0;overflow:auto;flex:1}
+@media(pointer:coarse){.ann-compact{--ann-control-height:40px}.ann-menu :is(button,a){min-height:40px}}

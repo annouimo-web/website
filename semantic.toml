@@ -168,7 +168,7 @@ name = "共享能力"
 
 ["src/shared/design"]
 name = "公共设计"
-files."theme.css" = { name = "设计变量与主题" }
+files."theme.css" = { name = "设计变量与主题", method = "light-dark 与显式系统颜色模式" }
 files."mark.svg" = { name = "网站标记" }
 
 ["src/shared/design/agents"]
@@ -194,7 +194,7 @@ leaf = true
 ["src/shared/design/controls"]
 name = "公共控件"
 files."Select.astro" = { name = "选择控件", method = "原生 Web Component" }
-files."controls.css" = { name = "基础按钮与输入控件样式" }
+files."controls.css" = { name = "公共控件样式", method = "按钮变体、菜单、弹窗与工具密度" }
 
 ["src/shared/design/controls/agents"]
 name = "选择控件实现"
