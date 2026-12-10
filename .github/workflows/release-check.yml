@@ -87,6 +87,8 @@ jobs:
               assert (dist / icon.removeprefix("/website/")).is_file(), icon
           assert not (dist / "writing/index.html").exists()
           info = json.loads((dist / "build-info.json").read_text())
+          archive = (dist / "public/writing/index.html").read_text()
+          assert 'aria-label="RSS 订阅"' in archive and "page-footer" not in archive
           items = ET.parse(dist / "public/writing/index.xml").findall("./channel/item")
           assert len(items) == info["articles"] > 0
           for item in items:

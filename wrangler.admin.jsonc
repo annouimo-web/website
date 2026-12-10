@@ -3,6 +3,8 @@
   "name": "annouimo-admin",
   "main": "workers/admin.ts",
   "compatibility_date": "2026-12-09",
+  // 读取同一 Cloudflare zone 的公开站版本时，经过公开站的实际路由。
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": false,
   "preview_urls": false,
   "assets": { "directory": "dist/admin", "binding": "ASSETS", "run_worker_first": true },

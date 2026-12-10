@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
 import { classify } from '../../src/public/sections/software/reader/navigation/classification.ts';
+import { githubReaderLink, githubReadingTarget, resolveGithubReadingTarget } from '../../src/public/sections/software/reader/workspace/links.ts';
 import { layoutGraph } from '../../src/public/sections/software/reader/git/graph-layout.ts';
 
 // 默认分类面向人的阅读，不隐藏配置、构建文件或外围目录。
@@ -37,6 +38,17 @@ assert.equal(classify('index.ts').icon,'module');
   assert.deepEqual(layoutGraph([]).rows,[]);
 }
 
+// 外链解析纯逻辑：最长完整分支名、固定 SHA、原始锚点及不支持的链接。
+{
+  const root='https://github.com/example/project', branches=[{name:'feature'},{name:'feature/reader'},{name:'main'}];
+  assert.deepEqual(resolveGithubReadingTarget(root,branches),{repo:'example/project'});
+  const target=resolveGithubReadingTarget(root+'/blob/feature/reader/docs/a.md#heading',branches);
+  assert.equal(target.branch,'feature/reader');assert.equal(target.path,'docs/a.md');assert.equal(target.anchor,'heading');
+  assert.equal(resolveGithubReadingTarget(root+'/tree/'+'a'.repeat(40)+'/src',branches).commit,'a'.repeat(40));
+  assert.equal(resolveGithubReadingTarget(root+'/blob/unknown/README.md',branches),undefined);
+  for(const href of [root+'/issues/1',root+'/pull/2',root+'/actions',root+'/releases/tag/v1','https://github.com.example/project','javascript:alert(1)'])assert.equal(githubReadingTarget(href),undefined);
+  assert.equal(new URL(githubReaderLink(root,'https://example.test/software/reader/?repo=old/project')).searchParams.get('github'),root);
+}
 const root=resolve('dist/preview');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/website/'))throw Error('path');let p=resolve(root,decodeURIComponent(u.pathname.slice('/website/'.length)));if(!p.startsWith(root+'/'))throw Error('path');if(u.pathname.endsWith('/'))p+='/index.html';res.setHeader('Content-Type',mime[extname(p)]||'application/octet-stream');res.end(await readFile(p))}catch{res.statusCode=404;res.end('not found')}});
@@ -50,7 +62,7 @@ try {
   const repo = 'annouimo-web/website';
   const first = '1'.repeat(40), second = '2'.repeat(40), third = '3'.repeat(40);
   const files = {
-    readme: '# Fixed snapshot\n\n[Script](src/main.js) · [Unsafe](javascript:alert%281%29)\n\n![Diagram](assets/diagram.svg)\n\n$x^2$\n\n```astro\n---\nconst title: string = "Reader";\n---\n<h1>{title}</h1>\n```\n\n<script>window.fixtureScriptExecuted = true</script>',
+    readme: '# Fixed snapshot\n\n[Script](src/main.js) · [GitHub file](https://github.com/annouimo-web/website/blob/main/README.md#fixed-snapshot) · [GitHub issue](https://github.com/annouimo-web/website/issues/1) · [Unsafe](javascript:alert%281%29)\n\n![Diagram](assets/diagram.svg)\n\n$x^2$\n\n```astro\n---\nconst title: string = "Reader";\n---\n<h1>{title}</h1>\n```\n\n<script>window.fixtureScriptExecuted = true</script>',
     astro: '---\n// ## Reader fixture\n//\n// **Readable comment**\nconst title: string = "Reader";\n---\n<h1>{title}</h1>\n',
     svg: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"><script>window.fixtureSvgExecuted=true</script><rect width="80" height="20" fill="green"/></svg>',
     old: 'const version = "old content";\n',
@@ -111,6 +123,8 @@ try {
         '/users/annouimo-web/repos': [project,{...project,full_name:'annouimo-web/legacy',archived:true}],
         '/users/octocat/repos': [],
         [prefix]: project,
+        [prefix + '/actions/runs']: {workflow_runs:[{id:123,name:'Website check',head_branch:'main',status:'completed',conclusion:'success',updated_at:'2026-12-10T00:00:00Z'}]},
+        [prefix + '/pages']: {html_url:'https://annouimo-web.github.io/website/',status:'built'},
         [prefix + '/branches']: [{ name: 'dev', commit: { sha: liveTip } }, { name: 'main', commit: { sha: third } }],
         [prefix + '/branches/dev']: { name: 'dev', commit: { sha: liveTip } },
         [prefix + '/commits/' + first]: { sha: first, commit: { tree: { sha: 'one' } } },
@@ -239,6 +253,24 @@ try {
     await page.goto(linked({branch:'dev',commit:first,path:'README.md'}));
     await waitText('[data-file] h1','Fixed snapshot');
     assert.equal((await preferences()).lastReading.path,'README.md');
+    const external=page.getByRole('link',{name:'GitHub file',exact:true});
+    const externalHref=await external.getAttribute('href');
+    assert.equal(new URL(externalHref).searchParams.get('github'),'https://github.com/annouimo-web/website/blob/main/README.md#fixed-snapshot');
+    assert.equal(await external.getAttribute('target'),'_blank');
+    assert.equal(await page.getByRole('link',{name:'GitHub issue',exact:true}).getAttribute('href'),'https://github.com/annouimo-web/website/issues/1');
+    const beforeStatus=(await preferences()).lastReading;
+    assert.equal(requests.filter(p=>p.endsWith('/actions/runs')||p.endsWith('/pages')).length,0);
+    await button('更多操作').click();await button('工程状态').click();
+    await waitText('[data-panel-body]','Website check');
+    await waitText('[data-panel-body]','annouimo-web.github.io/website/');
+    assert.equal(await page.getByRole('link',{name:'查看 ↗',exact:true}).getAttribute('href'),'https://github.com/annouimo-web/website/actions/runs/123');
+    assert.deepEqual((await preferences()).lastReading,beforeStatus);
+    await page.locator('[data-panel-close]').click();
+    await page.goto(externalHref);
+    await waitText('[data-file] h1','Fixed snapshot');
+    assert.equal((await preferences()).lastReading.commit,third);
+    await page.goto(linked({branch:'dev',commit:first,path:'README.md'}));
+    await waitText('[data-file] h1','Fixed snapshot');
     await page.goto(appUrl);
     await waitText('[data-file] h1','Fixed snapshot');
     assert.deepEqual((await preferences()).owners,[]);
