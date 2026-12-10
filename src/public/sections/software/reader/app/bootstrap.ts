@@ -1,12 +1,12 @@
 import { Reader } from '@annouimo-web/reader';
 import { ReadingSession, type Active } from './session';
-import { browseRepository, browseOwner } from './repositories';
-import { mountGit } from './git/git';
-import { mountReaderView } from './view';
-import { mountDialogs } from './dialogs';
-import { errorMessage } from './preferences';
-import type { Node } from './navigation/model';
-import { readingTarget } from './links';
+import { browseRepository, browseOwner } from '../workspace/repositories';
+import { mountGit } from '../git/controller';
+import { mountReaderView } from './app-view';
+import { mountDialogs } from '../workspace/dialogs';
+import { errorMessage } from '../workspace/preferences';
+import type { Node } from '../navigation/model';
+import { readingTarget } from '../workspace/links';
 
 // Reader 不再预设任何仓库。用户可以直接打开公开仓库，关注只是为了方便日后切换。
 // 通过链接进入时打开链接指定的内容，否则恢复上次阅读（无需关注）。

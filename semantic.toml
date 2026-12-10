@@ -67,14 +67,20 @@ name = "软件"
 name = "仓库阅读器"
 method = "Reader Core + 浏览器界面"
 files."Reader.astro" = { name = "阅读器界面与顶栏", method = "公共 Topbar、Select" }
-files."reader.ts" = { name = "应用协调" }
+
+["src/public/sections/software/reader/app"]
+name = "应用协调与布局"
+files."bootstrap.ts" = { name = "应用协调" }
 files."session.ts" = { name = "阅读会话与版本状态", method = "Reader Core 快照" }
+files."app-view.ts" = { name = "应用界面与操作菜单", method = "公共 Select；独立菜单与路径导航" }
+files."layout.css" = { name = "阅读器布局与控件样式", method = "局部 CSS" }
+
+["src/public/sections/software/reader/workspace"]
+name = "阅读工作区"
 files."repositories.ts" = { name = "仓库与分支选择", method = "Reader Core" }
 files."preferences.ts" = { name = "阅读设置", method = "localStorage" }
 files."links.ts" = { name = "阅读链接", method = "URL 参数" }
 files."dialogs.ts" = { name = "打开仓库与设置弹窗", method = "原生 dialog" }
-files."view.ts" = { name = "应用界面与操作菜单", method = "公共 Select；独立菜单与路径导航" }
-files."reader.css" = { name = "阅读器布局与控件样式", method = "局部 CSS" }
 
 ["src/public/sections/software/reader/navigation"]
 name = "目录导航"
@@ -87,16 +93,16 @@ files."semantic.ts" = { name = "工程语义读取", method = "smol-toml；固�
 ["src/public/sections/software/reader/reading"]
 name = "文件阅读"
 files."Reading.astro" = { name = "阅读区域" }
-files."reading.ts" = { name = "文件读取与文本差异", method = "Reader Core + diff" }
+files."content.ts" = { name = "文件读取与文本差异", method = "Reader Core + diff" }
 files."markdown.ts" = { name = "Markdown 渲染", method = "Markdown-it + KaTeX" }
 files."highlight.ts" = { name = "代码高亮", method = "Shiki，共享主题" }
 files."code.ts" = { name = "源码与差异展示" }
-files."view.ts" = { name = "文件展示与资源读取", method = "固定版本资源、按需加载图片" }
+files."file-view.ts" = { name = "文件展示与资源读取", method = "固定版本资源、按需加载图片" }
 
 ["src/public/sections/software/reader/git"]
 name = "Git 历史与版本比较"
 files."GitPanel.astro" = { name = "Git 面板" }
-files."git.ts" = { name = "Git 操作协调" }
+files."controller.ts" = { name = "Git 操作协调" }
 files."panel.ts" = { name = "提交历史界面", method = "Reader Core" }
 files."graph-layout.ts" = { name = "提交图布局", method = "独立计算" }
 files."graph.ts" = { name = "提交图绘制", method = "SVG" }

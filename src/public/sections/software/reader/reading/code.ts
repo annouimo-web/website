@@ -1,4 +1,4 @@
-import { compareLines } from './reading';
+import { compareLines } from './content';
 import { highlightSource } from './highlight';
 
 export function mountCode(element: HTMLElement, after: string, language: string, before?: string) {

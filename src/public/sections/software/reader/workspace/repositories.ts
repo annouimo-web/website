@@ -1,7 +1,7 @@
 import { GitHubError, type Snapshot, type Repository } from '@annouimo-web/reader';
-import type { ReadingSession, Active } from './session';
+import type { ReadingSession, Active } from '../app/session';
 import type { ReadingTarget } from './links';
-import { readSemantic } from './navigation/semantic';
+import { readSemantic } from '../navigation/semantic';
 
 // 直接打开仓库时，从默认分支的最新提交和根目录开始；
 // 链接另有指定时按链接打开，只有恢复阅读才沿用旧记录。指定的分支和提交找不到时不回退。

@@ -1,4 +1,4 @@
-import type { ReadingSession, Active } from './session';
+import type { ReadingSession, Active } from '../app/session';
 import { browseOwner, browseRepository } from './repositories';
 import { repositoryName } from './links';
 import { errorMessage, savePreferences } from './preferences';

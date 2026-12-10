@@ -1,7 +1,7 @@
 // 文件内容由 reading 读取，源码和差异交给 code 显示，Markdown 使用独立的渲染器。
 // 切换或关闭文件时，丢弃上一次的显示任务并释放图片临时 URL；已经发出的读取请求不取消。
 import { resolvePath, type Snapshot } from '@annouimo-web/reader';
-import { readContent, githubUrl, extension, imageTypes, type Comparison } from './reading';
+import { readContent, githubUrl, extension, imageTypes, type Comparison } from './content';
 import { markdown, imageLoadMargin } from './markdown';
 import { highlightBlock } from './highlight';
 import { mountCode } from './code';

@@ -1,11 +1,11 @@
 import type { ReadingSession } from './session';
-import { nodeName, type Node } from './navigation/model';
-import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
-import { FileView } from './reading/view';
-import { fileKind, githubUrl } from './reading/reading';
-import { mountNavigation } from './navigation/navigation';
-import { readingLink } from './links';
-import { errorMessage } from './preferences';
+import { nodeName, type Node } from '../navigation/model';
+import type { AnnSelect } from '../../../../../shared/design/controls/agents/select';
+import { FileView } from '../reading/file-view';
+import { fileKind, githubUrl } from '../reading/content';
+import { mountNavigation } from '../navigation/navigation';
+import { readingLink } from '../workspace/links';
+import { errorMessage } from '../workspace/preferences';
 
 type Actions = {
   select:(node:Node,fragment?:string)=>void;

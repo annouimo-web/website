@@ -3,8 +3,8 @@ import { makeTree, findPath, type Node } from '../../../public/sections/software
 import { mountNavigation, changeCountsElement } from '../../../public/sections/software/reader/navigation/navigation';
 import { comparisonView } from '../../../public/sections/software/reader/git/comparison';
 import { renderCommitGraph } from '../../../public/sections/software/reader/git/graph';
-import { FileView } from '../../../public/sections/software/reader/reading/view';
-import { fileKind } from '../../../public/sections/software/reader/reading/reading';
+import { FileView } from '../../../public/sections/software/reader/reading/file-view';
+import { fileKind } from '../../../public/sections/software/reader/reading/content';
 import type { AnnSelect } from '../../../shared/design/controls/agents/select';
 
 // 设计预览使用本地模拟提交和文件，不请求 GitHub，也不保存阅读设置。

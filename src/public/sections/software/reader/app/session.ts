@@ -1,8 +1,8 @@
 import { type Reader, type Repository, type Branch, type Snapshot, type FileChange } from '@annouimo-web/reader';
-import { loadPreferences, savePreferences, type Position } from './preferences';
-import { makeTree, findPath, type Node } from './navigation/model';
-import { readSemantic, type SemanticMap } from './navigation/semantic';
-import { comparisonView, type NodeMark, type ChangeCounts } from './git/comparison';
+import { loadPreferences, savePreferences, type Position } from '../workspace/preferences';
+import { makeTree, findPath, type Node } from '../navigation/model';
+import { readSemantic, type SemanticMap } from '../navigation/semantic';
+import { comparisonView, type NodeMark, type ChangeCounts } from '../git/comparison';
 
 export type Active = () => boolean;
 
