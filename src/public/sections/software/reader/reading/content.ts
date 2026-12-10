@@ -72,3 +72,19 @@ export function compareLines(before: string, after: string) {
   if (!parts) throw new Error('差异过大');
   return parts;
 }
+
+export type LineCounts={added:number;removed:number};
+export async function countChangedLines(snapshot:Snapshot,baseline:Snapshot,change:FileChange):Promise<LineCounts|undefined>{
+  // 二进制、非普通文件和过大文件不提供不可靠的行数。
+  if(fileKind(change.path)==='image'||extension(change.path)==='pdf'||[change.before,change.after].some(e=>e&&(e.type!=='blob'||!['100644','100755'].includes(e.mode)||(e.size??Infinity)>diffLimit)))return;
+  try{
+    const result=await readTextDifference(snapshot,change.path,{baseline,change},diffLimit);
+    if(result.kind!=='diff')return;
+    const counts={added:0,removed:0};
+    for(const part of compareLines(result.before,result.after)){
+      const count=part.value.match(/[^\n]*\n|[^\n]+$/g)?.length??0;
+      if(part.added)counts.added+=count;if(part.removed)counts.removed+=count;
+    }
+    return counts;
+  }catch{return undefined;}
+}

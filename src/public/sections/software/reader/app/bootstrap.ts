@@ -24,7 +24,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
     git.sync();
   }
   function select(node:Node,fragment?:string) {
-    session.select(node,fragment);render(true);
+    session.select(node,fragment);render(true);void session.analyze(()=>render(),true);
   }
   function followPath(path:string,fragment?:string) {
     if(!session.followPath(path,fragment))return false;
@@ -52,7 +52,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
         notice(errorMessage(error));
       }
     }finally{
-      if(active()){session.busy=false;render(true);}
+      if(active()){session.busy=false;render(true);void session.analyze(()=>{if(active())render();});}
     }
   }
 

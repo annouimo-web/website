@@ -1,8 +1,10 @@
 import { type Reader, type Repository, type Branch, type Snapshot, type FileChange } from '@annouimo-web/reader';
 import { loadPreferences, savePreferences, type Position } from '../workspace/preferences';
 import { makeTree, findPath, type Node } from '../navigation/model';
-import { readSemantic, type SemanticMap } from '../navigation/semantic';
+import { readSemantic, semanticSnapshot, compareSemantic, type SemanticMap, type SemanticChange } from '../navigation/semantic';
 import { comparisonView, type NodeMark, type ChangeCounts } from '../git/comparison';
+
+import { countChangedLines, type LineCounts } from '../reading/content';
 
 export type Active = () => boolean;
 
@@ -28,6 +30,11 @@ export class ReadingSession {
   navigationSnapshot?: Snapshot;
   semantics?: SemanticMap;
   semanticEnabled = true;
+  semanticChanges = new Map<string,SemanticChange>();
+  lineCounts = new Map<string,LineCounts>();
+  private analysisKey = '';
+  private attempted = new Set<string>();
+  private analyzedKey = '';
   navigationRevision = 0;
   full = false;
   source = false;
@@ -83,12 +90,39 @@ export class ReadingSession {
   rebuild(previousPath = this.currentPath) {
     if (!this.snapshot) return;
     const {changes, marks, totals, entries} = comparisonView(this.snapshot, this.baseline);
+    const key=this.snapshot.repository+':'+this.snapshot.commit+':'+(this.baseline?.commit??'');
+    if(key!==this.analysisKey){this.analysisKey=key;this.semanticChanges=new Map();this.lineCounts=new Map();this.attempted.clear();}
     this.changes=changes; this.marks=marks; this.totals=totals;
     this.navigationSnapshot={...this.snapshot, entries};
     this.rebuildNavigation(previousPath);
     this.difference=this.current?.kind==='file' ? changes.find(change=>change.path===this.currentPath) : undefined;
     this.full=this.source=false;
     this.persist();
+  }
+
+  // 两个语义文件均可读取时才比较；读取失败不推断语义删除。
+  // 预先计算少量文件的精确行差异，避免匿名 GitHub 限额被批量读取耗尽。
+  async analyze(render:()=>void, selectedOnly=false){
+    const current=this.snapshot,baseline=this.baseline,key=this.analysisKey;
+    if(!current||!baseline||current.commit===baseline.commit)return;
+    const valid=()=>this.analysisKey===key&&this.snapshot===current&&this.baseline===baseline;
+    if(!selectedOnly){
+      if(this.analyzedKey===key)return;
+      this.analyzedKey=key;
+      const [before,after]=await Promise.all([semanticSnapshot(baseline),semanticSnapshot(current)]);
+      if(!valid())return;
+      if(before&&after){this.semanticChanges=compareSemantic(before,after);this.navigationRevision++;render();}
+    }
+    const candidates=this.changes.filter(c=>!this.attempted.has(c.path)&&(selectedOnly?c.path===this.currentPath:!this.lineCounts.has(c.path)));
+    // 自动分析至多四个文本文件；打开其他文件时按需补足。
+    const jobs=candidates.filter(c=>[c.before,c.after].every(e=>!e||e.type==='blob'&&(e.size??Infinity)<=256*1024)).slice(0,selectedOnly?1:4);
+    for(const change of jobs){
+      if(!valid())return;
+      this.attempted.add(change.path);
+      const counts=await countChangedLines(current,baseline,change);
+      if(!valid())return;
+      if(counts){this.lineCounts.set(change.path,counts);this.navigationRevision++;render();}
+    }
   }
 
   private rebuildNavigation(previousPath = this.currentPath) {
@@ -116,7 +150,7 @@ export class ReadingSession {
     this.difference=this.marks=undefined;
     this.changes=[]; this.totals={A:0,M:0,D:0};
     this.roots=[]; this.path=[];
-    this.semantics=undefined;this.semanticEnabled=true;this.navigationRevision++;
+    this.semantics=undefined;this.semanticEnabled=true;this.semanticChanges.clear();this.lineCounts.clear();this.attempted.clear();this.analysisKey=this.analyzedKey='';this.navigationRevision++;
   }
 
   // 切换阅读提交统一经过 installSnapshot，再恢复阅读路径。

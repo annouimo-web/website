@@ -35,3 +35,7 @@
 
 .reader-node[data-missing]{color:var(--ann-muted)}
 .reader-missing-label{font-size:10px;color:var(--ann-muted);font-weight:400}
+
+.reader-semantic-mark{font-size:10px;color:light-dark(#73549d,#c8adef);flex:none;font-weight:600}
+.reader-node .reader-line-counts{font-size:10px;gap:3px}
+.reader-node:has(.reader-line-counts) .reader-change-mark{display:none}

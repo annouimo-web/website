@@ -2,6 +2,8 @@ import { getLevels, layout, nodeName, type Node } from './model';
 
 import { iconKind, nodeIcon } from './icons';
 
+import type { SemanticChange } from './semantic';
+import type { LineCounts } from '../reading/content';
 import type { ChangeKind, ChangeCounts, NodeMark } from '../git/comparison';
 const names: Record<ChangeKind,string> = {A:'新增',M:'修改',D:'删除'};
 const signs: Record<ChangeKind,string> = {A:'+',M:'~',D:'−'};
@@ -17,7 +19,7 @@ export function changeCountsElement(counts: ChangeCounts) {
  group.setAttribute('aria-label',description.join('，'));group.title=description.join('，');
  return group;
 }
-type View = { path: Node[]; reading: boolean; full: boolean; version?: string; animate: boolean; marks?: ReadonlyMap<string, NodeMark> };
+type View = { path: Node[]; reading: boolean; full: boolean; version?: string; animate: boolean; marks?: ReadonlyMap<string, NodeMark>; semanticChanges?:ReadonlyMap<string,SemanticChange>; lineCounts?:ReadonlyMap<string,LineCounts> };
 
 // 树和目录列根据同一条选中路径生成；宽度或版本改变时重新布局。
 // 重绘时保留各列的滚动位置和焦点，并用位置动画帮助理解布局变化。
@@ -28,6 +30,7 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
  let path: Node[] = [];
  let lastLayout = '';
  let marks: ReadonlyMap<string, NodeMark> | undefined;
+ let semanticChanges:View['semanticChanges'],lineCounts:View['lineCounts'];
  // 目录已经展开时，不再重复显示它所包含的文件变更。
  let expanded = new Set<string>();
  function makeNode(n:Node,depth=0,compressed=false){
@@ -59,6 +62,22 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
    el.setAttribute('aria-label',el.title);
    el.insertBefore(group,el.querySelector('[data-arrow]'));
   }
+  const semantic=n.path===undefined?undefined:semanticChanges?.get(n.path);
+  if(semantic){
+    const tag=document.createElement('span');tag.className='reader-semantic-mark';tag.textContent='语义';
+    const describe=(value:SemanticChange['before'])=>value?[value.name,value.method,value.leaf?'末端目录':''].filter(Boolean).join(' · ')||'已登记':'未登记';
+    tag.title='此前：'+describe(semantic.before)+'\n当前：'+describe(semantic.after);
+    el.title+='\n'+tag.title;el.insertBefore(tag,el.querySelector('[data-arrow]'));
+  }
+  const counts=n.path===undefined?undefined:lineCounts?.get(n.path);
+  if(counts){
+    const group=document.createElement('span');group.className='reader-change-counts reader-line-counts';
+    for(const [number,kind,sign] of [[counts.added,'added','+'],[counts.removed,'deleted','−']] as const){
+      const label=document.createElement('span');label.className='change-'+kind;label.textContent=sign+number;group.append(label);
+    }
+    group.title='新增 '+counts.added+' 行，删除 '+counts.removed+' 行';
+    el.title+=' · '+group.title;el.insertBefore(group,el.querySelector('[data-arrow]'));
+  }
   el.querySelector('[data-arrow]')!.textContent=n.kind==='file'?'':compressed&&path.some(p=>p.id===n.id)?'⌄':'›';
   el.classList.toggle('is-muted',!!n.muted);
   if(path.some(p=>p.id===n.id))el.setAttribute('aria-current',path.at(-1)?.id===n.id?'true':'location');
@@ -72,8 +91,8 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   }
   if(aux.length){const row=document.createElement('div');row.className='reader-aux';row.style.setProperty('--depth',String(depth));for(const n of aux)row.append(makeNode(n));parent.append(row)}
  }
- return ({ path: visiblePath, reading, full, version, animate, marks: nextMarks }: View) => {
-  marks = nextMarks;
+ return ({ path: visiblePath, reading, full, version, animate, marks: nextMarks,semanticChanges:nextSemantic,lineCounts:nextLines }: View) => {
+  marks = nextMarks;semanticChanges=nextSemantic;lineCounts=nextLines;
   navigation.toggleAttribute('data-comparing',!!marks);
   path = visiblePath;
   const levels=getLevels(path);

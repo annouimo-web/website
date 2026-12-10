@@ -71,7 +71,7 @@ files."Reader.astro" = { name = "阅读器界面与顶栏", method = "独立应�
 ["src/public/sections/software/reader/app"]
 name = "应用协调与布局"
 files."bootstrap.ts" = { name = "应用协调" }
-files."session.ts" = { name = "阅读会话与版本状态", method = "Reader Core 快照" }
+files."session.ts" = { name = "阅读会话与版本状态", method = "Reader Core 快照与按需变化分析" }
 files."app-view.ts" = { name = "应用界面与操作菜单", method = "公共 Select 与应用操作" }
 files."layout.css" = { name = "阅读器布局与控件样式", method = "局部 CSS" }
 
@@ -88,12 +88,12 @@ files."Navigation.astro" = { name = "导航界面" }
 files."model.ts" = { name = "目录模型", method = "Core 快照、本地树转换" }
 files."navigation.ts" = { name = "多列导航", method = "独立实现" }
 files."icons.ts" = { name = "文件图标", method = "SVG" }
-files."semantic.ts" = { name = "工程语义读取", method = "smol-toml；固定快照与真实路径" }
+files."semantic.ts" = { name = "工程语义读取", method = "smol-toml；固定快照与语义属性比较" }
 
 ["src/public/sections/software/reader/reading"]
 name = "文件阅读"
 files."Reading.astro" = { name = "阅读区域" }
-files."content.ts" = { name = "文件读取与文本差异", method = "Reader Core + diff" }
+files."content.ts" = { name = "文件读取、文本差异与行数统计", method = "Reader Core + diff；限制批量读取" }
 files."markdown.ts" = { name = "Markdown 渲染", method = "Markdown-it + KaTeX" }
 files."highlight.ts" = { name = "代码高亮", method = "Shiki 按语言加载，共享主题" }
 files."code.ts" = { name = "源码与差异展示" }

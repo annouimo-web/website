@@ -90,7 +90,18 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   }
   const kind = fileKind(target);
   $('[data-filename]').textContent = target.split('/').at(-1) ?? target;
-  $('[data-filemeta]').textContent = ''; $('[data-filename]').title=target;
+  const counts=s.lineCounts.get(target);
+  $('[data-filemeta]').textContent=counts?'+'+counts.added+' −'+counts.removed:'';
+  $('[data-filename]').title=target;
+  const semantic=s.semanticChanges.get(target),detail=$('[data-semantic-detail]');
+  detail.hidden=!semantic;detail.replaceChildren();
+  if(semantic){
+    const title=document.createElement('strong');title.textContent='语义变化';detail.append(title);
+    for(const [key,label] of [['name','职责'],['method','建设方式'],['leaf','末端目录']] as const){
+      const a=semantic.before?.[key],b=semantic.after?.[key];if(a===b)continue;
+      const row=document.createElement('div');row.textContent=label+'：'+(a??'未定义')+' → '+(b??'未定义');detail.append(row);
+    }
+  }
   $('[data-source]').hidden = kind !== 'markdown' || !!difference;
   $('[data-source]').textContent = source ? '预览' : '源码';
   $('[data-diff]').hidden = !baseline || !changes.some(item => item.path === target) ||
@@ -114,7 +125,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
 
  function drawNav(animate:boolean){
   navigation({path:s.path,reading:s.current?.kind==='file'||!!s.difference,full:s.full,
-    version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??'')+':'+s.navigationRevision,animate,marks:s.baseline?s.marks:undefined});
+    version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??'')+':'+s.navigationRevision,animate,marks:s.baseline?s.marks:undefined,semanticChanges:s.semanticChanges,lineCounts:s.lineCounts});
  }
  function render(animate:boolean){updateToolbar();drawFile();drawNav(animate);}
  function bind(commands:{settings:()=>void;openRepository:()=>void;escape:()=>void}){

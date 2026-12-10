@@ -39,12 +39,29 @@ export function parseSemantic(source: string, snapshot: Pick<Snapshot, 'entries'
 }
 
 // 仅额外读取一个小型 Git blob；无配置、解析错误或读取失败不影响源码阅读。
-export async function readSemantic(snapshot: Snapshot): Promise<SemanticMap | undefined> {
+// 空配置与读取失败必须区分，否则错误会被解释为语义全部删除。
+export async function semanticSnapshot(snapshot: Snapshot): Promise<SemanticMap | undefined> {
   const entry = snapshot.entries.find(item => item.path === 'semantic.toml' && item.type === 'blob');
-  if (!entry || !['100644', '100755'].includes(entry.mode)) return;
+  if (!entry) return new Map();
+  if (!['100644', '100755'].includes(entry.mode)) return;
   try {
     const bytes = await snapshot.readFile('semantic.toml', 256 * 1024);
-    const result = parseSemantic(new TextDecoder('utf-8', { fatal: true }).decode(bytes), snapshot);
-    return result.size ? result : undefined;
+    return parseSemantic(new TextDecoder('utf-8', { fatal: true }).decode(bytes), snapshot);
   } catch { return undefined; }
+}
+
+export async function readSemantic(snapshot: Snapshot): Promise<SemanticMap | undefined> {
+  const result=await semanticSnapshot(snapshot);
+  return result?.size ? result : undefined;
+}
+
+export type SemanticChange={before?:Semantic;after?:Semantic};
+export function compareSemantic(before:SemanticMap,after:SemanticMap){
+  const result=new Map<string,SemanticChange>();
+  for(const path of new Set([...before.keys(),...after.keys()])){
+    const a=before.get(path),b=after.get(path);
+    if(['name','method','leaf','kind'].some(key=>a?.[key as keyof Semantic]!==b?.[key as keyof Semantic]))
+      result.set(path,{before:a,after:b});
+  }
+  return result;
 }
