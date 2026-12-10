@@ -48,11 +48,11 @@ export async function deployment(request:Request,env:Env,http:Http=fetch) {
   try{
     const response=await http(hook,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000)});
     if(!response.ok)return json({message:'Cloudflare 未确认构建请求，请先核对构建记录。'},502);
-    const data=await response.json() as {success?:boolean;result?:{build_uuid?:string;branch?:string;worker?:string}};
+    const data=await response.json() as {success?:boolean;result?:{build_uuid?:string;already_exists?:boolean;status?:string}};
     const result=data.result;
-    if(data.success!==true||!result||result.branch!=='main'||result.worker!=='annouimo-website'||typeof result.build_uuid!=='string'||! /^[a-f0-9-]{36}$/i.test(result.build_uuid))
+    if(data.success!==true||!result||typeof result.build_uuid!=='string'||! /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(result.build_uuid))
       return json({message:'构建响应无法核实，请先查看 Cloudflare 构建记录。'},502);
     // 接受请求不代表部署成功；不要在异常时自动重试生产构建。
-    return json({buildId:result.build_uuid},202);
+    return json({buildId:result.build_uuid,alreadyExists:result.already_exists===true},202);
   }catch{return json({message:'未能确认构建请求结果，请先检查 Cloudflare 构建记录，不要直接重试。'},502);}
 }

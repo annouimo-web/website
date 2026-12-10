@@ -66,7 +66,7 @@
 .reader-toolbar{min-height:48px;padding:4px 12px;gap:8px}
 .reader-home{color:var(--ann-text);text-decoration:none;font-weight:600;white-space:nowrap}
 .reader-context{flex:1 1 auto;flex-wrap:wrap}
-.reader-notice{position:absolute;z-index:10;inset-block-start:52px;inset-inline-end:12px;max-width:min(90vw,420px);padding:6px 10px;background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:5px;font-size:12px}
+.reader-notice{pointer-events:none;position:absolute;z-index:10;inset-block-start:52px;inset-inline-end:12px;max-width:min(90vw,420px);padding:6px 10px;background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:5px;font-size:12px}
 .reader-notice:empty{display:none}
 
 .reader-actions button:disabled{opacity:.5;cursor:default}

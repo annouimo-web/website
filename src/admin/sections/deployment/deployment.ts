@@ -42,7 +42,7 @@ export function mountDeployment(root:HTMLElement){
     busy=true;sync();confirm.close();feedback.textContent='正在提交构建请求…';
     try{
       const result=preview?{buildId:'preview'}:await api('trigger',{method:'POST',headers:{'X-Deploy-Request':'1'}});
-      feedback.textContent=preview?'模拟：构建请求已接受，未触发生产构建。':'构建请求已接受，尚未确认发布成功。构建 ID：'+result.buildId+'。请查看 Cloudflare 构建记录，或稍后刷新版本状态。';
+      feedback.textContent=preview?'模拟：构建请求已接受，未触发生产构建。':(result.alreadyExists?'已有待完成的构建。':'构建请求已接受，尚未确认发布成功。')+'构建 ID：'+result.buildId+'。请查看 Cloudflare 构建记录，或稍后刷新版本状态。';
     }catch(error){feedback.textContent=error instanceof Error?error.message:'无法确认构建请求，请检查 Cloudflare。';}
     finally{busy=false;sync();}
   };

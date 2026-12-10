@@ -21,11 +21,17 @@ test('trigger sends one POST; accepted result is not deployment success',async()
   let calls=0;const id='12345678-1234-1234-1234-123456789abc';
   const response=await deployment(post(),env,async(url,init)=>{
     calls++;assert.equal(url,env.WEBSITE_DEPLOY_HOOK);assert.equal(init.method,'POST');assert.equal(init.redirect,'error');
-    return Response.json({success:true,result:{build_uuid:id,branch:'main',worker:'annouimo-website'}});
+    return Response.json({success:true,result:{build_uuid:id,already_exists:false,status:'queued'}});
   });
-  assert.equal(response.status,202);assert.deepEqual(await response.json(),{buildId:id});assert.equal(calls,1);
+  assert.equal(response.status,202);assert.deepEqual(await response.json(),{buildId:id,alreadyExists:false});assert.equal(calls,1);
 });
 test('uncertain failure does not expose secret or retry',async()=>{
   let calls=0;const response=await deployment(post(),env,async()=>{calls++;throw Error(env.WEBSITE_DEPLOY_HOOK);});
   assert.equal(response.status,502);assert.equal(calls,1);assert.ok(!(await response.text()).includes('mock-secret'));
+});
+
+test('existing pending build is reported without claiming a new deployment',async()=>{
+ const id='12345678-1234-1234-1234-123456789abc';
+ const response=await deployment(post(),env,async()=>Response.json({success:true,result:{build_uuid:id,already_exists:true,status:'running'}}));
+ assert.equal(response.status,202);assert.deepEqual(await response.json(),{buildId:id,alreadyExists:true});
 });
