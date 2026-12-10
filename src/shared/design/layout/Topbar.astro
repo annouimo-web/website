@@ -9,7 +9,7 @@ const { breadcrumb, navigation = [] } = Astro.props;
 const active = navigation.some(item => 'href' in item ? item.current : item.pressed);
 ---
 <header class="topbar">
-  <div class:list={['topbar-inner', {'has-navigation':navigation.length>0}]}>
+  <div class:list={['topbar-inner','page-width', {'has-navigation':navigation.length>0}]}>
     <nav class="topbar-breadcrumb" aria-label="当前位置">
       {breadcrumb.map((item,i)=>{
         const last=i===breadcrumb.length-1;
@@ -33,8 +33,7 @@ const active = navigation.some(item => 'href' in item ? item.current : item.pres
 <style>
   .topbar { border-bottom:1px solid var(--ann-border); }
   .topbar-inner {
-    width:min(100% - clamp(40px, 8vw, 48px), var(--ann-page-width));
-    min-height:60px; margin-inline:auto; display:flex; align-items:center; gap:.45rem;
+    min-height:60px; display:flex; align-items:center; gap:.45rem;
     padding-block:6px; font-size:.9rem; line-height:1.4;
   }
   .topbar-breadcrumb { display:flex; align-items:center; gap:.45rem; min-width:0; flex:1; }

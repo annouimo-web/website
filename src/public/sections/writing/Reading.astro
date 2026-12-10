@@ -7,7 +7,7 @@ interface Props { article: ArticleEntry; }
 const { article } = Astro.props;
 const { Content } = article;
 ---
-<Page {...writingNavigation(article.category,article.title)} title={article.title}>
+<Page layout="reading" {...writingNavigation(article.category,article.title)} title={article.title}>
   <Article title={article.title} headings={article.getHeadings()}>
     <Fragment slot="meta">
       <time datetime={article.date}>{article.date}</time>

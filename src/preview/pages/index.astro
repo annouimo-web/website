@@ -14,8 +14,8 @@ const applications = [
   { name: 'Reader', description: '真实公开仓库阅读', href: base + '/public/software/reader/' },
 ];
 ---
-<Site title="工程预览 · Annouimo" noindex>
-  <main class="preview-entry">
+<Site title="工程预览 · Annouimo" noindex previewEntry>
+  <main class="preview-entry home-width">
     <header class="preview-identity">
       <Mark aria-hidden="true" width={40} height={40} />
       <h1>工程预览</h1>
@@ -40,7 +40,7 @@ const applications = [
   </main>
 </Site>
 <style>
-  .preview-entry { width:min(100% - 40px,480px); margin-inline:auto; padding-block:clamp(2.5rem,9vh,5rem) 2rem; }
+  .preview-entry { padding-block:clamp(2.5rem,9vh,5rem) 2rem; }
   .preview-identity { display:flex;align-items:center;gap:.75rem; }
   .preview-identity svg { flex:none; }
   .preview-identity h1 { margin:0; font-size:var(--ann-title-size); }

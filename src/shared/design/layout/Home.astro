@@ -8,7 +8,7 @@ interface Props {
 }
 const { title, entries, navigationLabel } = Astro.props;
 ---
-<main class="home">
+<main class="home home-width">
     <header class="home-identity">
       <Mark aria-hidden="true" width={48} height={48} />
       <h1>{title}</h1>
@@ -20,8 +20,6 @@ const { title, entries, navigationLabel } = Astro.props;
 
 <style>
 .home {
-  width: min(100% - 40px, 480px);
-  margin-inline: auto;
   padding-block: clamp(3rem, 16vh, 8rem) 3rem;
 }
 .home-identity {

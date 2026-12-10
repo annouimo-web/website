@@ -6,9 +6,14 @@ import '../agents/base.css';
 interface Props {
   title?: string;
   noindex?: boolean;
+  previewEntry?: boolean;
+  fullWindow?: boolean;
 }
-const { title = 'Annouimo', noindex = false } = Astro.props;
+const { title = 'Annouimo', noindex = false, previewEntry = false, fullWindow = false } = Astro.props;
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
+const returnToPreview = isPreview && !previewEntry;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const previewRoot = (process.env.WEBSITE_TARGET === 'preview' ? base : base.replace(/\/(public|admin)$/, '')) + '/';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -20,5 +25,27 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
     <link rel="icon" type="image/svg+xml" href={markUrl} />
     <title>{title}</title>
   </head>
-  <body><slot /></body>
+  <body class:list={[{'preview-full-window':returnToPreview && fullWindow}]}>
+    <slot />
+    {returnToPreview && <a class="preview-return" data-preview-return href={previewRoot} aria-label="返回工程预览首页" title="返回工程预览首页">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>工程预览</span>
+    </a>}
+  </body>
 </html>
+
+<style>
+  /* 预览专用；独立应用预留底部区域，避免覆盖其操作控件。 */
+  .preview-return {
+    position:fixed;z-index:30;inset-inline-start:max(8px,env(safe-area-inset-left));
+    inset-block-end:max(8px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:.35rem;
+    min-height:36px;padding:4px 8px;background:var(--ann-paper);border:1px solid var(--ann-border);
+    border-radius:var(--ann-control-radius);color:var(--ann-muted);text-decoration:none;font-size:.75rem;
+  }
+  .preview-return:hover {color:var(--ann-accent);background:var(--ann-hover);}
+  .preview-full-window {padding-block-end:calc(44px + env(safe-area-inset-bottom));}
+  @media(max-width:700px) {
+    .preview-return {width:40px;min-height:40px;justify-content:center;padding:0;}
+    .preview-return span {display:none;}
+    .preview-full-window {padding-block-end:calc(48px + env(safe-area-inset-bottom));}
+  }
+</style>

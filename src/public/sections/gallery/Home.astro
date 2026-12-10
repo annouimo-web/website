@@ -4,7 +4,7 @@ import Heading from '../../../shared/design/layout/Heading.astro';
 import { sitePath } from '../index';
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
 ---
-<Page wide breadcrumb={[{name:'Annouimo',href:sitePath()},{name:'陈列室',href:sitePath('gallery/'),id:'gallery-root-crumb'}]} navigation={[{name:'',value:''}]} title="陈列室" noindex={isPreview}>
+<Page breadcrumb={[{name:'Annouimo',href:sitePath()},{name:'陈列室',href:sitePath('gallery/'),id:'gallery-root-crumb'}]} navigation={[{name:'',value:''}]} title="陈列室" noindex={isPreview}>
   <Heading title="陈列室" titleId="gallery-title"><span slot="title-actions" class="meta" data-count role="status">正在读取陈列室…</span></Heading>
   <div data-public-gallery data-gallery-base={sitePath('gallery/')}>
     <div data-groups></div>

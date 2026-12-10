@@ -4,6 +4,6 @@ import Page from '../../../../shared/design/layout/Page.astro';
 import LiveCollections from '../../../sections/gallery/LiveCollections.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Page {...galleryNavigation(base,'collections',{name:'清单',id:'gallery-object-crumb'})} title="清单" noindex>
+<Page layout="reading" {...galleryNavigation(base,'collections',{name:'清单',id:'gallery-object-crumb'})} title="清单" noindex>
   <LiveCollections detail />
 </Page>

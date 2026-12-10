@@ -16,6 +16,8 @@
   --ann-heading-size: 1.4rem;
   --ann-subheading-size: 1.1rem;
   --ann-meta-size: .875rem;
+  --ann-home-width: 480px;
+  --ann-page-gutter: clamp(20px, 4vw, 24px);
   --ann-reading-width: 720px;
   --ann-page-width: 1080px;
 
