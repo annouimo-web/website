@@ -62,7 +62,7 @@ try {
     assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'陈列室');
   }
   // 所有栏目共享单行顶栏；默认视图由面包屑返回。
-  async function checkTopbar(width,path) {
+  async function checkTopbar(width,path,allowScroll=false) {
     const geometry=await page.evaluate(()=>{
       const crumbs=document.querySelector('.topbar-breadcrumb').getBoundingClientRect();
       const navEl=document.querySelector('.topbar-navigation');
@@ -72,7 +72,17 @@ try {
         rightAligned:Math.abs(nav.right-row.right)<2, nonoverlap:crumbs.right<=nav.left+1,
         itemsFit:navEl.scrollWidth<=navEl.clientWidth+2};
     });
-    assert.deepEqual(geometry,{sameRow:true,rightAligned:true,nonoverlap:true,itemsFit:true},'navigation at '+width+' '+path);
+    const {itemsFit,...alignment}=geometry;
+    assert.deepEqual(alignment,{sameRow:true,rightAligned:true,nonoverlap:true},'navigation at '+width+' '+path);
+    if(!allowScroll)assert.ok(itemsFit,'navigation fits at '+width+' '+path);
+    else {
+      const nav=page.getByRole('navigation',{name:'栏目导航'});
+      for(const button of await nav.getByRole('button').all()){
+        await button.scrollIntoViewIfNeeded();
+        await button.click({trial:true});
+      }
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'gallery navigation must not overflow viewport');
+    }
   }
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:844});
@@ -99,7 +109,7 @@ try {
     nav=page.getByRole('navigation',{name:'栏目导航'});
     await page.locator('[data-public-gallery][data-loaded]').waitFor();
     assert.equal(await nav.getByRole('button',{name:'全部',exact:true}).count(),0);
-    await checkTopbar(width,'public gallery');
+    await checkTopbar(width,'public gallery',true);
     assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'陈列室');
     const all=await page.locator('[data-work]:visible').count();
     await nav.getByRole('button',{name:'图书',exact:true}).click();
