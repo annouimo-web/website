@@ -88,3 +88,6 @@
 .reader-settings-section .reader-setting-hidden{color:var(--ann-muted)}
 .reader-settings-feedback:empty{display:none}
 .reader-settings-feedback{font-size:12px;color:var(--ann-muted);margin-top:8px!important}
+
+.reader dialog input.ann-switch-input[type=checkbox]{order:0;background:var(--ann-border);border:0}
+.reader dialog input.ann-switch-input[type=checkbox]:checked{background:var(--ann-accent)}

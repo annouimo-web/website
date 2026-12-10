@@ -61,7 +61,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
 
  // 关注前先确认能读取公开仓库列表，只添加到名单，不切换仓库。
  // 清除缓存只影响 Core 中已下载的公开内容，不删除阅读设置。
- function showSettings() {
+ function showSettings(refreshMetadata=true) {
   const {owner,repo}=s;
   const body=panel('Reader 设置');
   const section=(title:string)=>{
@@ -80,7 +80,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   const feedback=document.createElement('p');feedback.className='reader-settings-feedback';feedback.setAttribute('role','status');
   const following=section('关注的所有者');
   for(const item of settings.owners){
-    row(following,item).append(icon('取消关注 '+item,'<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>',()=>{s.unfollow(item);actions.render();showSettings();}));
+    row(following,item).append(icon('取消关注 '+item,'<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>',()=>{s.unfollow(item);actions.render();showSettings(false);}));
   }
   const form=document.createElement('form'),input=document.createElement('input'),add=button('添加',()=>{});
   input.placeholder='GitHub 组织或账户';input.setAttribute('aria-label','关注所有者');add.type='submit';
@@ -92,7 +92,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
     add.disabled=true;
     try{await core.listRepositories(target);if(!form.isConnected||!dialog.open)return;
       if(!settings.owners.includes(target))settings.owners.push(target);
-      savePreferences(settings);actions.render();showSettings();
+      savePreferences(settings);actions.render();showSettings(false);
     }catch(error){feedback.textContent=errorMessage(error);}finally{add.disabled=false;}
   };
   const display=section('仓库显示'),archive=field('显示已归档仓库','','checkbox');
@@ -121,7 +121,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
       catch(error){feedback.textContent=errorMessage(error);}finally{refresh.disabled=false;}
     });heading.append(refresh);display.append(repoList);drawRepos();
     // 设置打开时刷新可变仓库元数据，不改变固定阅读快照。
-    refresh.click();
+    if(refreshMetadata)refresh.click();
   }
   const cache=section('缓存'),usage=row(cache,'公开内容缓存'),value=document.createElement('span');value.className='meta';usage.append(value);
   async function updateUsage(){

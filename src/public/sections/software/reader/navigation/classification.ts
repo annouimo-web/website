@@ -30,7 +30,7 @@ export function classify(name:string,directory=false):FileClass{
   if(directory)return result(agentDirs.has(n)?'agents':'dir',directories.has(n));
   if(/^(readme|guide|overview)(?:\.|$)/.test(n))return result('readme',false,n.startsWith('readme')?0:1);
   if(/^(design|architecture)(?:\.|$)/.test(n))return result('design',false,2);
-  if(/^(agents\.md|contributing(?:\.|$))/.test(n))return result('agreement',false,3);
+  if(/^(?:agents\.md$|contributing(?:\.|$))/.test(n))return result('agreement',false,3);
   if(n==='semantic.toml')return result('semantic',true);
   if(manifests.test(n))return result('manifest',true);
   if(build.test(n))return result('build',true);

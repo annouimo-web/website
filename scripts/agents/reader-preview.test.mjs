@@ -3,7 +3,17 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import assert from 'node:assert/strict';
+import { classify } from '../../src/public/sections/software/reader/navigation/classification.ts';
 import { layoutGraph } from '../../src/public/sections/software/reader/git/graph-layout.ts';
+
+// 默认分类面向人的阅读，不隐藏配置、构建文件或外围目录。
+for(const name of ['semantic.toml','package.json','pyproject.toml','Cargo.toml','go.mod','pom.xml','Makefile','CMakeLists.txt','Justfile','uv.lock','go.sum','astro.config.mjs','wrangler.admin.jsonc','LICENSE','.nojekyll'])assert.equal(classify(name).compact,true,name);
+for(const name of ['agents','archive','records','assets','.github','fixtures','notes','vendor','target'])assert.equal(classify(name,true).compact,true,name);
+for(const name of ['src','tests','docs','scripts','target-pic'])assert.equal(classify(name,true).compact,false,name);
+assert.equal(classify('README.md').icon,'readme');
+assert.equal(classify('AGENTS.md').icon,'agreement');
+assert.ok(classify('main.py').priority<classify('index.ts').priority);
+assert.equal(classify('index.ts').icon,'module');
 
 // Loaded ancestry, rather than timestamps or branch names, determines the order and lanes.
 {
@@ -92,7 +102,7 @@ try {
       requests.push(pathname);
       const prefix = '/repos/' + repo;
       const paths = {
-        '/users/annouimo-web/repos': [project],
+        '/users/annouimo-web/repos': [project,{...project,full_name:'annouimo-web/legacy',archived:true}],
         '/users/octocat/repos': [],
         [prefix]: project,
         [prefix + '/branches']: [{ name: 'dev', commit: { sha: liveTip } }, { name: 'main', commit: { sha: third } }],
@@ -172,15 +182,20 @@ try {
     assert.deepEqual((await preferences()).owners,[]);
     await button('更多操作').click();
     await button('设置').click();
+    const archived=page.getByRole('checkbox',{name:'显示已归档仓库'});
+    await archived.waitFor();
+    assert.equal(await button('隐藏 legacy').count(),0);
+    await archived.check();await button('隐藏 legacy').waitFor();
+    await archived.uncheck();await button('隐藏 legacy').waitFor({state:'detached'});
     await page.getByLabel('关注所有者').fill('annouimo-web');
-    await button('关注').click();
+    await button('添加').click();
     await button('取消关注 annouimo-web').waitFor();
     assert.equal((await preferences()).lastReading.commit,third);
     await button('取消关注 annouimo-web').click();
     await button('取消关注 annouimo-web').waitFor({state:'detached'});
     assert.deepEqual((await preferences()).owners,[]);
     assert.equal((await preferences()).lastReading.commit,third);
-    await page.getByLabel('website',{exact:true}).check();
+    await button('隐藏 website').click();
     await page.locator('[data-panel-close]').click();
     assert.deepEqual((await preferences()).hidden,[repo]);
     assert.equal(await page.locator('#reader-repository [data-selected]').textContent(),repo);
@@ -205,15 +220,20 @@ try {
     const icon = path => page.locator('[data-node=' + JSON.stringify(repo + '/' + path) + ']:visible').first();
     await icon('README.md').waitFor();
     for (const [path, kind] of [
-      ['README.md', 'markdown'], ['notes/agents', 'agents'], ['assets', 'dir'],
+      ['README.md', 'readme'], ['notes', 'dir'], ['assets', 'dir'],
       ['snippet.html', 'web'], ['data.csv', 'table'], ['settings.toml', 'data'],
       ['package-lock.json', 'lock'], ['.gitignore', 'git'],
     ]) {
       assert.equal(await icon(path).getAttribute('data-icon-kind'), kind);
       assert.equal(await icon(path).locator('[data-icon] svg').count(), 1);
     }
+    assert.equal(await icon('notes').evaluate(el=>!!el.closest('.reader-aux')),true);
+    await click(repo+'/notes');
+    assert.equal(await icon('notes').evaluate(el=>!!el.closest('.reader-aux')),false);
+    assert.equal(await icon('notes/agents').getAttribute('data-icon-kind'),'agents');
     await click(repo + '/src');
-    assert.equal(await icon('src/main.js').getAttribute('data-icon-kind'), 'javascript');
+    assert.equal(await icon('notes').evaluate(el=>!!el.closest('.reader-aux')),true);
+    assert.equal(await icon('src/main.js').getAttribute('data-icon-kind'), 'entry');
     await click(repo + '/README.md');
     await waitText('[data-file] h1', 'Fixed snapshot');
     await page.waitForFunction(() => document.querySelector('[data-file] img')?.naturalWidth === 80);
@@ -270,15 +290,15 @@ try {
     assert.equal((await preferences()).lastReading.commit,third);
     await page.locator('#git-branch .ann-select-trigger').click();
     await page.locator('#git-branch [data-value="dev"]').click();
-    await button('查看更新').click();
+    await button('阅读最新版').click();
     await waitVersion(first);
     await button('标记已读').click();
     await page.waitForFunction(sha=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')).baselines['annouimo-web/website:dev']===sha,first);
     liveTip=second;
-    await button('检查更新').click();
-    await button('查看更新').waitFor();
+    await button('获取更新').click();
+    await button('阅读最新版').waitFor();
     assert.match(await page.locator('[data-file] pre').textContent(), /old content/);
-    await button('查看更新').click();
+    await button('阅读最新版').click();
     await waitVersion(second);
     await waitText('[data-file] .is-added','new content');
     await openGit();
@@ -351,7 +371,7 @@ try {
     await button('更多操作').click();
     await button('设置').click();
     await page.getByLabel('关注所有者').fill('octocat');
-    await button('关注').click();
+    await button('添加').click();
     await button('取消关注 octocat').waitFor();
     assert.ok((await preferences()).owners.includes('octocat'));
     await page.locator('[data-panel-close]').click();
@@ -384,7 +404,7 @@ try {
     await verifyGraph();
     await git.locator('[data-commit="d400001"]').click();
     await git.waitFor({state:'hidden'});
-    await button('查看更新').click();
+    await button('阅读最新版').click();
     await page.locator('[data-file] .reader-diff').waitFor();
     await page.locator('[data-file] .reader-diff').waitFor();
     // Closing the side panel changes the available width; let ResizeObserver
@@ -415,7 +435,8 @@ try {
         return {colors,counts,scheme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
       };
       const actual=await page.evaluate(readStyles);
-      assert.deepEqual(actual.colors,expected.map(color=>Array(3).fill(color)),JSON.stringify(actual));
+      const iconColor=actual.scheme==='dark'?'rgb(144, 185, 228)':'rgb(66, 108, 154)';
+      assert.deepEqual(actual.colors,expected.map(color=>[color,iconColor,color]),JSON.stringify(actual));
       assert.deepEqual(actual.counts,[]);
     };
     await page.emulateMedia({colorScheme:'light'});
