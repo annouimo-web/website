@@ -55,7 +55,7 @@ export function renderDifference(root:HTMLElement,review:Review){
         const dd=el('dd');fields.append(el('dt',labels[field]??field),dd);
         if(d.before&&d.after){
           const a=value(field,old,review,'before');if(field!=='content')a.classList.add('maintenance-old');
-          if(field==='content'){dd.append(el('p','修改前','meta'),a,el('p','修改后','meta'),value(field,next,review,'after'));}
+          if(field==='content'){const compare=el('div',undefined,'maintenance-compare');const before=el('div'),after=el('div');before.append(el('p','修改前','meta'),a);after.append(el('p','修改后','meta'),value(field,next,review,'after'));compare.append(before,after);dd.append(compare);}
           else dd.append(a,el('span','→','maintenance-arrow'),value(field,next,review,'after'));
         }else dd.append(value(field,x[field],review,side));
       }

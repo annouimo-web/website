@@ -71,7 +71,7 @@ export async function localGallery({ browserDemo = false } = {}) {
   const mf = new Miniflare(convertV4MiniflareOptions({ workers: [
     { name:'public', modules:true, compatibilityDate, scriptPath:'.wrangler/public/public.js',
       serviceBindings:{ ASSETS:assets('dist/public'), GALLERY:{ name:'gallery', entrypoint:'GalleryPublic' } } },
-    { name:'admin', modules:true, compatibilityDate, scriptPath:'.wrangler/admin/admin.js',
+    { name:'admin', modules:true, compatibilityDate, compatibilityFlags:['global_fetch_strictly_public'], scriptPath:'.wrangler/admin/admin.js',
       bindings:{ ADMIN_ORIGIN:admin.origin, ACCESS_ISSUER:issuer, ACCESS_AUDIENCE:audience,
         ACCESS_EMAILS:'editor@example.test' },
       serviceBindings:{ ASSETS:assets('dist/admin'), GALLERY_ADMIN:{ name:'gallery', entrypoint:'LocalAdmin' } },

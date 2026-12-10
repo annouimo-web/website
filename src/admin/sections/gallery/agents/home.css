@@ -1,7 +1,15 @@
 .gallery-home [hidden] { display: none !important; }
-.gallery-work { padding-block:.85rem; }
-.gallery-work + .gallery-work { border-top:1px solid var(--ann-border); }
-.gallery-preview { border-top:1px solid var(--ann-border); padding-top:1rem; margin-top:1.5rem; }
+.gallery-work { padding-block:.9rem; }
+.gallery-work:first-child { padding-block-start:0; }
+.gallery-home [data-home-error]:empty { display:none; }
+.gallery-home .progress-heading h2 a,.gallery-home .gallery-simple h2 a { color:var(--ann-text);text-decoration:none; }
+.gallery-home .progress-heading h2 a:hover,.gallery-home .gallery-simple h2 a:hover { color:var(--ann-accent);text-decoration:underline; }
+.gallery-home .progress-feedback:has([data-status]:empty):has([data-undo][hidden]) { min-height:0; }
+.gallery-home .progress-feedback { min-height:0; }
+.gallery-home .progress-number .progress-value { font-size:var(--ann-meta-size); }
+.gallery-home .progress-feedback:not(:has([data-undo][hidden])) { min-height:var(--ann-control-height); }
+.gallery-work + .gallery-work { margin-block-start:.7rem; }
+.gallery-preview { margin-top:2rem; }
 .gallery-preview p { margin:.5rem 0 0; }
 
 

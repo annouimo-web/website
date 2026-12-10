@@ -5,6 +5,7 @@ import { readContent, githubUrl, extension, imageTypes, type Comparison } from '
 import { markdown, imageLoadMargin } from './markdown';
 import { highlightBlock } from './highlight';
 import { mountCode } from './code';
+import { githubReaderLink } from '../workspace/links';
 import { errorMessage } from '../workspace/preferences';
 
 
@@ -124,6 +125,8 @@ export class FileView {
         continue;
       }
       if (/^(https?:|mailto:)/i.test(href)) {
+        const reader=githubReaderLink(href);
+        if(reader)link.href=reader;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         continue;

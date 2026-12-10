@@ -57,6 +57,7 @@ const base = publicBase.replace(/\/$/, '');
               <button type="button" data-semantic-toggle aria-pressed="false" hidden>语义化文件树</button>
               <button type="button" data-copy-link hidden>复制阅读链接</button>
               <a data-github hidden target="_blank" rel="noopener noreferrer">在 GitHub 中打开 ↗</a>
+              <button type="button" data-repository-status hidden>工程状态</button>
               <button type="button" data-git-refresh>刷新分支列表</button>
               <button type="button" data-settings-open>设置</button>
             </div>
@@ -72,7 +73,7 @@ const base = publicBase.replace(/\/$/, '');
       <Reading />
       <!-- 未打开仓库时直接在空工作区提供打开入口，不另建首页。 -->
       <div class="reader-placeholder" data-empty hidden>
-        {!gitDemo && <><p data-empty-message></p><button type="button" data-empty-open>打开仓库</button></>}
+        {!gitDemo && <><svg class="reader-empty-icon" viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h6c2 0 2 2 2 3 0-1 0-3 2-3h6v16h-6c-2 0-2 1-2 2 0-1 0-2-2-2H4zM12 6v15"/></svg><h2>添加阅读来源</h2><p data-empty-message></p><button class="ann-button" data-variant="primary" type="button" data-empty-open>打开仓库或关注所有者</button></>}
       </div>
     </div>
     <GitPanel demo={gitDemo} />

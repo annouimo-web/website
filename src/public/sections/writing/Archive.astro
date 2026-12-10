@@ -10,7 +10,9 @@ const years = [...new Set(entries.map(article => article.date.slice(0, 4)))];
 const title = category ? categories[category] : writing.name;
 ---
 <Page {...writingNavigation(category)} {title}>
-  <Heading title={title} />
+  <Heading title={title}>
+    {!category && <Fragment slot="title-actions"><a class="rss-link" href={writing.href + "index.xml"} aria-label="RSS 订阅" title="RSS 订阅"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a></Fragment>}
+  </Heading>
   {years.map(year => (
     <section class="year-group" aria-labelledby={`year-${year}`}>
       <h2 id={`year-${year}`} class="year">{year}</h2>
@@ -25,9 +27,10 @@ const title = category ? categories[category] : writing.name;
     </section>
   ))}
   {!entries.length && <p class="meta">暂无已发布文章。</p>}
-  {!category && <a slot="footer" href={writing.href + "index.xml"}>RSS</a>}
 </Page>
 <style>
+  .rss-link { display:grid;place-items:center;width:44px;min-height:44px;color:var(--ann-muted);border-radius:var(--ann-control-radius); }
+  .rss-link:hover {color:var(--ann-accent);background:var(--ann-hover);}
   .year-group + .year-group { margin-block-start: var(--ann-space-section); }
   .year { font-size: var(--ann-subheading-size); font-weight: var(--ann-heading-weight); color: var(--ann-muted); }
   .publication-list { margin-block: 0; }

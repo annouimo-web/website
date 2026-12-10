@@ -3,10 +3,17 @@
    明暗主题跟随网站主题，不维护 Reader 专用配色。 */
 @import "../../../highlight/highlight.css";
 
-.prose h2 { margin-top: var(--ann-space-section); margin-bottom: var(--ann-space-heading); }
-.prose h3 { margin-top: 1.5rem; margin-bottom: var(--ann-space-heading); }
+/* 正文标题独立于页面标题；层级由字号、段前留白与 H2 强调色共同表达；不自动插入分割线。 */
+.prose :is(h1,h2,h3,h4,h5,h6) {line-height:1.4;letter-spacing:-.015em;font-weight:600;margin-block:1.5rem .55rem;overflow-wrap:anywhere;}
+.prose h1 {font-size:2rem;font-weight:600;margin-block-start:2.75rem;}
+.prose h2 {font-size:1.5rem;font-weight:500;color:var(--ann-accent);margin-block-start:2.35rem;}
+.prose h3 {font-size:1.25rem;margin-block-start:1.65rem;}
+.prose h4 {font-size:1.05rem;color:var(--ann-text);margin-block-start:1.25rem;}
+.prose h5,.prose h6 {font-size:1rem;margin-block-start:1rem;}
+.prose h6 {color:var(--ann-text);}
+.prose > :first-child:is(h1,h2,h3,h4,h5,h6) {margin-block-start:0;}
 .prose p, .prose ul, .prose ol { margin-block: var(--ann-space-content); }
-.prose :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--ann-space-heading); }
+.prose :is(h1,h2,h3,h4,h5,h6) + :is(p, ul, ol) { margin-block-start: var(--ann-space-heading); }
 .prose blockquote { margin: 1.25rem 0; padding: .1rem 0 .1rem 1.1rem; border-left: 3px solid var(--ann-border); }
 .prose blockquote p { margin: .5rem 0; }
 /* Only size content illustrations, never KaTeX's internal SVG glyphs. */
@@ -51,3 +58,7 @@
 .prose .katex { font-size: 1.05em; }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; margin: .85rem 0; }
 .prose .katex-display > .katex { width: max-content; min-width: 100%; }
+
+/* 阅读排版独立于应用布局。原文的 hr 保持原样。 */
+.prose {line-height:1.75;}
+.prose :is(ul,ol) > li {margin-block:.15em;}

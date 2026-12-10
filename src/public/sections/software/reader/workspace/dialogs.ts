@@ -1,7 +1,8 @@
 import type { ReadingSession, Active } from '../app/session';
 import { browseRepository, filterRepositories } from './repositories';
-import { repositoryName } from './links';
+import { repositoryName, ownerName } from './links';
 import { errorMessage, savePreferences } from './preferences';
+import { mountRepositoryStatus } from './repository-status';
 import { saveToken } from './credentials';
 import type { AnnSelect } from '../../../../../shared/design/controls/agents/select';
 
@@ -43,22 +44,46 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   void actions.run(work);
  }
 
- // 用独立弹窗打开仓库，接受 GitHub 仓库主页地址或 owner/repository。
- // 打开失败时保留原有阅读。
- function showOpen() {
-  const body=panel('打开仓库');
-  const {wrapper,input}=field('仓库','https://github.com/owner/repository');
-  const form=document.createElement('form'),open=button('打开',()=>{});
-  open.type='submit';form.append(wrapper,open);body.append(form);
-  const feedback=message(body,'');feedback.setAttribute('role','status');
-  form.onsubmit=event=>{
-   event.preventDefault();
-   try{
-    const repo=repositoryName(input.value,true);
-    mutation(active=>browseRepository(s,repo,active,{repo}));
-   }catch(error){feedback.textContent=errorMessage(error);}
-  };
-  input.focus();
+ // 添加阅读来源：直接阅读与长期关注是独立操作；关注不会切换阅读现场。
+ function showOpen(){
+  const body=panel('添加阅读来源');
+  const mode=document.createElement('div');mode.className='reader-source-modes';mode.setAttribute('role','group');mode.setAttribute('aria-label','添加方式');
+  const repoMode=button('打开仓库',()=>draw('repo')),ownerMode=button('关注所有者',()=>draw('owner'));
+  mode.append(repoMode,ownerMode);body.append(mode);
+  const content=document.createElement('div');body.append(content);
+  const drafts={repo:'',owner:''};
+  function draw(kind:'repo'|'owner'){
+    content.replaceChildren();
+    repoMode.setAttribute('aria-pressed',String(kind==='repo'));ownerMode.setAttribute('aria-pressed',String(kind==='owner'));
+    const isRepo=kind==='repo';
+    const {wrapper,input}=field(isRepo?'仓库':'关注所有者',isRepo?'owner/repository':'GitHub 组织或账户');
+    input.value=drafts[kind];input.autocomplete='off';input.spellcheck=false;
+    input.oninput=()=>{drafts[kind]=input.value;};
+    const form=document.createElement('form');form.className='reader-open-form';
+    const controls=document.createElement('div');controls.className='reader-open-actions';
+    const submit=button(isRepo?'打开':'关注',()=>{});submit.type='submit';submit.dataset.variant='primary';
+    const cancel=button('取消',()=>dialog.close());cancel.dataset.variant='quiet';
+    const help=message(form,isRepo?'直接打开公开仓库，不添加关注。':'关注后可在仓库选择器切换该所有者；不改变当前阅读。');help.className='meta';
+    form.prepend(wrapper);controls.append(cancel,submit);form.append(controls);content.append(form);
+    const feedback=message(content,'');feedback.className='reader-open-feedback';feedback.setAttribute('role','status');
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(submit.disabled)return;
+      try{
+        if(isRepo){const repo=repositoryName(input.value,true);mutation(active=>browseRepository(s,repo,active,{repo}));return;}
+        const target=ownerName(input.value);
+        if(settings.owners.includes(target)){feedback.textContent='已关注 '+target+'。';return;}
+        submit.disabled=repoMode.disabled=ownerMode.disabled=true;
+        await core.listRepositories(target);
+        if(!form.isConnected||!dialog.open)return;
+        if(!settings.owners.includes(target))settings.owners.push(target);
+        savePreferences(settings);actions.render();dialog.close();s.notice('已关注 '+target+'。');
+      }catch(error){feedback.textContent=errorMessage(error);}
+      finally{submit.disabled=repoMode.disabled=ownerMode.disabled=false;}
+    };
+    input.focus();
+  }
+  draw('repo');
  }
 
  // 关注前先确认能读取公开仓库列表，只添加到名单，不切换仓库。
@@ -141,19 +166,7 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
     }
   }
   drawOwners();
-  const form=document.createElement('form'),input=document.createElement('input'),add=button('添加',()=>{});
-  input.placeholder='GitHub 组织或账户';input.setAttribute('aria-label','关注所有者');add.type='submit';
-  form.append(input,add);following.append(form);
-  form.onsubmit=async event=>{
-    event.preventDefault();
-    const target=input.value.trim().toLowerCase();
-    if(!/^[\w-]+$/.test(target)){feedback.textContent='请输入 GitHub 登录名。';return;}
-    add.disabled=true;
-    try{await core.listRepositories(target);if(!form.isConnected||!dialog.open)return;
-      if(!settings.owners.includes(target))settings.owners.push(target);
-      savePreferences(settings);actions.render();drawOwners();input.value='';feedback.textContent='';
-    }catch(error){feedback.textContent=errorMessage(error);}finally{add.disabled=false;}
-  };
+  const ownerHint=message(following,'通过仓库选择器中的添加入口关注新的所有者。');ownerHint.className='meta';
   const display=section('仓库显示'),archive=field('显示已归档仓库','','checkbox');
   archive.input.checked=settings.archived;
   archive.wrapper.className='reader-archive-option';display.append(archive.wrapper);
@@ -221,5 +234,6 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
  }
 
  $('[data-panel-close]').onclick=()=>dialog.close();
- return {showOpen,showSettings,get open(){return dialog.open;}};
+ const showStatus=()=>{if(s.repo)mountRepositoryStatus(panel('工程状态'),s,()=>dialog.open&&$('#reader-panel-title').textContent==='工程状态',actions.render);};
+ return {showOpen,showSettings,showStatus,get open(){return dialog.open;}};
 }

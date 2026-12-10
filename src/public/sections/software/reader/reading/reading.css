@@ -5,7 +5,7 @@
 .reader-reading-head .meta{font-size:11px}
 .reader-reading-actions{flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .reader-file{flex:1;min-height:0;overflow:auto;padding:18px 22px}
-.reader-file .reader-prose{max-width:var(--ann-reading-width);margin-inline:auto;font-size:var(--ann-body-size);line-height:var(--ann-body-leading);overflow-wrap:anywhere}
+.reader-file .reader-prose{max-width:var(--ann-reading-width);margin-inline:auto;font-size:var(--ann-body-size);line-height:1.75;overflow-wrap:anywhere}
 .reader-file img{max-width:100%;height:auto}
 .reader-file .reader-code{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
 .reader-code pre{margin:0;overflow:visible;white-space:pre;padding:12px;border-radius:4px}

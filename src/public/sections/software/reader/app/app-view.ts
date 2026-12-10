@@ -27,7 +27,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
  const navigation=mountNavigation(root,actions.select);
  let displayed='',lastWidth=0;
  const current=()=>s.current;
- function setChoices(key: string, control: AnnSelect, choices: {value: string; label: string}[], selected: string) {
+ function setChoices(key: string, control: AnnSelect, choices: {value: string; label: string; group?:string}[], selected: string) {
   $('[data-' + key + ']').hidden = !choices.length;
   const signature = JSON.stringify(choices);
   if (typeof control.setOptions !== 'function') return;
@@ -44,16 +44,19 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
  // 复制阅读链接时，与 GitHub 链接指向同一固定版本和路径（包括已删除文件所在的旧版本），不带比较状态或追踪分支。
  function updateToolbar() {
   const {settings,owner,repo,snapshot,busy}=s;
-  const repos=s.visibleRepos().map(item=>({value:item.fullName,label:item.fullName}));
-  if(repo&&!repos.some(item=>item.value===repo))repos.unshift({value:repo,label:repo});
-  if(!repo)repos.unshift({value:'',label:'选择仓库'});
-  for(const value of settings.owners.filter(value=>value!==owner))repos.push({value:'owner:'+value,label:'切换到 '+value+'…'});
-  repos.push({value:'__open__',label:'打开其他仓库…'});
+  const group=owner?'当前所有者 · '+owner:'当前仓库';
+  const repos:{value:string;label:string;group?:string}[]=s.visibleRepos().map(item=>({value:item.fullName,label:item.fullName,group}));
+  if(repo&&!repos.some(item=>item.value===repo))repos.unshift({value:repo,label:repo,group});
+  if(!repo)repos.unshift({value:'',label:'选择仓库',group});
+  for(const value of settings.owners.filter(value=>value!==owner))repos.push({value:'owner:'+value,label:'切换到 '+value+'…',group:'关注的所有者'});
+  repos.push({value:'__open__',label:'打开仓库或关注所有者…',group:'添加阅读来源'});
   setChoices('repository',repository,repos,repo);
   $('[data-branch]').hidden=!snapshot;
+  const separator=root.querySelector<HTMLElement>('.reader-separator');if(separator)separator.hidden=!snapshot;
   const link = $<HTMLAnchorElement>('[data-github]');
   const copy=$<HTMLButtonElement>('[data-copy-link]');
   link.hidden=copy.hidden=!snapshot;copy.disabled=busy;
+  const status=$<HTMLButtonElement>('[data-repository-status]');status.hidden=!snapshot;status.disabled=busy;
   const semantic=$<HTMLButtonElement>('[data-semantic-toggle]');
   semantic.hidden=!s.semantics;semantic.disabled=busy;
   semantic.setAttribute('aria-pressed',String(s.semanticEnabled));
@@ -64,7 +67,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   if(trigger)trigger.disabled=busy;
   const empty = $('[data-empty]');
   empty.hidden = !!snapshot;
-  $('[data-empty-message]').textContent=busy?'正在载入公开仓库…':'打开 GitHub 公开仓库';
+  $('[data-empty-message]').textContent=busy?'正在载入公开仓库…':'打开公开仓库，或关注 GitHub 组织与账户。';
   $<HTMLButtonElement>('[data-empty-open]').disabled=busy;
  }
 
@@ -131,7 +134,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
     version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??'')+':'+s.navigationRevision,animate,marks:s.baseline?s.marks:undefined,semanticChanges:s.semanticChanges,lineCounts:s.lineCounts});
  }
  function render(animate:boolean){updateToolbar();drawFile();drawNav(animate);}
- function bind(commands:{settings:()=>void;openRepository:()=>void;escape:()=>void}){
+ function bind(commands:{settings:()=>void;openRepository:()=>void;repositoryStatus:()=>void;escape:()=>void}){
   repository.addEventListener('change',()=>{
    const target=repository.value;
    if(target==='__open__'){repository.value=s.repo;commands.openRepository();}
@@ -161,6 +164,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   $('[data-full]').onclick=()=>{s.full=!s.full;actions.render(true);};
   $('[data-diff]').onclick=()=>{s.difference=s.difference?undefined:s.changes.find(change=>change.path===s.currentPath);actions.render(true);};
   $('[data-settings-open]').onclick=commands.settings;
+  $('[data-repository-status]').onclick=commands.repositoryStatus;
   root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)commands.escape();});
   new ResizeObserver(()=>{
    const width=stage.clientWidth;if(width===lastWidth)return;lastWidth=width;

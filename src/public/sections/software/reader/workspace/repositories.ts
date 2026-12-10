@@ -10,7 +10,7 @@ export function filterRepositories(items:readonly Repository[],showArchived:bool
 
 // 直接打开仓库时，从默认分支的最新提交和根目录开始；
 // 链接另有指定时按链接打开，只有恢复阅读才沿用旧记录。指定的分支和提交找不到时不回退。
-export async function browseRepository(s:ReadingSession,target:string,active:Active,explicit?:ReadingTarget,items?:Repository[]) {
+export async function browseRepository(s:ReadingSession,target:string,active:Active,explicit?:ReadingTarget,items?:Repository[],strictPath=false) {
   const owner=target.split('/')[0];
   let repos=items??await s.core.listRepositories(owner);
   if(!active())return;
@@ -38,11 +38,13 @@ export async function browseRepository(s:ReadingSession,target:string,active:Act
   const baselineSha=s.settings.baselines[target+':'+branch.name];
   const baseline=baselineSha ? (baselineSha===next.commit?next:await s.core.open(target,baselineSha)) : undefined;
   if(!active())return;
-  s.owner=owner;s.repos=repos;s.repo=target;s.branches=available;s.baseline=baseline;
   const path=explicit?.path??saved?.path??'';
   // 通过链接打开文件或目录时，找不到该路径就显示根目录，并告诉用户原因。
   const missing=!!explicit&&!!path&&!next.entries.some(entry=>entry.path===path);
+  if(missing&&strictPath)throw Error('找不到 GitHub 链接指定的路径');
+  s.owner=owner;s.repos=repos;s.repo=target;s.branches=available;s.baseline=baseline;
   s.installSnapshot(next,branch.name,branch.commit,missing?'':path,semantics);
+  if(explicit?.anchor&&!missing){s.anchor=explicit.anchor;s.difference=undefined;}
   if(missing)s.notice('找不到指定路径：'+path+'，已打开根目录。');
 }
 
