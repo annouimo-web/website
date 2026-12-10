@@ -91,7 +91,7 @@ export class ReadingSession {
     if (!this.snapshot) return;
     const {changes, marks, totals, entries} = comparisonView(this.snapshot, this.baseline);
     const key=this.snapshot.repository+':'+this.snapshot.commit+':'+(this.baseline?.commit??'');
-    if(key!==this.analysisKey){this.analysisKey=key;this.semanticChanges=new Map();this.lineCounts=new Map();this.attempted.clear();}
+    if(key!==this.analysisKey){this.analysisKey=key;this.analyzedKey='';this.semanticChanges=new Map();this.lineCounts=new Map();this.attempted.clear();}
     this.changes=changes; this.marks=marks; this.totals=totals;
     this.navigationSnapshot={...this.snapshot, entries};
     this.rebuildNavigation(previousPath);
@@ -105,7 +105,7 @@ export class ReadingSession {
   async analyze(render:()=>void, selectedOnly=false){
     const current=this.snapshot,baseline=this.baseline,key=this.analysisKey;
     if(!current||!baseline||current.commit===baseline.commit)return;
-    const valid=()=>this.analysisKey===key&&this.snapshot===current&&this.baseline===baseline;
+    const valid=()=>this.analysisKey===key&&this.snapshot?.commit===current.commit&&this.baseline?.commit===baseline.commit;
     if(!selectedOnly){
       if(this.analyzedKey===key)return;
       this.analyzedKey=key;

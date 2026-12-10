@@ -28,7 +28,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
   }
   function followPath(path:string,fragment?:string) {
     if(!session.followPath(path,fragment))return false;
-    render(true);return true;
+    render(true);void session.analyze(()=>render(),true);return true;
   }
   function closeFile() {
     if(session.current?.kind==='file'){
@@ -52,7 +52,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
         notice(errorMessage(error));
       }
     }finally{
-      if(active()){session.busy=false;render(true);void session.analyze(()=>{if(active())render();});}
+      if(active()){session.busy=false;render(true);void session.analyze(()=>render());}
     }
   }
 

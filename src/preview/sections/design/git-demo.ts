@@ -110,6 +110,7 @@ export function mountGitDemo(root:HTMLElement){
       if(key!==displayed){displayed=key;void view.show(currentSnapshot,path,source,useDiff?{baseline:before!,change:difference!}:undefined);}
     }else if(displayed){displayed='';view.clear();}
     navigation({path:chosen,reading:isFile,full,version:current+':'+(comparison??''),animate:false,marks:before?marks:undefined});
+    $('[data-semantic-detail]').hidden=true;
     renderPanel();graph();
   }
   function read(id:string){current=id;source=false;showDiff=true;render();}

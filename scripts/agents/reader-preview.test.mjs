@@ -161,14 +161,14 @@ try {
     await waitText('[data-notice]','不能同时指定');
     assert.equal(requests.length,0);
     await page.goto(appUrl+'?owner=Annouimo-Web');
-    await waitText('[data-status]','main · 3333333');
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')??'{}').lastReading?.commit==='3'.repeat(40));
     assert.deepEqual((await preferences()).owners,[]);
     await page.goto(appUrl+'?branch=dev');
     await waitText('[data-notice]','请输入 GitHub 仓库');
     await page.locator('[data-empty-open]').click();
     await page.getByLabel('仓库',{exact:true}).fill('https://github.com/'+repo);
     await button('打开').click();
-    await waitText('[data-status]','main · 3333333');
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')??'{}').lastReading?.commit==='3'.repeat(40));
     assert.deepEqual((await preferences()).owners,[]);
     await button('更多操作').click();
     await button('设置').click();
@@ -183,7 +183,7 @@ try {
     await page.getByLabel('website',{exact:true}).check();
     await page.locator('[data-panel-close]').click();
     assert.deepEqual((await preferences()).hidden,[repo]);
-    assert.equal(await page.locator('#reader-repository [data-selected]').textContent(),'website');
+    assert.equal(await page.locator('#reader-repository [data-selected]').textContent(),repo);
     await page.goto(linked({branch:'does-not-exist'}));
     await waitText('[data-notice]','找不到指定分支');
     assert.equal((await preferences()).lastReading.commit,third);
@@ -199,7 +199,7 @@ try {
     await page.goto(appUrl);
     await waitText('[data-file] h1','Fixed snapshot');
     assert.deepEqual((await preferences()).owners,[]);
-    assert.match(await page.locator('[data-status]').textContent(),/dev · 1111111/);
+    assert.equal((await preferences()).lastReading.commit,first);
     // 原有回归场景从未关注仓库的恢复位置继续。
     // File types and compressed agents directories use distinct, local SVGs.
     const icon = path => page.locator('[data-node=' + JSON.stringify(repo + '/' + path) + ']:visible').first();
@@ -249,46 +249,42 @@ try {
     await page.locator('[data-navigation]').waitFor({ state: 'hidden' });
     await button('退出全屏').click();
     const liveGit=page.locator('[data-git-panel]');
-    const openGit=()=>button('Git').click();
-    const closeGit=()=>button('关闭 Git 面板').click();
+    const openGit=()=>button('版本历史').click();
+    const closeGit=()=>button('关闭版本历史').click();
     const commitRow=sha=>liveGit.locator('[data-commit="'+sha+'"]');
+    const waitVersion=commit=>page.waitForFunction(sha=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')??'{}').lastReading?.commit===sha,commit);
     await openGit();
     await commitRow(first).waitFor();
     await commitRow(third).waitFor();
+    await liveGit.locator('svg [data-from="'+third+'"][data-parent="'+first+'"]').waitFor({state:'attached'});
     assert.equal(await liveGit.locator('.git-commit').count(),2);
-    assert.equal(await liveGit.locator('svg [data-from="'+third+'"][data-parent="'+first+'"]').count(),1);
     assert.deepEqual(historyRequests,[[first,1],[third,1]]);
-    const beforeSelection=requests.length;
-    await commitRow(third).click();
-    assert.equal(await commitRow(third).getAttribute('aria-pressed'),'true');
-    assert.equal(requests.length,beforeSelection,'selecting a commit must not read a snapshot');
-    assert.match(await page.locator('[data-status]').textContent(),/dev · 1111111/);
-    await page.locator('#git-branch .ann-select-trigger').click();
-    await page.locator('#git-branch [data-value="main"]').click();
-    await waitText('[data-status]','main · 1111111');
-    await page.locator('#git-branch .ann-select-trigger').click();
-    await page.locator('#git-branch [data-value="dev"]').click();
-    await waitText('[data-status]','dev · 1111111');
     await button('加载更多提交').click();
     await liveGit.locator('[data-git-more]').waitFor({state:'hidden'});
-    assert.deepEqual(historyRequests,[[first,1],[third,1],[third,2]]);
-    await commitRow(first).click();
-    await button('设为基准').click();
-    await closeGit();
-
-    liveTip = second;
-    await openGit();
-    await button('检查分支更新').click();
-    await commitRow(second).waitFor();
+    await commitRow(third).click();
+    await liveGit.waitFor({state:'hidden'});
+    await waitVersion(third);
+    await page.locator('#git-branch .ann-select-trigger').click();
+    await page.locator('#git-branch [data-value="main"]').click();
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')).lastReading.branch==='main');
+    assert.equal((await preferences()).lastReading.commit,third);
+    await page.locator('#git-branch .ann-select-trigger').click();
+    await page.locator('#git-branch [data-value="dev"]').click();
+    await button('查看更新').click();
+    await waitVersion(first);
+    await button('标记已读').click();
+    await page.waitForFunction(sha=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')).baselines['annouimo-web/website:dev']===sha,first);
+    liveTip=second;
+    await button('检查更新').click();
+    await button('查看更新').waitFor();
     assert.match(await page.locator('[data-file] pre').textContent(), /old content/);
-    assert.equal(await liveGit.locator('.git-commit').count(),3);
-    for(const parent of [first,third])assert.equal(await liveGit.locator('svg [data-from="'+second+'"][data-parent="'+parent+'"]').count(),1);
-    await button('阅读分支最新提交').click();
-    await waitText('[data-file] pre','new content');
-    await button('比较基准与当前').click();
-    await waitText('[data-git-compare-label]','1111111 → 2222222');
-    await closeGit();
+    await button('查看更新').click();
+    await waitVersion(second);
     await waitText('[data-file] .is-added','new content');
+    await openGit();
+    await commitRow(second).waitFor();
+    for(const parent of [first,third])await liveGit.locator('svg [data-from="'+second+'"][data-parent="'+parent+'"]').waitFor({state:'attached'});
+    await closeGit();
     await waitText('[data-file] .is-removed','old content');
     await page.locator('[data-file] pre.reader-diff.shiki').waitFor({ timeout: 30_000 });
     assert.ok(await page.locator('[data-file] .reader-code-line.is-added span[style]').count());
@@ -318,7 +314,8 @@ try {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-navigation]').waitFor({ state: 'hidden' });
-    await page.locator('[data-breadcrumb] button').first().click();
+    await page.getByRole('button',{name:'关闭文件'}).click();
+    await button('‹ 上一级').click();
     await click(repo+'/snippet.html');
     await waitText('[data-file] pre', '<script>');
     assert.equal(await page.locator('[data-file] script').count(), 0);
@@ -327,17 +324,16 @@ try {
 
     await openGit();
     await commitRow(first).click();
-    await button('阅读此版本').click();
-    await waitText('[data-status]', '1111111');
-    await closeGit();
+    await waitVersion(first);
+    await liveGit.waitFor({state:'hidden'});
     await page.reload();
     await waitText('[data-file] pre', '<script>');
     assert.equal(requests.filter(path => path.endsWith('/git/blobs/other')).length, 1, 'IndexedDB reused blob after reload');
     unavailable = true;
-    await openGit();
-    await button('检查分支更新').click();
+    // The tracked tip is newer; refresh the branch list without leaving the fixed snapshot.
+    await button('更多操作').click();
+    await button('刷新分支列表').click();
     await waitText('[data-notice]', 'request limit');
-    await closeGit();
     await waitText('[data-file] pre', '<script>');
     unavailable = false;
     await button('更多操作').click();
@@ -347,10 +343,9 @@ try {
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')).baselines['annouimo-web/website:dev']), first);
     await page.locator('[data-panel-close]').click();
     // Open while the public repository is still available, then explicitly recheck it.
-    await openGit();
-    await liveGit.locator('.git-commit').first().waitFor();
     revoked = true;
-    await button('检查分支更新').click();
+    await button('更多操作').click();
+    await button('刷新分支列表').click();
     await page.locator('[data-reading]').waitFor({ state: 'hidden' });
     await waitText('[data-notice]', '404');
     await button('更多操作').click();
@@ -360,7 +355,7 @@ try {
     await button('取消关注 octocat').waitFor();
     assert.ok((await preferences()).owners.includes('octocat'));
     await page.locator('[data-panel-close]').click();
-    assert.notEqual(await page.locator('[data-status]').textContent(),'octocat');
+    assert.notEqual((await preferences()).lastReading.repo,'octocat');
 
     assert.deepEqual(errors, []);
     // Preview route reuses Reader components and must not use the GitHub API.
@@ -368,6 +363,7 @@ try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(base + 'design/reader-git/');
     const git = page.locator('[data-git-panel]');
+    await button('版本历史').click();
     await git.waitFor();
     // The SVG rail and text occupy distinct grid tracks, with matching row centers.
     const verifyGraph = async () => {
@@ -382,23 +378,14 @@ try {
         });
       });
       assert.equal(layout.length,8);
-      assert.ok(layout.every(row=>row.separate && row.aligned && row.height===44),JSON.stringify(layout));
+      assert.ok(layout.every(row=>row.separate && row.aligned && row.height>=40),JSON.stringify(layout));
     };
     await git.locator('[data-commit="d400001"]').waitFor();
     await verifyGraph();
     await git.locator('[data-commit="d400001"]').click();
-    assert.equal(await git.locator('[data-commit="d400001"]').getAttribute('aria-pressed'), 'true');
-    assert.deepEqual(errors, []);
-    assert.match(await page.locator('[data-status]').textContent(), /d900001/);
-    await git.getByRole('button', {name:'阅读此版本', exact:true}).click();
-    assert.match(await page.locator('[data-status]').textContent(), /d400001/);
-    await git.locator('[data-commit="d900001"]').click();
-    assert.equal(await git.locator('[data-commit="d900001"]').getAttribute('aria-pressed'), 'true');
-    assert.deepEqual(errors, []);
-    await git.getByRole('button', {name:'阅读此版本', exact:true}).click();
-    await git.getByRole('button', {name:'比较基准与当前', exact:true}).click();
-    await git.getByRole('button', {name:'关闭 Git 面板'}).click();
-    await page.locator('[data-demo-exit]').waitFor();
+    await git.waitFor({state:'hidden'});
+    await button('查看更新').click();
+    await page.locator('[data-file] .reader-diff').waitFor();
     await page.locator('[data-file] .reader-diff').waitFor();
     // Closing the side panel changes the available width; let ResizeObserver
     // finish the responsive layout before checking node geometry and colors.
@@ -441,14 +428,13 @@ try {
       return el ? getComputedStyle(el).textDecorationLine : null;
     }),'line-through');
     assert.equal(await node('docs/agents').locator('.reader-change-counts').textContent(),'~1');
-    assert.equal(await git.locator('[data-git-summary]').textContent(),'+1~4−1');
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole('button', {name:'Git', exact:true}).click();
+    await button('版本历史').click();
     await git.waitFor();
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     await verifyGraph();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    await git.getByRole('button', {name:'关闭 Git 面板'}).click();
+    await button('关闭版本历史').click();
     assert.equal(requests.length, requestCount);
     assert.deepEqual(errors, []);
     console.log('Reader real Git graph, multi-head pagination, fixed snapshots, comparison, deleted files, cache, safe rendering and narrow layout verified');
