@@ -72,12 +72,14 @@ export function mountReader(root: HTMLElement, core: Reader) {
       else closeFile();
     },
   });
-  // 链接可以指定仓库（repo）、追踪分支（branch）、完整提交 SHA（commit）和文件路径（path）。
+  // 链接可指定所有者（owner），或仓库（repo）、追踪分支（branch）、完整提交 SHA（commit）和文件路径（path）。
+  // 所有者入口沿用所有者切换：优先最近阅读的可见仓库，否则打开首个可见仓库；不自动关注。
   // 链接有误就提示原因，不恢复其他阅读记录。阅读中不改变地址栏，刷新时按原链接重新打开。
   void customElements.whenDefined('ann-select').then(()=>{
     try {
       const target=readingTarget(location.search);
-      if(target)void run(active=>browseRepository(session,target.repo,active,target));
+      if(target&&'owner' in target)void run(active=>browseOwner(session,target.owner,active));
+      else if(target)void run(active=>browseRepository(session,target.repo,active,target));
       else if(session.settings.lastReading)void run(active=>browseRepository(session,session.settings.lastReading!.repo,active));
       else render();
     }catch(error){notice(errorMessage(error));render();}

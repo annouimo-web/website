@@ -9,11 +9,17 @@ export function repositoryName(value:string,allowUrl=false) {
 }
 
 // 链接只决定首次打开的内容，不改变地址栏。
-export function readingTarget(search:string):ReadingTarget|undefined {
+export function readingTarget(search:string):ReadingTarget|{owner:string}|undefined {
   const query=new URLSearchParams(search);
-  const keys=['repo','branch','commit','path'];
+  const keys=['owner','repo','branch','commit','path'];
   if(!keys.some(key=>query.has(key)))return;
   for(const key of keys)if(query.getAll(key).length>1)throw new Error('链接参数重复：'+key);
+  // 组织入口与指定仓库的阅读链接互斥，不修改关注设置。
+  if(query.has('owner')){
+    const owner=query.get('owner')??'';
+    if(!/^[\w-]+$/.test(owner)||keys.slice(1).some(key=>query.has(key)))throw new Error('请输入有效的 GitHub 所有者，不能同时指定仓库或版本。');
+    return {owner:owner.toLowerCase()};
+  }
   const repo=repositoryName(query.get('repo')??'');
   const branch=query.get('branch')??undefined,commit=query.get('commit')??undefined,path=query.get('path')??undefined;
   if(branch!==undefined&&!branch)throw new Error('链接中的分支不能为空。');
