@@ -81,7 +81,9 @@ export function mountGitDemo(root:HTMLElement){
     $('[data-git-base-label]').textContent=baselines[tracked];
     $('[data-git-reading-label]').textContent=current;
     $('[data-git-compare-label]').textContent=comparison?(compareKind==='temporary'?'临时比较 · ':'基准比较 · ')+comparison+' → '+current:'未进入比较';
-    $('[data-demo-tracked]').textContent=tracked;
+    $('[data-git-tracked]').textContent=tracked;
+    const sha=$('[data-reading-sha]');sha.hidden=current===refs[tracked];sha.textContent=current;
+    sha.title='正在阅读的固定提交';
     $<HTMLButtonElement>('[data-git-read]').disabled=selected===current;
     $<HTMLButtonElement>('[data-git-baseline]').disabled=selected===baselines[tracked];
     $<HTMLButtonElement>('[data-git-temp]').disabled=selected===current;

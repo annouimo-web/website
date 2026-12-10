@@ -1,10 +1,9 @@
-import { searchPaths } from '@annouimo-web/reader';
 import type { ReadingSession, Active } from './session';
 import { browseOwner, browseRepository } from './repositories';
 import { repositoryName } from './links';
 import { errorMessage, savePreferences } from './preferences';
 
-// 设置和路径搜索共用一个原生 dialog；会改变仓库的操作交给应用统一处理。
+// 设置和打开仓库共用一个原生 dialog；会改变仓库的操作交给应用统一处理。
 export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
  run:(work:(active:Active)=>Promise<void>)=>Promise<void>;
  render:(animate?:boolean)=>void;followPath:(path:string)=>boolean;
@@ -131,28 +130,6 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   if (repo) body.append(button('清除此仓库缓存', clear(() => core.cache.clearRepository(repo))));
  }
 
- // 在当前目录快照中搜索文件名或路径，不额外请求 GitHub。
- // 比较时也能找到已删除的文件；最多显示前 100 项。
- function showSearch() {
-  if (!s.snapshot) return;
-  const fixed = s.navigationSnapshot??s.snapshot;
-  const body = panel('路径搜索');
-  const { wrapper, input } = field('文件名或路径');
-  const results = document.createElement('div');
-  results.className = 'reader-results';
-  body.append(wrapper, results);
-  input.oninput = () => {
-   const hits = searchPaths(fixed, input.value);
-   results.replaceChildren();
-   if (input.value.trim()) message(results, hits.length + ' 项' + (hits.length > 100 ? ' · 显示前 100 项' : ''));
-   for (const hit of hits.slice(0, 100)) results.append(button(hit.path, () => {
-    if (actions.followPath(hit.path)) dialog.close();
-   }));
-  };
-  input.focus();
- }
-
-
  $('[data-panel-close]').onclick=()=>dialog.close();
- return {showOpen,showSettings,showSearch,get open(){return dialog.open;}};
+ return {showOpen,showSettings,get open(){return dialog.open;}};
 }

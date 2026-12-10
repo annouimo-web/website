@@ -68,3 +68,20 @@
 
 .reader-placeholder{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .reader-placeholder button{font:inherit;color:var(--ann-text);background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);padding:6px 12px;cursor:pointer}
+
+/* 顶栏优先保留完整网站面包屑与对象选择；工程路径可直接返回根目录。 */
+.reader-toolbar .topbar{min-width:max-content}
+.reader-toolbar .topbar-inner{width:max-content;max-width:none}
+.reader-toolbar .topbar-crumb{flex:none}
+.reader-toolbar .reader-context{flex:1 1 auto;flex-wrap:wrap;min-width:0}
+.reader-context ann-select{max-width:min(280px,65vw)}
+.reader-context [data-reading-sha]{white-space:nowrap;font-size:11px}
+.reader-toolbar .reader-actions{flex:0 0 auto;gap:6px;flex-wrap:nowrap}
+.reader-toolbar .reader-actions>button,.reader-more>[data-more-toggle]{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:36px}
+.reader-toolbar [data-git-toggle][aria-expanded=true]{background:var(--ann-hover);color:var(--ann-accent)}
+.reader-more{position:relative}
+.reader-more-actions{position:absolute;inset-inline-end:0;top:calc(100% + 4px);z-index:21;display:grid;min-width:170px;padding:4px;background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);box-shadow:0 5px 16px #0001}
+.reader .reader-more-actions :is(button,a){display:block;text-align:start;text-decoration:none;font:inherit;font-size:13px;color:var(--ann-text);padding:8px 10px;border:0;background:transparent;min-height:36px;border-radius:3px}
+.reader .reader-more-actions :is(button,a):hover{background:var(--ann-hover)}
+.git-panel-tracked{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){.reader-toolbar .topbar{flex-basis:100%;min-width:0}.reader-toolbar .topbar-inner{max-width:100%}.reader-toolbar .reader-context{flex:1 1 200px}.reader-toolbar .reader-actions{margin-inline-start:auto}.reader-context ann-select{max-width:65vw}}

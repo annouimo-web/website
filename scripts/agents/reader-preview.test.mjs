@@ -147,6 +147,10 @@ try {
     await page.goto(appUrl);
     await page.locator('[data-empty]').waitFor({state:'visible'});
     assert.equal(requests.length,0);
+    await page.locator('#reader-repository .ann-select-trigger').click();
+    await page.locator('#reader-repository [data-value="__open__"]').click();
+    await page.getByLabel('仓库',{exact:true}).waitFor();
+    await page.locator('[data-panel-close]').click();
     assert.deepEqual((await preferences()).owners??[],[]);
     await page.goto(appUrl+'?branch=dev');
     await waitText('[data-notice]','请输入 GitHub 仓库');
@@ -164,6 +168,7 @@ try {
     await button('打开').click();
     await waitText('[data-status]','main · 3333333');
     assert.deepEqual((await preferences()).owners,[]);
+    await button('更多操作').click();
     await button('设置').click();
     await page.getByLabel('关注所有者').fill('annouimo-web');
     await button('关注').click();
@@ -176,7 +181,7 @@ try {
     await page.getByLabel('website',{exact:true}).check();
     await page.locator('[data-panel-close]').click();
     assert.deepEqual((await preferences()).hidden,[repo]);
-    assert.equal(await page.locator('[data-single-repository]').textContent(),'website');
+    assert.equal(await page.locator('#reader-repository [data-selected]').textContent(),'website');
     await page.goto(linked({branch:'does-not-exist'}));
     await waitText('[data-notice]','找不到指定分支');
     assert.equal((await preferences()).lastReading.commit,third);
@@ -303,6 +308,7 @@ try {
     await waitText('[data-file] .is-removed','const legacy');
     assert.ok((await page.locator('[data-github]').getAttribute('href')).endsWith('/blob/'+first+'/src/legacy.js'));
     await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+    await button('更多操作').click();
     await button('复制阅读链接').click();
     await waitText('[data-notice]','已复制阅读链接');
     const share=new URL(await page.evaluate(()=>navigator.clipboard.readText()));
@@ -315,9 +321,8 @@ try {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-navigation]').waitFor({ state: 'hidden' });
-    await button('路径搜索').click();
-    await page.getByLabel('文件名或路径').fill('snippet');
-    await button('snippet.html').click();
+    await page.locator('[data-breadcrumb] button').first().click();
+    await click(repo+'/snippet.html');
     await waitText('[data-file] pre', '<script>');
     assert.equal(await page.locator('[data-file] script').count(), 0);
     assert.equal(await page.evaluate(() => window.fixtureScriptExecuted || window.fixtureSvgExecuted || window.fixtureHtmlExecuted), undefined);
@@ -338,6 +343,7 @@ try {
     await closeGit();
     await waitText('[data-file] pre', '<script>');
     unavailable = false;
+    await button('更多操作').click();
     await button('设置').click();
     await button('清除全部缓存').click();
     await waitText('[data-panel-body]', '0 KiB');
@@ -350,6 +356,7 @@ try {
     await button('检查分支更新').click();
     await page.locator('[data-reading]').waitFor({ state: 'hidden' });
     await waitText('[data-notice]', '404');
+    await button('更多操作').click();
     await button('设置').click();
     await page.getByLabel('关注所有者').fill('octocat');
     await button('关注').click();

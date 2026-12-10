@@ -1,12 +1,11 @@
 ---
-import Select from '../../../../../shared/design/controls/Select.astro';
 import './git-panel.css';
 const { demo = false } = Astro.props;
 ---
 <aside id="reader-git-panel" class="reader-git-panel" data-git-panel aria-label="Git 面板" hidden={!demo}>
   <header class="git-panel-head">
     <strong>Git</strong>
-    <Select id={demo?'demo-branch':'git-branch'} label="追踪分支" value={demo?'dev':''} options={demo?[{value:'dev',label:'dev'},{value:'main',label:'main'},{value:'feature/diagnostics',label:'feature/diagnostics'}]:[]} compact />
+    <span class="meta git-panel-tracked" data-git-tracked></span>
     <button type="button" data-git-tip aria-label="阅读分支最新提交" title="阅读分支最新提交">最新</button>
     <button type="button" data-git-close aria-label="关闭 Git 面板">×</button>
   </header>

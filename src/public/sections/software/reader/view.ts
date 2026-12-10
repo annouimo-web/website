@@ -28,10 +28,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=action;return el;
  }
  function setChoices(key: string, control: AnnSelect, choices: {value: string; label: string}[], selected: string) {
-  const single = $('[data-single-' + key + ']');
-  $('[data-' + key + ']').hidden = choices.length <= 1;
-  single.hidden = choices.length !== 1;
-  single.textContent = choices[0]?.label ?? '';
+  $('[data-' + key + ']').hidden = !choices.length;
   const signature = JSON.stringify(choices);
   if (typeof control.setOptions !== 'function') return;
   if (control.dataset.signature !== signature) {
@@ -41,7 +38,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
  }
 
 
- // 顶部显示当前仓库和阅读版本。只有多个候选时才显示选择框。
+ // 顶部选择入口保持稳定；仓库菜单末项是打开其他仓库，选择后立即恢复原选项。
  // GitHub 链接指向实际阅读的版本，删除项指向比较基准。
  // 当前所有者和仓库始终显示，即使没有关注或已被筛选条件隐藏。
  // 复制阅读链接时，与 GitHub 链接指向同一固定版本和路径（包括已删除文件所在的旧版本），不带比较状态或追踪分支。
@@ -64,12 +61,15 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   setChoices('org',organization,owners,owner);
   const repos=s.visibleRepos().map(item=>({value:item.fullName,label:item.fullName.split('/')[1]}));
   if(repo&&!repos.some(item=>item.value===repo))repos.unshift({value:repo,label:repo.split('/')[1]});
-  if(!repo&&repos.length)repos.unshift({value:'',label:'选择仓库'});
+  if(!repo)repos.unshift({value:'',label:'选择仓库'});
+  repos.push({value:'__open__',label:'打开其他仓库…'});
   setChoices('repository',repository,repos,repo);
-  $('[data-context]').hidden=!owners.length&&!repo;
+  $('[data-context]').hidden=false;
   const separators=root.querySelectorAll<HTMLElement>('.reader-context .reader-separator');
-  separators[0].hidden=!owner||!repos.length;separators[1].hidden=!tracked;
-  $('[data-tracked-label]').textContent=tracked;
+  separators[0].hidden=!owners.length;separators[1].hidden=!snapshot;
+  $('[data-branch]').hidden=!snapshot;
+  const sha=$('[data-reading-sha]');sha.hidden=!snapshot||snapshot.commit===s.tip;
+  sha.textContent=snapshot?.commit.slice(0,7)??'';sha.title='正在阅读的固定提交';
   const link = $<HTMLAnchorElement>('[data-github]');
   const copy=$<HTMLButtonElement>('[data-copy-link]');
   link.hidden=copy.hidden=!snapshot;copy.disabled=busy;
@@ -78,8 +78,9 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   $('[data-status]').textContent = snapshot
    ? repo + ' · ' + tracked + ' · ' + snapshot.commit.slice(0, 7)
    : (owner || '尚未打开仓库');
-  for (const selector of ['[data-reset]', '[data-search-open]']) {
-   $<HTMLButtonElement>(selector).disabled = busy || !snapshot;
+  for(const control of [organization,repository]){
+   const trigger=control.querySelector<HTMLButtonElement>('.ann-select-trigger');
+   if(trigger)trigger.disabled=busy||!control.querySelector('[role="option"]');
   }
   const exit=$<HTMLButtonElement>('[data-compare-exit]');
   exit.hidden=!baseline;exit.disabled=busy;
@@ -143,10 +144,21 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
     version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??''),animate,marks:s.baseline?s.marks:undefined});
  }
  function render(animate:boolean){updateToolbar();drawFile();drawNav(animate);}
- function bind(commands:{settings:()=>void;search:()=>void;openRepository:()=>void;endComparison:()=>void;escape:()=>void}){
-  repository.addEventListener('change',()=>{if(repository.value)actions.browseRepository(repository.value);});
+ function bind(commands:{settings:()=>void;openRepository:()=>void;endComparison:()=>void;escape:()=>void}){
+  repository.addEventListener('change',()=>{
+   const target=repository.value;
+   if(target==='__open__'){repository.value=s.repo;commands.openRepository();}
+   else if(target)actions.browseRepository(target);
+  });
   organization.addEventListener('change',()=>{if(organization.value)actions.browseOwner(organization.value);});
-  $('[data-open-repository]').onclick=$('[data-empty-open]').onclick=commands.openRepository;
+  $('[data-empty-open]').onclick=commands.openRepository;
+  const more=$<HTMLButtonElement>('[data-more-toggle]'), menu=$('[data-more-actions]');
+  const closeMore=(focus=false)=>{menu.hidden=true;more.setAttribute('aria-expanded','false');if(focus)more.focus();};
+  more.onclick=()=>{if(!menu.hidden)closeMore();else{menu.hidden=false;more.setAttribute('aria-expanded','true');}};
+  menu.addEventListener('click',()=>closeMore());
+  document.addEventListener('pointerdown',event=>{if(!(event.target instanceof window.Node)||!more.parentElement?.contains(event.target))closeMore();});
+  more.parentElement?.addEventListener('focusout',event=>{if(!more.parentElement?.contains((event as FocusEvent).relatedTarget as globalThis.Node|null))closeMore();});
+  root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();closeMore(true);}});
   $('[data-copy-link]').onclick=async()=>{
    const target=linkTarget();
    if(!target)return;
@@ -155,14 +167,12 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
     s.notice('已复制阅读链接。');
    }catch(error){s.notice('无法复制阅读链接：'+errorMessage(error));}
   };
-  $('[data-reset]').onclick=()=>actions.followPath('');
   $('[data-close]').onclick=actions.closeFile;
   $('[data-source]').onclick=()=>{s.source=!s.source;drawFile();};
   $('[data-wrap]').onclick=()=>{s.wrap=!s.wrap;drawFile();};
   $('[data-full]').onclick=()=>{s.full=!s.full;actions.render(true);};
   $('[data-diff]').onclick=()=>{s.difference=s.difference?undefined:s.changes.find(change=>change.path===s.currentPath);actions.render(true);};
   $('[data-settings-open]').onclick=commands.settings;
-  $('[data-search-open]').onclick=commands.search;
   $('[data-compare-exit]').onclick=commands.endComparison;
   root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)commands.escape();});
   new ResizeObserver(()=>{

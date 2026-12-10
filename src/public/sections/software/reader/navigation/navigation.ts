@@ -70,8 +70,8 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   path = visiblePath;
   const levels=getLevels(path);
   const state=layout(stage.clientWidth,levels.length,reading,full);
-  // 只有目录列不足以表达完整路径时才显示面包屑。
-  $('[data-breadcrumb]').hidden=!(stage.clientWidth<700||state.cut>0&&!state.tree);
+  // 工程路径提供返回根目录的稳定入口，不再另设根目录按钮。
+  $('[data-breadcrumb]').hidden=!path.length;
   const signature=JSON.stringify([path.map(n=>n.id),state,version]);
   if(lastLayout===signature)return;
   lastLayout=signature;

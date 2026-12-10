@@ -31,7 +31,8 @@ const breadcrumb = [
       {gitDemo ? (
         <>
           <strong>demo / reader</strong>
-          <span class="meta" data-demo-tracked>dev</span>
+          <Select id="demo-branch" label="追踪分支" value="dev" options={[{value:'dev',label:'dev'},{value:'main',label:'main'},{value:'feature/diagnostics',label:'feature/diagnostics'}]} compact />
+          <span class="meta" data-reading-sha hidden></span>
           <span class="reader-demo-label">模拟数据</span>
         </>
       ) : (
@@ -39,14 +40,13 @@ const breadcrumb = [
           <div data-org hidden>
             <Select id="reader-org" label="所有者" options={[]} value="" compact />
           </div>
-          <span class="meta" data-single-org hidden></span>
           <span class="reader-separator" aria-hidden="true">/</span>
           <div data-repository hidden>
             <Select id="reader-repository" label="仓库" options={[]} value="" compact />
           </div>
-          <span class="reader-single-repository" data-single-repository hidden></span>
           <span class="reader-separator" aria-hidden="true">·</span>
-          <span class="reader-single-version meta" data-tracked-label></span>
+          <div data-branch hidden><Select id="git-branch" label="追踪分支" options={[]} value="" compact /></div>
+          <span class="meta" data-reading-sha hidden></span>
         </>
       )}
     </div>
@@ -54,15 +54,20 @@ const breadcrumb = [
     <nav data-breadcrumb aria-label="工程路径" hidden></nav>
 
     <!-- 模拟预览只提供 Git 交互，不显示不可用的真实仓库操作。 -->
-    <!-- “打开仓库”始终可用；打开后才提供“复制阅读链接”。空工作区也提供打开入口，不另建首页。 -->
+    <!-- 空工作区也提供打开入口；更多菜单只显示当前可用的对象操作。 -->
     <div class="reader-actions">
       {!gitDemo && (
         <>
-          <button type="button" data-open-repository>打开仓库</button>
-          <button type="button" data-copy-link hidden>复制阅读链接</button>
-          <a data-github hidden target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <button type="button" data-reset>根目录</button>
-          <button type="button" data-search-open>路径搜索</button>
+          <div class="reader-more">
+            <button type="button" data-more-toggle aria-label="更多操作" aria-expanded="false" aria-controls="reader-more-actions" title="更多操作">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+            </button>
+            <div id="reader-more-actions" class="reader-more-actions" data-more-actions hidden>
+              <button type="button" data-copy-link hidden>复制阅读链接</button>
+              <a data-github hidden target="_blank" rel="noopener noreferrer">在 GitHub 中打开 ↗</a>
+              <button type="button" data-settings-open>设置</button>
+            </div>
+          </div>
         </>
       )}
       <button
@@ -71,7 +76,6 @@ const breadcrumb = [
         aria-expanded={gitDemo ? 'true' : 'false'}
         aria-controls="reader-git-panel"
       >Git</button>
-      {!gitDemo && <button type="button" data-settings-open>设置</button>}
     </div>
   </div>
 

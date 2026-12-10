@@ -52,6 +52,7 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
     const state=host.state();reset(state);
     if(!state.current)setOpen(false);
     toggle.disabled=!state.current||(state.busy&&panel.hidden);
+    $('[data-git-tracked]').textContent=state.tracked;
     const choices=state.branches.map(item=>({value:item.name,label:item.name}));
     if(state.tracked&&!choices.some(item=>item.value===state.tracked))choices.unshift({value:state.tracked,label:state.tracked+'（已移除）'});
     if(typeof branch.setOptions==='function'){

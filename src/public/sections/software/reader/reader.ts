@@ -65,7 +65,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
 
   // Esc 优先交给弹窗，再关闭 Git 面板、退出全屏或返回目录。
   view.bind({
-    settings:dialogs.showSettings, search:dialogs.showSearch, openRepository:dialogs.showOpen, endComparison:git.endComparison,
+    settings:dialogs.showSettings, openRepository:dialogs.showOpen, endComparison:git.endComparison,
     escape:()=>{
       if(dialogs.open||git.close())return;
       if(session.full){session.full=false;render(true);}
