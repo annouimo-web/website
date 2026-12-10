@@ -64,7 +64,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   if(trigger)trigger.disabled=busy;
   const empty = $('[data-empty]');
   empty.hidden = !!snapshot;
-  $('[data-empty-message]').textContent=busy?'正在载入公开仓库…':'打开 GitHub 公开仓库';
+  $('[data-empty-message]').textContent=busy?'正在载入公开仓库…':'选择 GitHub 公开仓库，阅读其中的文档与源码。';
   $<HTMLButtonElement>('[data-empty-open]').disabled=busy;
  }
 

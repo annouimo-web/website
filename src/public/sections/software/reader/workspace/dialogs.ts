@@ -49,8 +49,10 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
   const body=panel('打开仓库');
   const {wrapper,input}=field('仓库','https://github.com/owner/repository');
   const form=document.createElement('form'),open=button('打开',()=>{});
-  open.type='submit';form.append(wrapper,open);body.append(form);
-  const feedback=message(body,'');feedback.setAttribute('role','status');
+  open.type='submit';open.dataset.variant='primary';form.className='reader-open-form';
+  const controls=document.createElement('div');controls.className='reader-open-actions';
+  const cancel=button('取消',()=>dialog.close());cancel.dataset.variant='quiet';controls.append(cancel,open);form.append(wrapper,controls);body.append(form);
+  const feedback=message(body,'');feedback.className='reader-open-feedback';feedback.setAttribute('role','status');
   form.onsubmit=event=>{
    event.preventDefault();
    try{
