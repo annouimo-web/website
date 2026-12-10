@@ -54,7 +54,7 @@ export function mountGitDemo(root:HTMLElement){
   const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
   const stage=$('[data-stage]'), panel=$<HTMLDialogElement>('[data-git-panel]'), reading=$('[data-reading]'), file=$('[data-file]');
   const branch=$<AnnSelect>('#demo-branch');
-  let tracked='dev', selected=refs.dev, current=refs.dev;
+  let tracked='dev', current=refs.dev;
   const baselines:Record<string,string>={dev:'d400001',main:'m100001','feature/diagnostics':'d400001'};
   let comparison:string|undefined=baselines.dev;
   let path='src/index.ts', roots:Node[]=[], chosen:Node[]=[], source=false, full=false, wrap=true, showDiff=true;
@@ -67,20 +67,21 @@ export function mountGitDemo(root:HTMLElement){
   }
   function setPanel(open:boolean){if(open&&!panel.open)panel.showModal();else if(!open&&panel.open)panel.close();}
   function graph(){
-    const signature=JSON.stringify([selected,current,tracked,baselines[tracked]]);
+    const signature=JSON.stringify([current,tracked,baselines[tracked]]);
     if(signature===graphSignature)return;
     renderCommitGraph($('[data-git-history]'),
       commits.map(c=>({sha:c.id,message:c.message,parents:c.parents,date:'2026-12-09T'+c.time+':00+08:00'})),
       Object.entries(refs).map(([name,commit])=>({name,commit})),
-      {selected,reading:current,baseline:baselines[tracked]},
+      {selected:current,reading:current,baseline:baselines[tracked]},
       sha=>{read(sha);setPanel(false);},sha=>{baselines[tracked]=sha;comparison=sha;render();setPanel(false);});
     graphSignature=signature;
   }
   function renderPanel(){
     $('[data-git-tracked]').textContent=tracked;
     const primary=$<HTMLButtonElement>('[data-git-primary]');
-    primary.textContent=current!==refs[tracked]?'阅读最新版本':current!==baselines[tracked]?'确认当前版本':'获取更新';
-    primary.onclick=()=>{if(current!==refs[tracked])read(refs[tracked]);else if(current!==baselines[tracked]){baselines[tracked]=current;comparison=current;render();}else $('[data-notice]').textContent='当前已是最新版本';};
+    primary.textContent=current!==refs[tracked]?'查看更新':'检查更新';
+    primary.onclick=()=>{if(current!==refs[tracked])read(refs[tracked]);else $('[data-notice]').textContent='当前已是最新版本';};
+    $<HTMLButtonElement>('[data-git-confirm]').disabled=current===baselines[tracked];
   }
   function render(){
     lastStageWidth=stage.clientWidth;
@@ -95,7 +96,7 @@ export function mountGitDemo(root:HTMLElement){
     reading.hidden=!isFile;reading.classList.toggle('is-full',full||stage.clientWidth<700);
     if(isFile){
       $('[data-filename]').textContent=node.name;
-      $('[data-filemeta]').textContent=path+' · '+(useDiff?comparison+' → '+current:current);
+      $('[data-filemeta]').textContent='';
       $('[data-diff]').hidden=!difference||deleted;
       $('[data-diff]').textContent=useDiff?'正文':'差异';
       $('[data-source]').hidden=fileKind(path)!=='markdown'||useDiff;
@@ -112,15 +113,9 @@ export function mountGitDemo(root:HTMLElement){
     renderPanel();graph();
   }
   function read(id:string){current=id;source=false;showDiff=true;render();}
-  $('[data-git-tip]').onclick=()=>read(refs[tracked]);
   $('[data-git-confirm]').onclick=()=>{baselines[tracked]=current;comparison=current;render();};
-  $('[data-git-check]').onclick=()=>{$('[data-notice]').textContent='已获取模拟更新';};
-  $('[data-git-refresh]').onclick=()=>render();
   $('[data-git-remove-base]').onclick=()=>{delete baselines[tracked];comparison=undefined;render();};
   branch.addEventListener('change',()=>{if(!Object.hasOwn(refs,branch.value))return;tracked=branch.value;comparison=baselines[tracked];render();});
-  const menu=$('[data-git-actions]');
-  $('[data-git-menu]').onclick=()=>{menu.hidden=!menu.hidden;};
-  menu.addEventListener('click',()=>{menu.hidden=true;});
   $('[data-git-toggle]').onclick=()=>setPanel(true);
   $('[data-git-close]').onclick=()=>setPanel(false);
   $('[data-close]').onclick=()=>selectPath(path.includes('/')?path.slice(0,path.lastIndexOf('/')):'');

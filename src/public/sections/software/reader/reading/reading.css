@@ -23,3 +23,15 @@
 .reader-file pre.reader-code{margin:0}
 .reader-file img[data-resource]:not([src]){min-height:1em}
 @media(max-width:700px){.reader-reading-head{padding:8px;align-items:flex-start}.reader-file{padding:12px}}
+
+.reader-file :is(pre.reader-code,pre.reader-diff){background:transparent!important;padding:0!important;border:0;min-width:max-content}
+.reader-file.is-wrapped :is(pre.reader-code,pre.reader-diff){min-width:0}
+.reader-file :is(pre.reader-code,pre.reader-diff) code{display:block;background:transparent!important}
+.reader-code-line{display:grid;grid-template-columns:3.5em minmax(0,1fr);align-items:start;min-height:1.7em}
+.reader-diff .reader-code-line{grid-template-columns:3.5em 1.3em minmax(0,1fr)}
+.reader-line-number{color:var(--ann-muted);text-align:end;padding-inline-end:1em;user-select:none;font-size:.85em}
+.reader-line-number::before{content:attr(data-line)}
+.reader-diff-sign::before{content:attr(data-sign)}
+.reader-line-text{min-width:0;white-space:inherit;overflow-wrap:inherit}
+.reader-file :is(pre.reader-code,pre.reader-diff) code{font-size:inherit;line-height:inherit}
+.reader-file :is(pre.reader-code,pre.reader-diff) code{font-size:0;line-height:0}.reader-code-line{font-size:13px;line-height:1.7}

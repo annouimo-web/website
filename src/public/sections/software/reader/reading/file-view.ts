@@ -7,6 +7,13 @@ import { highlightBlock } from './highlight';
 import { mountCode } from './code';
 
 
+function sourceLanguage(path:string){
+  const name=path.split('/').at(-1)?.toLowerCase();
+  if(name==='cmakelists.txt')return 'cmake';
+  if(name==='makefile'||name==='gnumakefile')return 'make';
+  if(name==='dockerfile'||name?.startsWith('dockerfile.'))return 'docker';
+  return extension(path);
+}
 export class FileView {
   private generation = 0;
   private urls: string[] = [];
@@ -34,7 +41,7 @@ export class FileView {
           pre.textContent = '正文相同。对象模式或类型有变化。';
           this.element.replaceChildren(pre);
         } else {
-          mountCode(this.element, after, extension(path), before);
+          mountCode(this.element, after, sourceLanguage(path), before);
         }
         return;
       }
@@ -49,7 +56,7 @@ export class FileView {
         this.showMarkdown(content.text, snapshot, path, generation);
         if (anchor) this.scrollTo(anchor);
       } else {
-        mountCode(this.element, content.text, extension(path));
+        mountCode(this.element, content.text, sourceLanguage(path));
       }
     } catch (error) {
       if (generation !== this.generation) return;

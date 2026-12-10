@@ -95,7 +95,7 @@ name = "文件阅读"
 files."Reading.astro" = { name = "阅读区域" }
 files."content.ts" = { name = "文件读取与文本差异", method = "Reader Core + diff" }
 files."markdown.ts" = { name = "Markdown 渲染", method = "Markdown-it + KaTeX" }
-files."highlight.ts" = { name = "代码高亮", method = "Shiki，共享主题" }
+files."highlight.ts" = { name = "代码高亮", method = "Shiki 按语言加载，共享主题" }
 files."code.ts" = { name = "源码与差异展示" }
 files."file-view.ts" = { name = "文件展示与资源读取", method = "固定版本资源、按需加载图片" }
 
@@ -105,7 +105,7 @@ files."GitPanel.astro" = { name = "版本历史弹窗", method = "原生 dialog"
 files."controller.ts" = { name = "版本操作与协作流程" }
 files."panel.ts" = { name = "提交历史界面", method = "Reader Core" }
 files."graph-layout.ts" = { name = "提交图布局", method = "独立计算" }
-files."graph.ts" = { name = "提交图绘制", method = "SVG" }
+files."graph.ts" = { name = "提交图绘制", method = "SVG 与实际行高" }
 files."comparison.ts" = { name = "版本差异与目录汇总", method = "Reader Core + 本地汇总" }
 
 ["src/public/sections/writing"]

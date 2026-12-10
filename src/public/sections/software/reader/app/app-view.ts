@@ -89,9 +89,8 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
    return;
   }
   const kind = fileKind(target);
-  const entry = snapshot.entries.find(item => item.path === target) ?? difference?.before;
   $('[data-filename]').textContent = target.split('/').at(-1) ?? target;
-  $('[data-filemeta]').textContent = target + (entry?.size === undefined ? '' : ' · ' + entry.size.toLocaleString() + ' B');
+  $('[data-filemeta]').textContent = ''; $('[data-filename]').title=target;
   $('[data-source]').hidden = kind !== 'markdown' || !!difference;
   $('[data-source]').textContent = source ? '预览' : '源码';
   $('[data-diff]').hidden = !baseline || !changes.some(item => item.path === target) ||

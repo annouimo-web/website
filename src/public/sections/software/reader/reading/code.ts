@@ -38,13 +38,14 @@ function codeBlock(rows: Row[], before: Colored, after: Colored, comparing: bool
   for (const row of rows) {
     const line = document.createElement('span');
     line.className = 'reader-code-line' + (row.kind === 'same' ? '' : ' is-' + row.kind);
+    const number=document.createElement('span');number.className='reader-line-number';number.dataset.line=String((row.next??row.old??0)+1);number.setAttribute('aria-hidden','true');line.append(number);
     if (comparing) {
       const sign = document.createElement('span');
       sign.className = 'reader-diff-sign';
-      sign.textContent = row.kind === 'added' ? '+ ' : row.kind === 'removed' ? '− ' : '  ';
+      sign.dataset.sign = row.kind === 'added' ? '+' : row.kind === 'removed' ? '−' : '';sign.setAttribute('aria-hidden','true');
       line.append(sign);
     }
-    const content = document.createElement('span');
+    const content = document.createElement('span');content.className='reader-line-text';
     const colored = row.kind === 'removed' ? before?.lines[row.old!] : after?.lines[row.next!];
     const text = row.text.replace(/\r?\n$/, '');
     if (colored && colored.textContent === text) content.append(...Array.from(colored.childNodes, node => node.cloneNode(true)));

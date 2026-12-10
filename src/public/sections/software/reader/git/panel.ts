@@ -9,7 +9,7 @@ type Host={state:()=>State;run:(work:(active:Active)=>Promise<void>)=>Promise<vo
 export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
   const panel=$<HTMLDialogElement>('[data-git-panel]'), graph=$('[data-git-history]');
-  const branch=$<AnnSelect>('#git-branch'), menu=$('[data-git-actions]'), menuButton=$<HTMLButtonElement>('[data-git-menu]');
+  const branch=$<AnnSelect>('#git-branch');
   const primary=$<HTMLButtonElement>('[data-git-primary]');
   const commits=new Map<string,Commit>(),cursors=new Map<string,number|undefined>();
   let repository='',signature='';
@@ -19,7 +19,6 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   function sources(s:State){return [...new Set([...s.historyHeads,s.current,s.baseline].filter((sha):sha is string=>!!sha))];}
   function close(){if(!panel.open)return false;panel.close();return true;}
   function read(sha:string){if(host.state().busy)return;close();host.read(sha);}
-  function hideMenu(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');}
   function sync(){
     const s=host.state();reset(s);
     if(!s.current)close();
@@ -32,15 +31,16 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
       branch.querySelector<HTMLButtonElement>('.ann-select-trigger')!.disabled=s.busy||!choices.length;
     }
     const disable=(selector:string,disabled=false)=>{$<HTMLButtonElement>(selector).disabled=s.busy||!s.current||disabled;};
-    disable('[data-git-check]',!s.tracked);disable('[data-git-tip]',!s.tip||s.tip===s.current);
     disable('[data-git-confirm]',s.baseline===s.current);disable('[data-git-refresh]');disable('[data-git-toggle]');
-    disable('[data-git-remove-base]',!s.baseline);disable('[data-git-menu]');
-    const action=s.tip&&s.tip!==s.current?'tip':s.current!==s.baseline?'confirm':'check';
-    primary.textContent=action==='tip'?'阅读最新版本':action==='confirm'?'确认当前版本':'获取更新';
-    primary.disabled=s.busy||!s.current;primary.onclick=()=>{if(action==='tip')read(s.tip);else if(action==='confirm')host.setBaseline(s.current);else host.check();};
+    disable('[data-git-remove-base]',!s.baseline);
+    const update=!!s.tip&&s.tip!==s.current;
+    primary.textContent=update?'查看更新':'检查更新';
+    primary.dataset.variant=update?'primary':'quiet';
+    primary.disabled=s.busy||!s.current||!s.tracked;
+    primary.onclick=()=>update?read(s.tip):host.check();
     $('[data-git-tracked]').textContent=s.tracked;
     const more=$<HTMLButtonElement>('[data-git-more]');more.hidden=!sources(s).some(sha=>(cursors.get(sha)??0)>0);more.disabled=s.busy;
-    $('[data-git-history-status]').textContent=s.busy?'正在读取…':commits.size+' 个已加载提交';
+    $('[data-git-history-status]').textContent=s.busy?'正在读取…':'';
     if(!panel.open)return;
     const next=JSON.stringify([[...commits.keys()],s.branches,s.current,s.baseline]);
     if(next===signature)return;
@@ -60,18 +60,13 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
       cursors.set(start,result.next);
     }
   }
-  menuButton.onclick=()=>{menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
-  menu.addEventListener('click',hideMenu);
-  document.addEventListener('pointerdown',e=>{if(e.target instanceof Node&&!menu.parentElement?.contains(e.target))hideMenu();});
-  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();hideMenu();menuButton.focus();}});
   $('[data-git-toggle]').onclick=()=>{if(!panel.open){panel.showModal();sync();void host.run(active=>load(active));}};
   $('[data-git-close]').onclick=close;
   branch.addEventListener('change',()=>host.track(branch.value));
-  $('[data-git-tip]').onclick=()=>read(host.state().tip);
-  $('[data-git-check]').onclick=host.check;
   $('[data-git-confirm]').onclick=()=>host.setBaseline(host.state().current);
   $('[data-git-refresh]').onclick=host.refresh;
   $('[data-git-more]').onclick=()=>void host.run(active=>load(active,true));
+  graph.addEventListener('scroll',()=>{const more=$<HTMLButtonElement>('[data-git-more]');if(panel.open&&!more.hidden&&!more.disabled&&graph.scrollTop+graph.clientHeight>=graph.scrollHeight-80)more.click();});
   $('[data-git-remove-base]').onclick=()=>{close();host.removeBaseline();};
   $<HTMLFormElement>('[data-git-sha-form]').onsubmit=e=>{e.preventDefault();const sha=$<HTMLInputElement>('[data-git-sha]').value.trim().toLowerCase();if(/^[0-9a-f]{40}$/.test(sha))read(sha);};
   return {sync,load,close};

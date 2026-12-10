@@ -16,12 +16,38 @@ const languages = {
   json: () => import('@shikijs/langs/json'),
   shellscript: () => import('@shikijs/langs/shellscript'),
   markdown: () => import('@shikijs/langs/markdown'),
+  'c': () => import('@shikijs/langs/c'),
+  'cpp': () => import('@shikijs/langs/cpp'),
+  'rust': () => import('@shikijs/langs/rust'),
+  'go': () => import('@shikijs/langs/go'),
+  'asm': () => import('@shikijs/langs/asm'),
+  'swift': () => import('@shikijs/langs/swift'),
+  'fortran-free-form': () => import('@shikijs/langs/fortran-free-form'),
+  'matlab': () => import('@shikijs/langs/matlab'),
+  'julia': () => import('@shikijs/langs/julia'),
+  'toml': () => import('@shikijs/langs/toml'),
+  'yaml': () => import('@shikijs/langs/yaml'),
+  'ini': () => import('@shikijs/langs/ini'),
+  'docker': () => import('@shikijs/langs/docker'),
+  'make': () => import('@shikijs/langs/make'),
+  'cmake': () => import('@shikijs/langs/cmake'),
+  'sql': () => import('@shikijs/langs/sql'),
+  'latex': () => import('@shikijs/langs/latex'),
+  'diff': () => import('@shikijs/langs/diff'),
+  'vue': () => import('@shikijs/langs/vue'),
+  'svelte': () => import('@shikijs/langs/svelte'),
+  'scss': () => import('@shikijs/langs/scss'),
+  'java': () => import('@shikijs/langs/java'),
+  'kotlin': () => import('@shikijs/langs/kotlin'),
+  'csharp': () => import('@shikijs/langs/csharp'),
+  'lua': () => import('@shikijs/langs/lua'),
 };
 type Language = keyof typeof languages;
 
 const aliases: Record<string, Language> = {
   js: 'javascript', mjs: 'javascript', cjs: 'javascript',
   ts: 'typescript', mts: 'typescript', cts: 'typescript',
+  h:'c',cc:'cpp',cxx:'cpp',hpp:'cpp',hxx:'cpp',rs:'rust',s:'asm',f:'fortran-free-form',f90:'fortran-free-form',f95:'fortran-free-form',m:'matlab',jl:'julia',yml:'yaml',tex:'latex',kt:'kotlin',kts:'kotlin',cs:'csharp',dockerfile:'docker',makefile:'make',
   py: 'python', bash: 'shellscript', sh: 'shellscript', shell: 'shellscript', md: 'markdown', htm: 'html',
 };
 
