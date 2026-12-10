@@ -5,36 +5,21 @@
 .reader-reading-head .meta{font-size:11px}
 .reader-reading-actions{flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .reader-file{flex:1;min-height:0;overflow:auto;padding:18px 22px}
-/* 注释沿用正文排版，源码通过左侧箭头展开。 */
 .reader-file .reader-prose{max-width:var(--ann-reading-width);margin-inline:auto;font-size:var(--ann-body-size);line-height:var(--ann-body-leading);overflow-wrap:anywhere}
 .reader-file img{max-width:100%;height:auto}
 .reader-file .reader-code{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
 .reader-code pre{margin:0;overflow:visible;white-space:pre;padding:12px;border-radius:4px}
 .reader-code pre code{font:inherit}
 .reader-file.is-wrapped pre,.reader-file.is-wrapped pre code{white-space:pre-wrap;overflow-wrap:anywhere}
-/* 增删用柔和的背景和行首标记提示，保留代码原有的语法颜色。代码变化通过折叠箭头提醒。 */
+/* 增删用柔和的背景和行首标记提示，保留代码原有的语法颜色。 */
 .reader-diff{font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0}
 .reader-diff,.reader-file pre.reader-code{white-space:pre}
-.reader-review-line{display:inline}
-.reader-diff .is-added,.reader-comment-line.is-added{background:light-dark(#e1efdf,#293b2e)}
-.reader-diff .is-removed,.reader-comment-line.is-removed{background:light-dark(#f2e2de,#412d2c)}
+.reader-code-line{display:inline}
+.reader-diff .is-added{background:light-dark(#e1efdf,#293b2e)}
+.reader-diff .is-removed{background:light-dark(#f2e2de,#412d2c)}
 .reader-diff-sign{user-select:none;color:var(--ann-muted)}
 .is-added>.reader-diff-sign{color:var(--reader-added)}
 .is-removed>.reader-diff-sign{color:var(--reader-deleted)}
-.reader-comment-document{max-width:var(--ann-reading-width);margin-inline:auto;font-size:var(--ann-body-size);line-height:var(--ann-body-leading);padding-inline-start:24px;overflow-wrap:anywhere}
-.reader-comment-section{position:relative;display:flow-root;margin-block:0 1em;min-width:0}
-.reader-comment-prose,.reader-comment-part{display:flow-root;min-width:0}
-.reader-comment-part>:first-child{margin-block-start:0}
-.reader-comment-part>:last-child{margin-block-end:0}
-.reader-comment-part+.reader-comment-part{margin-block-start:0}
-.reader-comment-line{min-height:.8em}
-.reader-code-toggle{position:absolute;inset-inline-start:-28px;top:0;width:28px;height:30px;display:grid;place-items:center;border:0;background:transparent;color:var(--ann-muted);cursor:pointer;border-radius:4px;padding:0}
-.reader-code-toggle:hover,.reader-code-toggle:focus-visible{background:var(--ann-hover);color:var(--ann-text)}
-.reader-code-arrow{width:7px;height:7px;border-inline-end:1.5px solid currentColor;border-block-start:1.5px solid currentColor;transform:rotate(45deg)}
-.reader-code-toggle[aria-expanded=true] .reader-code-arrow{transform:rotate(135deg)}
-.reader-code-toggle.has-code-change{color:var(--reader-modified)}
-.reader-comment-document .reader-unannotated{font-size:var(--ann-meta-size);color:var(--ann-muted);min-height:30px;display:flex;align-items:center}
-.reader-comment-section>pre{margin-block:8px 0!important;padding:.9rem 1rem;background:var(--ann-hover);border-radius:var(--ann-control-radius);overflow:auto;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
 .reader-file pre.reader-code{margin:0}
 .reader-file img[data-resource]:not([src]){min-height:1em}
 @media(max-width:700px){.reader-reading-head{padding:8px;align-items:flex-start}.reader-file{padding:12px}}

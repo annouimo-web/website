@@ -90,7 +90,7 @@ files."Reading.astro" = { name = "阅读区域" }
 files."reading.ts" = { name = "文件读取与文本差异", method = "Reader Core + diff" }
 files."markdown.ts" = { name = "Markdown 渲染", method = "Markdown-it + KaTeX" }
 files."highlight.ts" = { name = "代码高亮", method = "Shiki，共享主题" }
-files."review.ts" = { name = "源码注释阅读与折叠", method = "复用 Markdown 与高亮；独立折叠" }
+files."code.ts" = { name = "源码与差异展示" }
 files."view.ts" = { name = "文件展示与资源读取", method = "固定版本资源、按需加载图片" }
 
 ["src/public/sections/software/reader/git"]

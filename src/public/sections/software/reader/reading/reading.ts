@@ -1,6 +1,4 @@
-// 所有内容都从 Core 的固定版本快照读取，不另外维护文件缓存。
-// 有比较任务时优先读取差异；否则，Markdown 默认预览，也能切换为源码。
-// 普通文本最多读取 512 KiB，图片沿用 Core 的 5 MiB 上限。
+// 使用 Core 的固定快照，避免混用不同提交的内容，也不另建缓存。
 import type { Snapshot, FileChange } from '@annouimo-web/reader';
 import { diffLines } from 'diff';
 

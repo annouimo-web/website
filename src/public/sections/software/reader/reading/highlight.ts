@@ -38,11 +38,11 @@ async function createHighlighter() {
 }
 let highlighter: ReturnType<typeof createHighlighter> | undefined;
 
-// 高亮完整文件，而不是单独处理差异行或折叠的代码段，这样能保留多行语法的上下文。
+// 高亮完整文件，而不是单独处理差异行，这样能保留多行语法的上下文。
 // 同时生成明暗两套颜色，切换主题时不用重新解析；合并颜色和样式相同的相邻 token，以减少 DOM 节点。
 // 文件达到 100,000 个 UTF-16 码元时不高亮，单行高亮长度限制为 2,000。
 // 不猜测未知语言，逐行核对高亮结果与原文；失败就保留原文。
-export async function highlightSource(text: string, language: string, comments = false) {
+export async function highlightSource(text: string, language: string) {
   const name = language.toLowerCase();
   const lang = Object.hasOwn(aliases, name) ? aliases[name] : name;
   if (!text || text.length >= 100_000 || !Object.hasOwn(languages, lang)) return;
@@ -72,24 +72,7 @@ export async function highlightSource(text: string, language: string, comments =
     if (!pre || !code || lines.length !== expected.length ||
         lines.some((line, i) => line.textContent !== expected[i])) return;
 
-    // 注释阅读需要再解析一次，用 Shiki 返回的 TextMate 语法分类判断哪些行是注释。
-    // 只有整行非空白内容都属于注释才提取，行尾注释仍留在代码里。
-    // 存在超长行时跳过注释识别；没有可靠分类的行也不提取。
-    const commentLines = new Set<number>();
-    if (comments && !expected.some(line => line.length > 2_000)) {
-      try {
-        const tokens = engine.codeToTokensBase(normalized, {
-          lang, theme: codeThemes.light, includeExplanation: 'scopeName', tokenizeMaxLineLength: 2_000,
-        });
-        tokens.forEach((line, i) => {
-          const pieces = line.flatMap(token => token.explanation ?? []);
-          if (pieces.map(piece => piece.content).join('') !== expected[i] || !expected[i]?.trim()) return;
-          if (pieces.every(piece => !piece.content.trim() ||
-              piece.scopes.some(scope => scope.scopeName.startsWith('comment.')))) commentLines.add(i);
-        });
-      } catch { /* 仍可显示高亮后的源码。 */ }
-    }
-    return { pre, code, lines, commentLines };
+    return { pre, code, lines };
   } catch {
   }
 }

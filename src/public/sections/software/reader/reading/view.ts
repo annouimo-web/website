@@ -1,10 +1,10 @@
-// 文件内容由 reading 读取，源码和差异交给 review 显示，Markdown 使用独立的渲染器。
+// 文件内容由 reading 读取，源码和差异交给 code 显示，Markdown 使用独立的渲染器。
 // 切换或关闭文件时，丢弃上一次的显示任务并释放图片临时 URL；已经发出的读取请求不取消。
 import { resolvePath, type Snapshot } from '@annouimo-web/reader';
 import { readContent, githubUrl, extension, imageTypes, type Comparison } from './reading';
 import { markdown, imageLoadMargin } from './markdown';
 import { highlightBlock } from './highlight';
-import { mountSourceReview } from './review';
+import { mountCode } from './code';
 
 
 export class FileView {
@@ -34,7 +34,7 @@ export class FileView {
           pre.textContent = '正文相同。对象模式或类型有变化。';
           this.element.replaceChildren(pre);
         } else {
-          mountSourceReview(this.element, after, extension(path), before);
+          mountCode(this.element, after, extension(path), before);
         }
         return;
       }
@@ -49,7 +49,7 @@ export class FileView {
         this.showMarkdown(content.text, snapshot, path, generation);
         if (anchor) this.scrollTo(anchor);
       } else {
-        mountSourceReview(this.element, content.text, extension(path));
+        mountCode(this.element, content.text, extension(path));
       }
     } catch (error) {
       if (generation !== this.generation) return;
@@ -68,8 +68,6 @@ export class FileView {
 
   clear() {
     this.generation++;
-    const reviewButton = this.element.closest('[data-reading]')?.querySelector<HTMLButtonElement>('[data-review-mode]');
-    if (reviewButton) { reviewButton.hidden = true; reviewButton.onclick = null; }
     this.imageObserver?.disconnect();
     this.element.replaceChildren();
     this.headings.clear();

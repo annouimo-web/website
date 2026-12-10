@@ -9,25 +9,13 @@ import 'katex/dist/katex.min.css';
       <strong data-filename></strong>
       <div class="meta" data-filemeta></div>
     </div>
-    <!-- 源码和比较视图共用注释阅读与原始代码切换按钮。
-         其他按钮随文件类型和比较状态显示。 -->
     <div class="reader-reading-actions">
       <button type="button" data-diff hidden>差异</button>
       <button type="button" data-source hidden>源码</button>
-      <button type="button" data-review-mode hidden>原始代码</button>
       <button type="button" data-wrap hidden>换行</button>
       <button type="button" data-full>全屏</button>
       <button type="button" data-close aria-label="关闭文件">关闭</button>
     </div>
   </header>
-  <!--
-    ## 注释阅读
-
-    注释像普通 Markdown 正文一样阅读，可以选择和复制文字。
-    有对应代码时，在正文左侧显示一个小箭头。
-    点击箭头才展开下方代码，正文不充当按钮。
-
-    折叠时不额外占一行，不显示语言、行数或卡片。
-    -->
   <div class="reader-file" data-file tabindex="0"></div>
 </section>
