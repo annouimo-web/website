@@ -37,6 +37,8 @@ export class ReadingSession {
   private attempted = new Set<string>();
   private analyzedKey = '';
   navigationRevision = 0;
+  accessRevision = 0;
+  retryAccess(){this.accessRevision++;this.attempted.clear();this.analyzedKey='';}
   full = false;
   source = false;
   wrap = true;
@@ -105,7 +107,8 @@ export class ReadingSession {
   // 预先计算少量文件的精确行差异，避免匿名 GitHub 限额被批量读取耗尽。
   async analyze(render:()=>void, selectedOnly=false){
     const current=this.snapshot,baseline=this.baseline,key=this.analysisKey;
-    if(!current||!baseline||current.commit===baseline.commit)return;
+    const lowQuota=()=>{const quota=this.core.rateLimit;return this.core.coolingDown||!!quota&&quota.reset>Date.now()/1000&&quota.remaining<=8;};
+    if(!current||!baseline||current.commit===baseline.commit||lowQuota())return;
     const valid=()=>this.analysisKey===key&&this.snapshot?.commit===current.commit&&this.baseline?.commit===baseline.commit;
     if(!selectedOnly){
       if(this.analyzedKey===key)return;
@@ -113,16 +116,18 @@ export class ReadingSession {
       const [before,after]=await Promise.all([semanticSnapshot(baseline),semanticSnapshot(current)]);
       if(!valid())return;
       if(before&&after){this.semanticChanges=compareSemantic(before,after);this.navigationRevision++;render();}
+      else if(lowQuota()){this.analyzedKey='';return;}
     }
     const candidates=this.changes.filter(c=>!this.attempted.has(c.path)&&(selectedOnly?c.path===this.currentPath:!this.lineCounts.has(c.path)));
     // 自动分析至多四个文本文件；打开其他文件时按需补足。
     const jobs=candidates.filter(c=>[c.before,c.after].every(e=>!e||e.type==='blob'&&(e.size??Infinity)<=256*1024)).slice(0,selectedOnly?1:4);
     for(const change of jobs){
-      if(!valid())return;
+      if(!valid()||lowQuota())return;
       this.attempted.add(change.path);
       const counts=await countChangedLines(current,baseline,change);
       if(!valid())return;
       if(counts){this.lineCounts.set(change.path,counts);this.navigationRevision++;render();}
+      else if(lowQuota()){this.attempted.delete(change.path);return;}
     }
   }
 

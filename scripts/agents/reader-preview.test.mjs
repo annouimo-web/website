@@ -101,6 +101,12 @@ try {
       const { pathname, searchParams } = new URL(route.request().url());
       requests.push(pathname);
       const prefix = '/repos/' + repo;
+      if(pathname==='/rate_limit'){
+        const auth=route.request().headers().authorization;
+        if(auth==='Bearer fixture_invalid'){await route.fulfill({status:401,json:{}});return;}
+        const limit=auth?5000:60;
+        await route.fulfill({status:200,json:{resources:{core:{limit,remaining:limit-1,reset:Math.floor(Date.now()/1000)+3600}}}});return;
+      }
       const paths = {
         '/users/annouimo-web/repos': [project,{...project,full_name:'annouimo-web/legacy',archived:true}],
         '/users/octocat/repos': [],
@@ -184,8 +190,14 @@ try {
     await button('设置').click();
     const archived=page.getByRole('checkbox',{name:'显示已归档仓库'});
     await archived.waitFor();
+    assert.equal(await archived.evaluate(el=>getComputedStyle(el).borderRadius),'4px');
+    assert.equal(await archived.evaluate(el=>el.classList.contains('ann-switch-input')),false);
     assert.equal(await button('隐藏 legacy').count(),0);
     await archived.check();await button('隐藏 legacy').waitFor();
+    const columns=()=>page.locator('[data-repo-list]').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    assert.equal(await columns(),2);
+    await page.setViewportSize({width:390,height:844});assert.equal(await columns(),1);
+    await page.setViewportSize({width:1440,height:900});
     await archived.uncheck();await button('隐藏 legacy').waitFor({state:'detached'});
     await page.getByLabel('关注所有者').fill('annouimo-web');
     await button('添加').click();
@@ -353,9 +365,10 @@ try {
     // The tracked tip is newer; refresh the branch list without leaving the fixed snapshot.
     await button('更多操作').click();
     await button('刷新分支列表').click();
-    await waitText('[data-notice]', 'request limit');
+    await waitText('[data-notice]', 'GitHub 请求已达限额');
     await waitText('[data-file] pre', '<script>');
     unavailable = false;
+    await page.reload();await waitText('[data-file] pre','<script>');
     await button('更多操作').click();
     await button('设置').click();
     await button('清除全部缓存').click();
@@ -377,6 +390,45 @@ try {
     await page.locator('[data-panel-close]').click();
     assert.notEqual((await preferences()).lastReading.repo,'octocat');
 
+    // 认证和时间清理在空工作区进行；不把模拟凭证写入普通偏好或阅读链接。
+    await page.goto(appUrl+'?branch=dev');
+    await button('更多操作').click();await button('设置').click();
+    const tokenField=page.getByLabel('GitHub Token',{exact:true});
+    await tokenField.waitFor({state:'hidden'});await button('配置 Token').click();
+    await tokenField.fill('fixture_invalid');await button('验证并启用').click();
+    await waitText('[data-panel-body]','Token 无效');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('annouimo.reader.github-token.v1')),null);
+    await tokenField.fill('fixture_token');await button('验证并启用').click();
+    await waitText('[data-panel-body]','Token 已启用');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('annouimo.reader.github-token.v1')),'fixture_token');
+    assert.ok(!(await page.evaluate(()=>localStorage.getItem('annouimo.reader.preferences.v1'))).includes('fixture_token'));
+    await page.reload();await button('更多操作').click();await button('设置').click();
+    await waitText('[data-panel-body]','Token 认证');
+    await tokenField.waitFor({state:'hidden'});await button('更换 Token').click();
+    assert.equal(await tokenField.inputValue(),'');await button('更换 Token').click();
+    await button('刷新额度').click();await waitText('[data-reader-quota]','5,000');
+    // 写入已有缓存结构的两条记录，验证真正的 IndexedDB 年龄清理。
+    await page.evaluate(async()=>{
+      const db=await new Promise((ok,fail)=>{const r=indexedDB.open('annouimo-reader',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);});
+      await new Promise((ok,fail)=>{const tx=db.transaction('objects','readwrite'),store=tx.objectStore('objects');
+        store.put({key:'fixture-old',value:'old',size:5,touched:Date.now()-45*86400000});
+        store.put({key:'fixture-recent',value:'recent',size:8,touched:Date.now()});
+        tx.oncomplete=ok;tx.onerror=()=>fail(tx.error);
+      });db.close();
+    });
+    await page.getByRole('combobox',{name:/缓存未使用时间/}).click();
+    await page.getByRole('option',{name:'7 天未使用'}).click();
+    await waitText('[data-cache-old]','1 KiB');await button('清理旧缓存').click();
+    await waitText('[data-cache-old]','0 KiB');
+    const cached=await page.evaluate(async()=>{
+      const db=await new Promise(ok=>{const r=indexedDB.open('annouimo-reader',1);r.onsuccess=()=>ok(r.result);});
+      const keys=await new Promise(ok=>{const r=db.transaction('objects').objectStore('objects').getAllKeys();r.onsuccess=()=>ok(r.result);});db.close();return keys;
+    });
+    assert.ok(!cached.includes('fixture-old'));assert.ok(cached.includes('fixture-recent'));
+    assert.equal(await page.evaluate(()=>localStorage.getItem('annouimo.reader.github-token.v1')),'fixture_token');
+    await button('移除 Token').click();await waitText('[data-panel-body]','恢复匿名访问');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('annouimo.reader.github-token.v1')),null);
+    await page.locator('[data-panel-close]').click();
     assert.deepEqual(errors, []);
     // Preview route reuses Reader components and must not use the GitHub API.
     const requestCount = requests.length;

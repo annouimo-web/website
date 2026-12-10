@@ -52,14 +52,22 @@ export class AnnSelect extends HTMLElement {
     const rect=field.getBoundingClientRect();
     const viewport=document.documentElement.clientWidth, height=document.documentElement.clientHeight;
     const margin=8, gap=4;
+    // 在滚动 dialog 中也不能让绝对定位菜单被弹窗边缘裁切。
+    const dialog=this.closest('dialog');
+    const bounds=dialog?.getBoundingClientRect();
+    const leftEdge=Math.max(margin,(bounds?.left??0)+margin);
+    const rightEdge=Math.min(viewport-margin,(bounds?.right??viewport)-margin);
+    const topEdge=Math.max(margin,(bounds?.top??0)+margin);
+    const bottomEdge=Math.min(height-margin,(bounds?.bottom??height)-margin);
     menu.style.left='0px'; menu.style.right='auto';
     menu.style.top='calc(100% + 4px)'; menu.style.bottom='auto';
-    menu.style.minWidth=Math.min(rect.width,Math.max(0,viewport-margin*2))+'px';
+    menu.style.maxWidth=Math.max(0,Math.min(24*parseFloat(getComputedStyle(document.documentElement).fontSize),rightEdge-leftEdge))+'px';
+    menu.style.minWidth=Math.min(rect.width,Math.max(0,rightEdge-leftEdge))+'px';
     menu.style.maxHeight='16rem';
     const width=menu.getBoundingClientRect().width;
-    const left=Math.max(margin,Math.min(rect.left,viewport-margin-width));
+    const left=Math.max(leftEdge,Math.min(rect.left,rightEdge-width));
     menu.style.left=(left-rect.left)+'px';
-    const below=height-rect.bottom-gap-margin, above=rect.top-gap-margin;
+    const below=bottomEdge-rect.bottom-gap, above=rect.top-gap-topEdge;
     const up=below<menu.getBoundingClientRect().height && above>below;
     if(up){menu.style.top='auto';menu.style.bottom='calc(100% + 4px)'}
     menu.style.maxHeight=Math.max(0,Math.min(up?above:below,16*parseFloat(getComputedStyle(document.documentElement).fontSize)))+'px';

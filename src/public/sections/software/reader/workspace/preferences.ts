@@ -19,8 +19,9 @@ export function savePreferences(preferences: Preferences) {
 }
 
 export function errorMessage(error: unknown) {
-  if (error instanceof GitHubError && error.reset) {
-    return 'GitHub 匿名请求已达限额 · ' + new Date(error.reset * 1000).toLocaleTimeString() + ' 后可重试';
+  if (error instanceof GitHubError) {
+    if(error.status===401)return 'GitHub Token 无效或已过期，请在设置中更换或移除。';
+    if(error.limited)return 'GitHub 请求已达限额'+(error.reset?' · '+new Date(error.reset*1000).toLocaleTimeString()+' 后可重试':'')+'。可在设置中查看额度或配置 Token。';
   }
   return error instanceof Error ? error.message : String(error);
 }
