@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config';
 import createMarkdownConfig from './src/shared/markdown/agents/config.mjs';
-import remarkWorkReference from './src/admin/sections/gallery/agents/remark-work-reference.mjs';
 
 // public 承载所有公开页面及软件，包括 Reader；admin 负责授权访问的管理功能。
 // preview 只生成开发预览入口与设计示例，不作为正式站点发布。
@@ -39,10 +38,7 @@ export default defineConfig({
       },
     }],
   },
-  // 作品引用只在管理端构建时启用，不改变公开文章语义。
-  markdown: createMarkdownConfig({
-    remarkPlugins: target === 'admin' ? [remarkWorkReference] : [],
-  }),
+  markdown: createMarkdownConfig(),
   srcDir: './src/' + target,
   publicDir: './src/' + target + '/assets',
   outDir: output,

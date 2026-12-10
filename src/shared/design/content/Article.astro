@@ -11,6 +11,7 @@ const contents = headings.filter(heading => heading.depth === 2);
 ---
 <article>
   <Heading {title}>
+    {Astro.slots.has('title-actions') && <Fragment slot="title-actions"><slot name="title-actions" /></Fragment>}
     {Astro.slots.has('meta') && <Fragment slot="meta"><slot name="meta" /></Fragment>}
     {Astro.slots.has('description') && <Fragment slot="description"><slot name="description" /></Fragment>}
   </Heading>

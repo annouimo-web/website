@@ -95,8 +95,8 @@ files."semantic.ts" = { name = "工程语义读取", method = "smol-toml；固�
 name = "文件阅读"
 files."Reading.astro" = { name = "阅读区域" }
 files."content.ts" = { name = "文件读取、文本差异与行数统计", method = "Reader Core + diff；限制批量读取" }
-files."markdown.ts" = { name = "Markdown 渲染", method = "Markdown-it + KaTeX" }
-files."highlight.ts" = { name = "代码高亮", method = "Shiki 按语言加载，共享主题" }
+files."markdown.ts" = { name = "Markdown 渲染", method = "公共 Markdown-it；仓库资源延迟加载" }
+files."highlight.ts" = { name = "代码高亮", method = "公共运行时 Shiki" }
 files."code.ts" = { name = "源码与差异展示" }
 files."file-view.ts" = { name = "文件展示与资源读取", method = "固定版本资源、按需加载图片" }
 
@@ -141,7 +141,6 @@ files."Library.astro" = { name = "作品库", method = "公共 Select" }
 files."WorkDetail.astro" = { name = "作品详情与经历" }
 files."ProgressControl.astro" = { name = "进度记录控件", method = "自定义控件" }
 files."LiveCollections.astro" = { name = "清单阅读与编辑", method = "公共 Article" }
-files."Collection.astro" = { name = "清单展示" }
 files."Maintenance.astro" = { name = "数据维护与备份" }
 files."navigation.ts" = { name = "管理导航" }
 
@@ -158,10 +157,8 @@ files."progress-bar.ts" = { name = "进度条更新" }
 files."remote-progress.ts" = { name = "正式进度记录", method = "公共 Gallery API" }
 files."stored-progress.ts" = { name = "模拟进度记录", method = "公共模拟存储" }
 files."collections.ts" = { name = "清单读写", method = "公共 Gallery API" }
-files."collection-markdown.ts" = { name = "Markdown 渲染", method = "mdast-util-from-markdown + 独立 DOM 渲染" }
-files."remark-work-reference.mjs" = { name = "构建期作品引用", method = "Remark 插件" }
+files."collection-markdown.ts" = { name = "Markdown 渲染", method = "公共 Markdown-it；作品引用扩展与安全链接" }
 files."work-reference.ts" = { name = "运行时作品引用" }
-files."reference-text.mjs" = { name = "作品引用文本处理" }
 files."view-data.ts" = { name = "作品展示数据适配" }
 files."maintenance.ts" = { name = "维护方案审核与执行", method = "公共 Gallery API" }
 files."maintenance-contract.ts" = { name = "维护接口类型" }
@@ -212,8 +209,8 @@ method = "Shiki；构建期与运行时共享"
 leaf = true
 
 ["src/shared/markdown"]
-name = "构建期 Markdown"
-method = "Remark / Rehype + KaTeX；共享 Shiki 主题"
+name = "Markdown"
+method = "构建期 Remark / Rehype；运行时 Markdown-it；共享 KaTeX 与高亮"
 leaf = true
 
 ["src/shared/gallery"]

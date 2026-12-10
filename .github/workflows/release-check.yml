@@ -28,7 +28,7 @@ jobs:
       - name: Gallery progress unit tests
         run: node --test src/admin/sections/gallery/agents/progress.test.ts
       - name: Gallery reference, detail and library tests
-        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts src/admin/sections/gallery/agents/demo-store.test.ts
+        run: node --test src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts src/admin/sections/gallery/agents/demo-store.test.ts
       - name: Website deployment unit tests
         run: node --test scripts/agents/deployment.test.mjs
       - name: Build static preview
@@ -93,11 +93,10 @@ jobs:
           assert not (dist / "public/deployment/index.html").exists()
           assert not (dist / "admin/writing/index.html").exists()
           assert not (dist / "public/admin/index.html").exists()
-          collection = (dist / "admin/gallery/collections/example/index.html").read_text()
+          collection = (dist / "admin/gallery/collections/item/index.html").read_text()
           import re
-          assert re.search(r'<strong>\s*<span\b[^>]*data-work-id="demo-01"[^>]*>', collection), "compiled work reference inside strong"
-          assert len(re.findall(r'data-work-id="demo-0[1-7]"', collection)) == 9
-          assert not (dist / "public/gallery/collections/example/index.html").exists()
+          assert "data-collection-content" in collection and "data-collection-form" in collection
+          assert not (dist / "public/gallery/collections/item/index.html").exists()
           detail = (dist / "admin/gallery/work/index.html").read_text()
           assert "data-work-detail" in detail
           assert not (dist / "public/gallery/work/index.html").exists()
@@ -107,7 +106,7 @@ jobs:
           assert "/website/admin/gallery/collections/" in home
           assert "/website/public/gallery/" in home
           directory = (dist / "admin/gallery/collections/index.html").read_text()
-          assert "/website/admin/gallery/collections/example/" in directory
+          assert "data-collection-active" in directory
           assert "/website/admin/gallery/collections/" in collection
           boundary = (dist / "design/gallery-progress/index.html").read_text()
           assert "gallery-scenario" in boundary and "progress-control" in boundary

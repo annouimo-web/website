@@ -41,7 +41,15 @@ export const readHome = () => request<Overview>('home');
 export const readWork = (id: string) => request<Overview>('work?id=' + encodeURIComponent(id));
 export const readLibrary = () => request<Overview>('library');
 export const readCollection = (id: string) => request<Overview>('collection?id=' + encodeURIComponent(id));
-export const readCollections = () => request<Omit<Collection, 'content'>[]>('collections');
+export const readCollections = async () => {
+  if(galleryPreview){const {browserDemoStore}=await import('./demo-store');return browserDemoStore().collections().map(({content,...item})=>item);}
+  return request<Omit<Collection,'content'>[]>('collections');
+};
+export async function saveCollection(value:Omit<Collection,'id'> & {id?:string}):Promise<Collection>{
+  if(galleryPreview){const {browserDemoStore}=await import('./demo-store');return browserDemoStore().saveCollection(value);}
+  const {result}=await change<Collection>(value.id?'collection-update':'collection-create',value);
+  return result;
+}
 export const readHistory = (id: string) => request<ProgressRecord[]>('history?id=' + encodeURIComponent(id));
 export const change = <T = unknown>(action: string, ...args: unknown[]) => request<ActionResult<T>>(action, {
   method: 'POST',

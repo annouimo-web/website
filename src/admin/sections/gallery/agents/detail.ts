@@ -32,8 +32,7 @@ export async function mountWorkDetail(root: HTMLElement) {
   const params = new URLSearchParams(location.search), id = params.get('id') ?? '';
   const back = find<HTMLAnchorElement>('[data-back]');
   const fromCollection = params.get('from') === 'collection', fromLibrary = params.get('from') === 'library';
-  const collectionPath = galleryPreview ? '/gallery/collections/example/' :
-    '/gallery/collections/item/?id=' + encodeURIComponent(params.get('collection') ?? '');
+  const collectionPath = '/gallery/collections/item/?id=' + encodeURIComponent(params.get('collection') ?? '');
   back.href = (root.dataset.base ?? '') + (fromCollection ? collectionPath : fromLibrary ? '/gallery/library/' : '/gallery/');
   back.textContent = fromCollection ? '‹ 返回原清单' : fromLibrary ? '‹ 返回搜索结果' : '‹ 返回陈列室';
   find('[data-source-nav]').hidden = !fromCollection && !fromLibrary;

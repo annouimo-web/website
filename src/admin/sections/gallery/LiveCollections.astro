@@ -6,31 +6,32 @@ import './agents/collection.css';
 const { detail = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<div data-collections={detail ? 'detail' : 'list'} data-base={base} class="gallery-collection">
+<div data-collections={detail ? 'detail' : 'list'} data-base={base} class="gallery-collection ann-compact">
   {detail ? <div data-collection-view hidden>
     <Article title="清单">
+      <Fragment slot="title-actions">
+        <button class="ann-button" data-variant="quiet" type="button" data-collection-edit>编辑</button>
+        <details class="collection-menu" data-collection-menu><summary class="ann-icon-trigger" aria-label="更多清单操作">⋯</summary><div class="ann-menu"><button type="button" data-collection-archive>归档清单</button></div></details>
+      </Fragment>
       <nav slot="contents" class="article-toc" aria-label="本文目录" data-collection-toc hidden>
         <details><summary>目录 <span class="meta" data-collection-toc-count></span></summary><ul></ul></details>
       </nav>
       <div data-collection-content></div>
     </Article>
-    <button type="button" data-collection-edit>编辑清单</button>
-    <button type="button" data-collection-archive>归档清单</button>
   </div> : <>
-    <Heading title="清单" />
+    <Heading title="清单"><button slot="title-actions" class="ann-button" data-variant="quiet" type="button" data-collection-edit>新增清单</button></Heading>
     <ul class="publication-list" data-collection-active hidden></ul>
     <p class="meta" data-collection-empty hidden>暂无清单。</p>
     <h2 data-collection-archive-label hidden>已归档</h2>
     <ul class="publication-list" data-collection-archived hidden></ul>
-    <button type="button" data-collection-edit>新增清单</button>
   </>}
   <p class="meta" data-collection-status role="status"></p>
   <form data-collection-form hidden class="collection-edit">
     <label>名称<input name="name" required /></label>
     <label>正文（Markdown）<textarea name="content" rows="8"></textarea></label>
     <div>
-      <button class="primary" type="submit">保存清单</button>
-      <button type="button" data-collection-cancel>取消</button>
+      <button class="ann-button" data-variant="primary" type="submit">保存清单</button>
+      <button type="button" class="ann-button" data-variant="quiet" data-collection-cancel>取消</button>
     </div>
   </form>
 </div>
@@ -44,5 +45,5 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </script>
 <style>
   .collection-edit:not([hidden]) { display:grid; gap:.65rem; }
-  .collection-edit label { display:grid; gap:.3rem; }
+  .collection-menu {position:relative;} .collection-menu .ann-menu {right:0;top:100%;} .collection-edit label { display:grid; gap:.3rem; }
 </style>

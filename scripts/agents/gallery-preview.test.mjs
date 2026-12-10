@@ -93,7 +93,7 @@ try {
   // 管理页面的功能选择与具体对象保持独立。
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:844});
-    for(const [path,active] of [['',null],['library/','作品库'],['collections/','清单'],['collections/example/','清单'],['maintenance/','维护'],['work/?id=demo-02',null]]){
+    for(const [path,active] of [['',null],['library/','作品库'],['collections/','清单'],['collections/item/?id=demo-collection','清单'],['maintenance/','维护'],['work/?id=demo-02',null]]){
       await page.goto(base+'admin/gallery/'+path);
       const nav=page.getByRole('navigation',{name:'栏目导航'});
       assert.deepEqual(await nav.getByRole('link').allTextContents(),['作品库','清单','维护']);
@@ -106,7 +106,8 @@ try {
         assert.equal(await page.locator('#gallery-object-crumb').isVisible(),width>700);
         assert.equal(await page.locator('[data-source-nav]').isVisible(),false);
       }
-      const expectedTitle=path==='library/'?'作品库':path==='collections/'?'清单':path==='collections/example/'?'阅读清单示例':path==='maintenance/'?'维护':path.startsWith('work/')?'科学革命的结构':'陈列室';
+      if(path.startsWith('collections/item/'))await page.waitForFunction(()=>document.querySelector('main h1')?.textContent==='阅读清单示例');
+      const expectedTitle=path==='library/'?'作品库':path==='collections/'?'清单':path==='collections/item/?id=demo-collection'?'阅读清单示例':path==='maintenance/'?'维护':path.startsWith('work/')?'科学革命的结构':'陈列室';
       assert.equal(await page.locator('main .page-heading h1:visible').textContent(),expectedTitle);
     }
   }
@@ -162,12 +163,32 @@ try {
   await page.goto(base+'public/gallery/');
   await page.waitForFunction(()=>document.querySelector('[data-count]').textContent.includes('部作品'));
   assert.equal(await item.count(),0);
+  await page.goto(base+'admin/gallery/collections/');
+  await page.locator('[data-collection-edit]').click();
+  await page.locator('input[name="name"]').fill('回归清单');
+  await page.locator('textarea[name="content"]').fill('## 示例\n\n**{{work:demo-02}}** 与 `{{work:demo-03}}`\n\n| A | B |\n|---|---|\n| 1 | 2 |');
+  await page.locator('[data-collection-form] button[type=submit]').click();
+  await page.locator('[data-collection-content] strong a').waitFor();
+  assert.equal(await page.locator('[data-collection-content] strong a').textContent(),'科学革命的结构');
+  assert.equal(await page.locator('[data-collection-content] code').textContent(),'{{work:demo-03}}');
+  assert.equal(await page.locator('[data-collection-content] table').count(),1);
+  await page.locator('[data-collection-edit]').click();
+  await page.locator('input[name="name"]').fill('回归清单已修改');
+  await page.locator('[data-collection-form] button[type=submit]').click();
+  await page.waitForFunction(()=>document.querySelector('main h1')?.textContent==='回归清单已修改');
+  await page.locator('[data-collection-menu] summary').click();
+  await page.locator('[data-collection-archive]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-collection-archive]')?.textContent==='恢复清单');
+  await page.locator('[data-collection-menu] summary').click();
+  await page.locator('[data-collection-archive]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-collection-archive]')?.textContent==='归档清单');
   // 维护预览：整份审核、导入、错误回传、失败后的安全重试。
   await page.goto(base+'admin/gallery/maintenance/');
   await page.locator('[data-example="success"]').click();
   const sample=await page.locator('[data-plan]').inputValue();
   await page.locator('[data-preview]').click();
   await page.locator('[data-review]').waitFor();
+  await page.locator('[data-difference] .maintenance-markdown strong').first().waitFor();
   assert.match(await page.locator('[data-summary]').textContent(),/新增 1 项 · 修改 5 项 · 删除 2 项/);
   assert.equal(await page.locator('[data-difference] .maintenance-group').count(),6);
   assert.equal(await page.locator('[data-difference] .maintenance-operation[data-operation="delete"]').count(),2);

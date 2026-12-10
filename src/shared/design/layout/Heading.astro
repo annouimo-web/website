@@ -4,7 +4,7 @@ const { title, titleId } = Astro.props;
 ---
 <header class="page-heading">
   {Astro.slots.has('meta') && <div class="heading-meta meta"><slot name="meta" /></div>}
-  <h1 id={titleId}>{title}</h1>
+  {Astro.slots.has('title-actions') ? <div class="heading-title-row"><h1 id={titleId}>{title}</h1><div class="heading-title-actions"><slot name="title-actions" /></div></div> : <h1 id={titleId}>{title}</h1>}
   {Astro.slots.has('description') && <div class="heading-description"><slot name="description" /></div>}
   {Astro.slots.has('actions') && <div class="heading-actions"><slot name="actions" /></div>}
 </header>
@@ -13,5 +13,7 @@ const { title, titleId } = Astro.props;
   .page-heading h1 { margin-block: 0; overflow-wrap: anywhere; }
   .heading-meta { margin-block-end: var(--ann-space-heading); display: flex; flex-wrap: wrap; align-items: baseline; gap: .45em; }
   .heading-description { margin-block-start: var(--ann-space-heading); color: var(--ann-muted); }
+  .heading-title-row {display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;}
+  .heading-title-actions {display:flex;align-items:center;gap:.25rem;}
   .heading-actions { margin-block-start: var(--ann-space-content); }
 </style>
