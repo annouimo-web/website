@@ -190,8 +190,14 @@ try {
     await button('设置').click();
     const archived=page.getByRole('checkbox',{name:'显示已归档仓库'});
     await archived.waitFor();
+    assert.equal(await archived.evaluate(el=>getComputedStyle(el).borderRadius),'4px');
+    assert.equal(await archived.evaluate(el=>el.classList.contains('ann-switch-input')),false);
     assert.equal(await button('隐藏 legacy').count(),0);
     await archived.check();await button('隐藏 legacy').waitFor();
+    const columns=()=>page.locator('[data-repo-list]').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    assert.equal(await columns(),2);
+    await page.setViewportSize({width:390,height:844});assert.equal(await columns(),1);
+    await page.setViewportSize({width:1440,height:900});
     await archived.uncheck();await button('隐藏 legacy').waitFor({state:'detached'});
     await page.getByLabel('关注所有者').fill('annouimo-web');
     await button('添加').click();
@@ -388,6 +394,7 @@ try {
     await page.goto(appUrl+'?branch=dev');
     await button('更多操作').click();await button('设置').click();
     const tokenField=page.getByLabel('GitHub Token',{exact:true});
+    await tokenField.waitFor({state:'hidden'});await button('配置 Token').click();
     await tokenField.fill('fixture_invalid');await button('验证并启用').click();
     await waitText('[data-panel-body]','Token 无效');
     assert.equal(await page.evaluate(()=>localStorage.getItem('annouimo.reader.github-token.v1')),null);
@@ -397,7 +404,8 @@ try {
     assert.ok(!(await page.evaluate(()=>localStorage.getItem('annouimo.reader.preferences.v1'))).includes('fixture_token'));
     await page.reload();await button('更多操作').click();await button('设置').click();
     await waitText('[data-panel-body]','Token 认证');
-    assert.equal(await tokenField.inputValue(),'');
+    await tokenField.waitFor({state:'hidden'});await button('更换 Token').click();
+    assert.equal(await tokenField.inputValue(),'');await button('更换 Token').click();
     await button('刷新额度').click();await waitText('[data-reader-quota]','5,000');
     // 写入已有缓存结构的两条记录，验证真正的 IndexedDB 年龄清理。
     await page.evaluate(async()=>{
@@ -408,7 +416,8 @@ try {
         tx.oncomplete=ok;tx.onerror=()=>fail(tx.error);
       });db.close();
     });
-    await page.getByLabel('缓存未使用时间').selectOption('7');
+    await page.getByRole('combobox',{name:/缓存未使用时间/}).click();
+    await page.getByRole('option',{name:'7 天未使用'}).click();
     await waitText('[data-cache-old]','1 KiB');await button('清理旧缓存').click();
     await waitText('[data-cache-old]','0 KiB');
     const cached=await page.evaluate(async()=>{

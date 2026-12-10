@@ -29,8 +29,7 @@
 .reader dialog [data-panel-body],.reader dialog form{display:flex;align-items:start;flex-wrap:wrap;gap:8px}
 .reader dialog [data-panel-body]>p,.reader dialog fieldset,.reader dialog form,.reader-results{flex-basis:100%}
 .reader dialog label{display:inline-flex;align-items:center;gap:6px;padding:4px;color:inherit}
-.reader dialog input{font:inherit;color:inherit;background:inherit;border:1px solid var(--ann-border);min-width:0;max-width:58vw}
-.reader dialog input[type=checkbox]{order:-1}
+ .reader dialog input:not([type=checkbox]):not([type=radio]){min-width:0;max-width:58vw}
 .reader-results{display:grid;gap:4px;min-width:0}
 .reader-results button{text-align:start;overflow-wrap:anywhere}
 
@@ -78,23 +77,23 @@
 .reader dialog[data-panel]{padding:0;max-height:calc(100dvh - 24px);overflow:auto}
 .reader dialog[data-panel] .ann-dialog-head{position:sticky;top:0;background:var(--ann-paper);z-index:2;margin:0}
 .reader dialog[data-panel] [data-panel-body]{display:block;padding:12px 16px 16px}
-.reader-settings-section+.reader-settings-section{border-top:1px solid var(--ann-border);margin-top:16px;padding-top:12px}
-.reader-settings-section h3{font-size:13px;margin:0 0 8px}
-.reader-settings-section .ann-setting-row{min-height:36px}
+.reader-settings-section+.reader-settings-section{border-top:1px solid var(--ann-border);margin-top:12px;padding-top:10px}
+.reader-settings-section h3{font-size:13px;margin:0 0 4px}
+.reader-settings-section .ann-setting-row{min-height:var(--ann-control-height);padding-block:0}
 .reader-settings-section .ann-setting-row>span:first-child{overflow-wrap:anywhere}
-.reader-settings-section form{display:flex;flex-wrap:nowrap;align-items:center;margin:6px 0}
+.reader-settings-section form{display:flex;flex-wrap:nowrap;align-items:center;margin:4px 0}
 .reader-settings-section form input{flex:1;max-width:none;min-width:0}
-.reader-settings-section .reader-repo-list{max-height:36dvh;overflow:auto}
+.reader-settings-section .reader-setting-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));column-gap:20px;row-gap:0}
+.reader-setting-list:empty{display:none}
 .reader-settings-section .reader-setting-hidden{color:var(--ann-muted)}
+.reader-settings-section .reader-archive-option{padding:4px 0;min-height:var(--ann-control-height);gap:8px}
 .reader-settings-feedback:empty{display:none}
-.reader-settings-feedback{font-size:12px;color:var(--ann-muted);margin-top:8px!important}
-
-.reader dialog input.ann-switch-input[type=checkbox]{order:0;background:var(--ann-border);border:0}
-.reader dialog input.ann-switch-input[type=checkbox]:checked{background:var(--ann-accent)}
-
+.reader-settings-feedback{font-size:12px;color:var(--ann-muted);margin-top:4px!important}
 .reader-settings-section .meta{font-size:12px;color:var(--ann-muted);line-height:1.5}
-.reader-settings-section select{font:inherit;color:inherit;background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);min-width:0;padding:4px}
-.reader-settings-section .reader-cache-progress{display:block;width:100%;height:6px;accent-color:var(--ann-accent);margin:0 0 8px}
-.reader-cache-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-top:8px}
+.reader-settings-section .reader-setting-progress{display:block;width:100%;height:5px;accent-color:var(--ann-accent);margin:0 0 6px}
+.reader-quota-row{font-variant-numeric:tabular-nums}
+.reader-cache-age{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reader-cache-age .ann-select-compact{width:auto;flex:0 1 auto}
+.reader-cache-age [data-cache-old]{flex:1 0 auto}
+.reader-cache-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-top:4px}
 .reader-settings-section a{color:var(--ann-accent)}
-@media(max-width:440px){.reader-settings-section .ann-setting-row:has(select){flex-wrap:wrap}.reader-settings-section .ann-setting-row:has(select)>span:first-child{flex-basis:100%}}
