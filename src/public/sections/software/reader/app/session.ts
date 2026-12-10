@@ -44,8 +44,6 @@ export class ReadingSession {
   wrap = true;
   anchor?: string;
   busy = false;
-  // 只记住主动读取的状态；不同仓库各自独立，不写入持久化设置。
-  readonly repositoryStatus=new Map<string,{state:'active'|'success'|'failure'|'neutral'|'unavailable';checkedAt:number;summary:string}>();
   private readonly remembered = new Map<string, Position>();
 
   constructor(readonly core: Reader, readonly notice: (message:string)=>void) {

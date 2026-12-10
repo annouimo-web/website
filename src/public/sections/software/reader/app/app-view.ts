@@ -57,10 +57,6 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   const copy=$<HTMLButtonElement>('[data-copy-link]');
   link.hidden=copy.hidden=!snapshot;copy.disabled=busy;
   const status=$<HTMLButtonElement>('[data-repository-status]');status.hidden=!snapshot;status.disabled=busy;
-  const lastStatus=s.repositoryStatus.get(repo);
-  status.dataset.state=lastStatus?.state??'unknown';
-  status.title=lastStatus?'工程状态 · '+lastStatus.summary+'（'+new Date(lastStatus.checkedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' 获取）':'工程状态（尚未获取）';
-  status.setAttribute('aria-description',status.title);
   const semantic=$<HTMLButtonElement>('[data-semantic-toggle]');
   semantic.hidden=!s.semantics;semantic.disabled=busy;
   semantic.setAttribute('aria-pressed',String(s.semanticEnabled));

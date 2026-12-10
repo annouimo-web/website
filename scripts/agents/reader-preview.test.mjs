@@ -264,7 +264,8 @@ try {
     assert.equal(await page.getByRole('link',{name:'GitHub issue',exact:true}).getAttribute('href'),'https://github.com/annouimo-web/website/issues/1');
     const beforeStatus=(await preferences()).lastReading;
     assert.equal(requests.filter(p=>p.endsWith('/actions/runs')||p.endsWith('/pages')).length,0);
-    assert.equal(await button('工程状态').getAttribute('data-state'),'unknown');
+    const statusIcon=await button('工程状态').evaluate(el=>({html:el.innerHTML,title:el.title,color:getComputedStyle(el).color}));
+    assert.equal(await button('工程状态').getAttribute('data-state'),null);
     await button('更多操作').click();
     assert.equal(await page.locator('[data-more-actions] [data-repository-status]').count(),0);
     assert.equal(await page.locator('[data-more-actions]').getByText('刷新分支列表').count(),0);
@@ -281,7 +282,8 @@ try {
     assert.equal(await history.locator('.reader-status-history').isVisible(),true);
     assert.equal(await page.getByRole('link',{name:'Website check · main · 成功 · 运行详情',exact:true}).getAttribute('href'),'https://github.com/annouimo-web/website/actions/runs/123');
     assert.equal(await page.getByRole('link',{name:'打开网站 ↗',exact:true}).getAttribute('href'),'https://annouimo-web.github.io/website/');
-    assert.equal(await button('工程状态').getAttribute('data-state'),'active');
+    assert.equal(await button('工程状态').getAttribute('data-state'),null);
+    assert.deepEqual(await button('工程状态').evaluate(el=>({html:el.innerHTML,title:el.title,color:getComputedStyle(el).color})),statusIcon);
     await page.setViewportSize({width:390,height:844});
     assert.ok(await page.locator('[data-panel]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.setViewportSize({width:1440,height:900});

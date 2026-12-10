@@ -7,7 +7,6 @@ const labels:Record<string,string>={success:'成功',failure:'失败',cancelled:
 type Run=Awaited<ReturnType<ReadingSession['core']['repositoryActions']>>[number]&{workflow_id?:number};
 const stateOf=(run:Run)=>run.conclusion||run.status;
 const running=(run:Run)=>run.status!=='completed';
-const failed=(run:Run)=>['failure','timed_out','action_required'].includes(stateOf(run));
 function shortDate(value:string){
   const date=new Date(value);if(!Number.isFinite(date.getTime()))return '';
   const now=new Date();
@@ -43,9 +42,6 @@ export function mountRepositoryStatus(body:HTMLElement,s:ReadingSession,visible:
   const stop=()=>{if(timer!==undefined)clearTimeout(timer);timer=undefined;};
   const dialog=body.closest('dialog');
   dialog?.addEventListener('close',stop,{once:true});
-  function updateIndicator(state:'active'|'success'|'failure'|'neutral'|'unavailable',summary:string){
-    s.repositoryStatus.set(repo,{state,summary,checkedAt:Date.now()});render();
-  }
   function runRow(run:Run,latest:boolean){
     const row=el('div',undefined,latest?'reader-status-run reader-status-latest':'reader-status-run reader-status-older');
     const info=el('div');
@@ -62,11 +58,10 @@ export function mountRepositoryStatus(body:HTMLElement,s:ReadingSession,visible:
   function draw(data:Run[]){
     const expanded=new Set([...runs.querySelectorAll<HTMLDetailsElement>('details[open]')].map(d=>d.dataset.workflow));
     runs.replaceChildren();
-    if(!data.length){runs.append(el('p','暂无工作流记录。','meta'));updateIndicator('neutral','暂无运行记录');return;}
-    const groups=groupRuns(data),latest:Run[]=[];
-    const activeCount=data.filter(running).length;
+    if(!data.length){runs.append(el('p','暂无工作流记录。','meta'));return;}
+    const groups=groupRuns(data);
     for(const [key,group] of groups){
-      const block=el('div',undefined,'reader-status-workflow');latest.push(group[0]);
+      const block=el('div',undefined,'reader-status-workflow');
       block.append(runRow(group[0],true));
       if(group.length>1){
         const details=document.createElement('details');details.dataset.workflow=key;details.open=expanded.has(key);
@@ -76,9 +71,6 @@ export function mountRepositoryStatus(body:HTMLElement,s:ReadingSession,visible:
       }
       runs.append(block);
     }
-    const failures=latest.filter(failed).length;
-    updateIndicator(activeCount?'active':failures?'failure':latest.every(r=>stateOf(r)==='success')?'success':'neutral',
-      [activeCount?activeCount+' 项未完成':'',failures?failures+' 个工作流最新运行失败':'',!activeCount&&!failures?'最近工作流状态已读取':''].filter(Boolean).join(' · '));
   }
   function schedule(){
     stop();
@@ -99,7 +91,6 @@ export function mountRepositoryStatus(body:HTMLElement,s:ReadingSession,visible:
       }catch(error){if(active()){
         polling=false;note.textContent='状态读取失败 · '+errorMessage(error);
         if(!runs.children.length)runs.textContent='暂时无法读取运行记录。';
-        updateIndicator('unavailable','状态读取失败');
       }}
       if(!active()||!includePages)return;
       try{

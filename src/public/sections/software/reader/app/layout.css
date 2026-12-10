@@ -114,13 +114,6 @@
 .reader-source-modes button[aria-pressed=true]{background:var(--ann-hover);color:var(--ann-accent);border-color:var(--ann-control-border);}
 .reader-source-modes button[aria-pressed=false]{border-color:transparent;}
 
-.reader-status-trigger{position:relative;}
-.reader-status-dot{position:absolute;inset-block-start:3px;inset-inline-end:3px;width:7px;height:7px;border-radius:50%;background:currentColor;display:none;}
-.reader-status-trigger[data-state=active]{color:var(--reader-modified);}
-.reader-status-trigger[data-state=success]{color:var(--reader-added);}
-.reader-status-trigger[data-state=failure]{color:var(--reader-deleted);}
-.reader-status-trigger[data-state=unavailable]{color:var(--ann-muted);}
-.reader-status-trigger:is([data-state=active],[data-state=success],[data-state=failure],[data-state=unavailable]) .reader-status-dot{display:block;}
 .reader-status-view{display:grid;gap:1.4rem;}
 .reader-status-head,.reader-status-section-head,.reader-status-run{display:flex;align-items:center;gap:8px;}
 .reader-status-head,.reader-status-section-head{justify-content:space-between;}
