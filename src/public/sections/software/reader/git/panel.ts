@@ -1,130 +1,78 @@
 import type { Reader, Branch, Commit } from '@annouimo-web/reader';
 import type { AnnSelect } from '../../../../../shared/design/controls/agents/select';
-import { changeCountsElement } from '../navigation/navigation';
-import type { ChangeCounts } from './comparison';
 import { renderCommitGraph } from './graph';
 
-type Active = () => boolean;
-type State = {
-  repo:string; tracked:string; tip:string; current:string; branches:readonly Branch[];
-  historyHeads:readonly string[]; baseline?:string; comparison?:string;
-  compareKind:'baseline'|'temporary'; totals:ChangeCounts; busy:boolean;
-};
-type Host = {
-  state:()=>State;
-  run:(work:(active:Active)=>Promise<void>)=>Promise<void>;
-  track:(branch:string)=>void;
-  read:(sha:string)=>void;
-  setBaseline:(sha:string)=>void;
-  removeBaseline:()=>void;
-  compare:(sha:string|undefined,kind:'baseline'|'temporary')=>void;
-  check:()=>void;
-  refresh:()=>void;
-};
+type Active=()=>boolean;
+type State={repo:string;tracked:string;tip:string;current:string;branches:readonly Branch[];historyHeads:readonly string[];baseline?:string;busy:boolean};
+type Host={state:()=>State;run:(work:(active:Active)=>Promise<void>)=>Promise<void>;track:(branch:string)=>void;read:(sha:string)=>void;setBaseline:(sha:string)=>void;removeBaseline:()=>void;check:()=>void;refresh:()=>void};
 
-// 面板只负责选中提交、加载历史和显示操作状态；实际阅读版本由会话管理。
-// 选中提交不等于切换版本，切换仓库时清空旧历史。
 export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
-  const panel=$('[data-git-panel]'), toggle=$<HTMLButtonElement>('[data-git-toggle]');
-  const branch=$<AnnSelect>('#git-branch'), graph=$('[data-git-history]');
-  const commits=new Map<string,Commit>(), cursors=new Map<string,number|undefined>();
-  let repository='', selected='', signature='', lastReading='';
-  const short=(sha?:string)=>sha?.slice(0,7)||'—';
-  function reset(state:State){
-    if(repository!==state.repo||!state.current){
-      repository=state.repo;commits.clear();cursors.clear();selected=state.current;signature='';lastReading=state.current;
-      graph.replaceChildren();
-    }
-    if(!selected||selected===lastReading&&lastReading!==state.current)selected=state.current;
-    lastReading=state.current;
+  const panel=$<HTMLDialogElement>('[data-git-panel]'), graph=$('[data-git-history]');
+  const branch=$<AnnSelect>('#git-branch'), menu=$('[data-git-actions]'), menuButton=$<HTMLButtonElement>('[data-git-menu]');
+  const primary=$<HTMLButtonElement>('[data-git-primary]');
+  const commits=new Map<string,Commit>(),cursors=new Map<string,number|undefined>();
+  let repository='',signature='';
+  function reset(s:State){
+    if(repository!==s.repo||!s.current){repository=s.repo;commits.clear();cursors.clear();signature='';graph.replaceChildren();}
   }
-  function starts(state:State){return [...state.historyHeads];}
-  function sources(state:State){
-    const result=starts(state);
-    if(state.current&&!result.includes(state.current)&&(cursors.has(state.current)||!commits.has(state.current)))result.push(state.current);
-    return result;
-  }
-  function setOpen(open:boolean){
-    panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
-  }
+  function sources(s:State){return [...new Set([...s.historyHeads,s.current,s.baseline].filter((sha):sha is string=>!!sha))];}
+  function close(){if(!panel.open)return false;panel.close();return true;}
+  function read(sha:string){if(host.state().busy)return;close();host.read(sha);}
+  function hideMenu(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');}
   function sync(){
-    const state=host.state();reset(state);
-    if(!state.current)setOpen(false);
-    toggle.disabled=!state.current||(state.busy&&panel.hidden);
-    $('[data-git-tracked]').textContent=state.tracked;
-    const choices=state.branches.map(item=>({value:item.name,label:item.name}));
-    if(state.tracked&&!choices.some(item=>item.value===state.tracked))choices.unshift({value:state.tracked,label:state.tracked+'（已移除）'});
+    const s=host.state();reset(s);
+    if(!s.current)close();
+    const choices=s.branches.map(item=>({value:item.name,label:item.name}));
+    if(s.tracked&&!choices.some(item=>item.value===s.tracked))choices.unshift({value:s.tracked,label:s.tracked+'（已移除）'});
     if(typeof branch.setOptions==='function'){
       const value=JSON.stringify(choices);
-      if(branch.dataset.signature!==value){branch.setOptions(choices,state.tracked);branch.dataset.signature=value;}
-      else if(branch.value!==state.tracked)branch.value=state.tracked;
-      branch.querySelector<HTMLButtonElement>('.ann-select-trigger')!.disabled=state.busy||!choices.length;
+      if(branch.dataset.signature!==value){branch.setOptions(choices,s.tracked);branch.dataset.signature=value;}
+      else if(branch.value!==s.tracked)branch.value=s.tracked;
+      branch.querySelector<HTMLButtonElement>('.ann-select-trigger')!.disabled=s.busy||!choices.length;
     }
-    const disable=(selector:string,disabled:boolean)=>{$<HTMLButtonElement>(selector).disabled=state.busy||disabled;};
-    disable('[data-git-tip]',!state.tip||state.tip===state.current);
-    disable('[data-git-check]',!state.tracked||!state.current);
-    disable('[data-git-refresh]',!state.repo||!state.current);
-    disable('[data-git-read]',!selected||selected===state.current);
-    disable('[data-git-baseline]',!selected||selected===state.baseline);
-    disable('[data-git-temp]',!selected||selected===state.current);
-    disable('[data-git-compare]',!state.baseline&&!state.comparison);
-    disable('[data-git-remove-base]',!state.baseline);
-    const more=$<HTMLButtonElement>('[data-git-more]');
-    more.hidden=!sources(state).some(start=>cursors.get(start)!>0);
-    more.disabled=state.busy;
-    $('[data-git-history-status]').textContent=state.busy?'正在读取…':commits.size+' 个已加载提交';
-    $('[data-git-selected]').textContent=short(selected);
-    $('[data-git-base-label]').textContent=short(state.baseline);
-    $('[data-git-reading-label]').textContent=short(state.current);
-    $('[data-git-compare]').textContent=state.comparison?'退出比较':'比较基准与当前';
-    $('[data-git-compare-label]').textContent=state.comparison?(state.compareKind==='temporary'?'临时比较 · ':'比较 · ')+short(state.comparison)+' → '+short(state.current):'未进入比较';
-    const summary=$('[data-git-summary]');
-    summary.hidden=!state.comparison;summary.replaceChildren(changeCountsElement(state.totals));
-    if(panel.hidden)return;
-    const next=JSON.stringify([[...commits.keys()],state.branches,selected,state.current,state.baseline]);
+    const disable=(selector:string,disabled=false)=>{$<HTMLButtonElement>(selector).disabled=s.busy||!s.current||disabled;};
+    disable('[data-git-check]',!s.tracked);disable('[data-git-tip]',!s.tip||s.tip===s.current);
+    disable('[data-git-confirm]',s.baseline===s.current);disable('[data-git-refresh]');disable('[data-git-toggle]');
+    disable('[data-git-remove-base]',!s.baseline);disable('[data-git-menu]');
+    const action=s.tip&&s.tip!==s.current?'tip':s.current!==s.baseline?'confirm':'check';
+    primary.textContent=action==='tip'?'阅读最新版本':action==='confirm'?'确认当前版本':'获取更新';
+    primary.disabled=s.busy||!s.current;primary.onclick=()=>{if(action==='tip')read(s.tip);else if(action==='confirm')host.setBaseline(s.current);else host.check();};
+    $('[data-git-tracked]').textContent=s.tracked;
+    const more=$<HTMLButtonElement>('[data-git-more]');more.hidden=!sources(s).some(sha=>(cursors.get(sha)??0)>0);more.disabled=s.busy;
+    $('[data-git-history-status]').textContent=s.busy?'正在读取…':commits.size+' 个已加载提交';
+    if(!panel.open)return;
+    const next=JSON.stringify([[...commits.keys()],s.branches,s.current,s.baseline]);
     if(next===signature)return;
-    if(commits.size)renderCommitGraph(graph,[...commits.values()],state.branches,
-      {selected,reading:state.current,baseline:state.baseline},sha=>{selected=sha;sync();});
-    else graph.replaceChildren();
+    renderCommitGraph(graph,[...commits.values()],s.branches,{selected:s.current,reading:s.current,baseline:s.baseline},read,
+      sha=>{if(!host.state().busy){close();host.setBaseline(sha);}});
     signature=next;
   }
-  // 面板打开时才读取提交历史；每个起始提交独立记住下一页，按 SHA 去重。
-  // 当前阅读提交不在已加载历史中时，再单独补取；切换仓库后丢弃旧请求的结果。
+  // 历史只在弹窗打开时加载；每个起始提交独立分页，按 SHA 去重。
   async function load(active:Active,more=false){
-    const state=host.state();reset(state);
-    if(panel.hidden||!state.current)return;
-    const fixed=state.repo;
-    const loadStart=async(start:string)=>{
-      const page=cursors.has(start)?(more?cursors.get(start):undefined):1;
-      if(!page||!active()||host.state().repo!==fixed)return;
-      const result=await core.listCommits(fixed,start,page);
-      if(!active()||host.state().repo!==fixed)return;
+    const s=host.state();reset(s);if(!panel.open||!s.current)return;
+    for(const start of sources(s)){
+      const page=cursors.has(start)?(more?cursors.get(start):undefined):commits.has(start)&&!s.historyHeads.includes(start)?undefined:1;
+      if(!page||!active()||host.state().repo!==s.repo)continue;
+      const result=await core.listCommits(s.repo,start,page);
+      if(!active()||host.state().repo!==s.repo)return;
       for(const commit of result.commits)commits.set(commit.sha,commit);
       cursors.set(start,result.next);
-    };
-    const primary=starts(state);
-    for(const start of primary)await loadStart(start);
-    if(active()&&!primary.includes(state.current)&&(cursors.has(state.current)||!commits.has(state.current)))await loadStart(state.current);
+    }
   }
-  toggle.onclick=()=>{
-    if(!panel.hidden){setOpen(false);sync();return;}
-    setOpen(true);sync();void host.run(active=>load(active));
-  };
-  $('[data-git-close]').onclick=()=>{setOpen(false);sync();toggle.focus({preventScroll:true});};
+  menuButton.onclick=()=>{menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));};
+  menu.addEventListener('click',hideMenu);
+  document.addEventListener('pointerdown',e=>{if(e.target instanceof Node&&!menu.parentElement?.contains(e.target))hideMenu();});
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();hideMenu();menuButton.focus();}});
+  $('[data-git-toggle]').onclick=()=>{if(!panel.open){panel.showModal();sync();void host.run(active=>load(active));}};
+  $('[data-git-close]').onclick=close;
   branch.addEventListener('change',()=>host.track(branch.value));
-  $('[data-git-tip]').onclick=()=>{const tip=host.state().tip;if(tip){selected=tip;host.read(tip);}};
+  $('[data-git-tip]').onclick=()=>read(host.state().tip);
   $('[data-git-check]').onclick=host.check;
+  $('[data-git-confirm]').onclick=()=>host.setBaseline(host.state().current);
   $('[data-git-refresh]').onclick=host.refresh;
   $('[data-git-more]').onclick=()=>void host.run(active=>load(active,true));
-  $('[data-git-read]').onclick=()=>host.read(selected);
-  $('[data-git-baseline]').onclick=()=>host.setBaseline(selected);
-  $('[data-git-temp]').onclick=()=>host.compare(selected,'temporary');
-  $('[data-git-compare]').onclick=()=>{const state=host.state();host.compare(state.comparison?undefined:state.baseline,'baseline');};
-  $('[data-git-remove-base]').onclick=host.removeBaseline;
-  $<HTMLFormElement>('[data-git-sha-form]').onsubmit=event=>{
-    event.preventDefault();const sha=$<HTMLInputElement>('[data-git-sha]').value.trim().toLowerCase();
-    if(/^[0-9a-f]{40}$/.test(sha)&&!host.state().busy)host.read(sha);
-  };
-  return {sync,load,close:()=>{if(panel.hidden)return false;setOpen(false);sync();return true;}};
+  $('[data-git-remove-base]').onclick=()=>{close();host.removeBaseline();};
+  $<HTMLFormElement>('[data-git-sha-form]').onsubmit=e=>{e.preventDefault();const sha=$<HTMLInputElement>('[data-git-sha]').value.trim().toLowerCase();if(/^[0-9a-f]{40}$/.test(sha))read(sha);};
+  return {sync,load,close};
 }

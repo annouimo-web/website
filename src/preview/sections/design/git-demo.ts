@@ -1,6 +1,6 @@
 import type { Snapshot, TreeEntry } from '@annouimo-web/reader';
 import { makeTree, findPath, type Node } from '../../../public/sections/software/reader/navigation/model';
-import { mountNavigation, changeCountsElement } from '../../../public/sections/software/reader/navigation/navigation';
+import { mountNavigation } from '../../../public/sections/software/reader/navigation/navigation';
 import { comparisonView } from '../../../public/sections/software/reader/git/comparison';
 import { renderCommitGraph } from '../../../public/sections/software/reader/git/graph';
 import { FileView } from '../../../public/sections/software/reader/reading/file-view';
@@ -52,11 +52,11 @@ function snapshot(id:string): Snapshot {
 // 复用真实 Reader 的目录、文件阅读和提交图，只用模拟会话替代仓库与版本操作。
 export function mountGitDemo(root:HTMLElement){
   const $=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
-  const stage=$('[data-stage]'), panel=$('[data-git-panel]'), reading=$('[data-reading]'), file=$('[data-file]');
+  const stage=$('[data-stage]'), panel=$<HTMLDialogElement>('[data-git-panel]'), reading=$('[data-reading]'), file=$('[data-file]');
   const branch=$<AnnSelect>('#demo-branch');
   let tracked='dev', selected=refs.dev, current=refs.dev;
   const baselines:Record<string,string>={dev:'d400001',main:'m100001','feature/diagnostics':'d400001'};
-  let comparison:string|undefined, compareKind:'baseline'|'temporary'='baseline';
+  let comparison:string|undefined=baselines.dev;
   let path='src/index.ts', roots:Node[]=[], chosen:Node[]=[], source=false, full=false, wrap=true, showDiff=true;
   let displayed='', graphSignature='', lastStageWidth=-1;
   const view=new FileView(file, target=>selectPath(target));
@@ -65,7 +65,7 @@ export function mountGitDemo(root:HTMLElement){
     if(!findPath(roots,target?repo+'/'+target:repo).length)return false;
     path=target;source=false;showDiff=true;full=false;render();return true;
   }
-  function setPanel(open:boolean){panel.hidden=!open;$('[data-git-toggle]').setAttribute('aria-expanded',String(open));}
+  function setPanel(open:boolean){if(open&&!panel.open)panel.showModal();else if(!open&&panel.open)panel.close();}
   function graph(){
     const signature=JSON.stringify([selected,current,tracked,baselines[tracked]]);
     if(signature===graphSignature)return;
@@ -73,28 +73,19 @@ export function mountGitDemo(root:HTMLElement){
       commits.map(c=>({sha:c.id,message:c.message,parents:c.parents,date:'2026-12-09T'+c.time+':00+08:00'})),
       Object.entries(refs).map(([name,commit])=>({name,commit})),
       {selected,reading:current,baseline:baselines[tracked]},
-      sha=>{selected=sha;renderPanel();graph();});
+      sha=>{read(sha);setPanel(false);},sha=>{baselines[tracked]=sha;comparison=sha;render();setPanel(false);});
     graphSignature=signature;
   }
   function renderPanel(){
-    $('[data-git-selected]').textContent=selected;
-    $('[data-git-base-label]').textContent=baselines[tracked];
-    $('[data-git-reading-label]').textContent=current;
-    $('[data-git-compare-label]').textContent=comparison?(compareKind==='temporary'?'临时比较 · ':'基准比较 · ')+comparison+' → '+current:'未进入比较';
     $('[data-git-tracked]').textContent=tracked;
-    const sha=$('[data-reading-sha]');sha.hidden=current===refs[tracked];sha.textContent=current;
-    sha.title='正在阅读的固定提交';
-    $<HTMLButtonElement>('[data-git-read]').disabled=selected===current;
-    $<HTMLButtonElement>('[data-git-baseline]').disabled=selected===baselines[tracked];
-    $<HTMLButtonElement>('[data-git-temp]').disabled=selected===current;
-    $('[data-git-compare]').textContent=comparison?'退出比较':'比较基准与当前';
+    const primary=$<HTMLButtonElement>('[data-git-primary]');
+    primary.textContent=current!==refs[tracked]?'阅读最新版本':current!==baselines[tracked]?'确认当前版本':'获取更新';
+    primary.onclick=()=>{if(current!==refs[tracked])read(refs[tracked]);else if(current!==baselines[tracked]){baselines[tracked]=current;comparison=current;render();}else $('[data-notice]').textContent='当前已是最新版本';};
   }
   function render(){
     lastStageWidth=stage.clientWidth;
     const currentSnapshot=snapshot(current), before=comparison?snapshot(comparison):undefined;
-    const {changes,marks,totals,entries}=comparisonView(currentSnapshot,before);
-    const summary=$('[data-git-summary]');
-    summary.hidden=!before;summary.replaceChildren(changeCountsElement(totals));
+    const {changes,marks,entries}=comparisonView(currentSnapshot,before);
     roots=makeTree(repo,{...currentSnapshot,entries});
     while(!(chosen=findPath(roots,path?repo+'/'+path:repo)).length&&path)path=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
     const node=chosen.at(-1), isFile=node?.kind==='file';
@@ -118,29 +109,26 @@ export function mountGitDemo(root:HTMLElement){
       if(key!==displayed){displayed=key;void view.show(currentSnapshot,path,source,useDiff?{baseline:before!,change:difference!}:undefined);}
     }else if(displayed){displayed='';view.clear();}
     navigation({path:chosen,reading:isFile,full,version:current+':'+(comparison??''),animate:false,marks:before?marks:undefined});
-    const crumb=$('[data-breadcrumb]');crumb.replaceChildren();
-    for(const n of chosen.filter(n=>n.kind!=='org')){const b=document.createElement('button');b.type='button';b.textContent=n.name;b.onclick=()=>selectPath(n.path??'');crumb.append(b);}
-    $('[data-status]').textContent=repo+' · '+tracked+' · '+current;
-    $('[data-notice]').textContent=comparison?'比较 '+comparison+' → '+current+' · '+changes.filter(c=>c.before?.type!=='tree'&&c.after?.type!=='tree').length+' 个文件':'模拟提交与内容，不访问 GitHub API';
-    $('[data-demo-exit]').hidden=!comparison;
     renderPanel();graph();
   }
   function read(id:string){current=id;source=false;showDiff=true;render();}
-  $('[data-git-read]').onclick=()=>read(selected);
-  $('[data-git-tip]').onclick=()=>{selected=refs[tracked];read(selected);};
-  $('[data-git-baseline]').onclick=()=>{baselines[tracked]=selected;renderPanel();graph();};
-  $('[data-git-temp]').onclick=()=>{comparison=selected;compareKind='temporary';showDiff=true;render();};
-  $('[data-git-compare]').onclick=()=>{comparison=comparison?undefined:baselines[tracked];compareKind='baseline';showDiff=true;render();};
-  $('[data-demo-exit]').onclick=()=>{comparison=undefined;render();};
-  branch.addEventListener('change',()=>{if(!Object.hasOwn(refs,branch.value))return;tracked=branch.value;renderPanel();graph();});
-  $('[data-git-toggle]').onclick=()=>setPanel(panel.hidden);
+  $('[data-git-tip]').onclick=()=>read(refs[tracked]);
+  $('[data-git-confirm]').onclick=()=>{baselines[tracked]=current;comparison=current;render();};
+  $('[data-git-check]').onclick=()=>{$('[data-notice]').textContent='已获取模拟更新';};
+  $('[data-git-refresh]').onclick=()=>render();
+  $('[data-git-remove-base]').onclick=()=>{delete baselines[tracked];comparison=undefined;render();};
+  branch.addEventListener('change',()=>{if(!Object.hasOwn(refs,branch.value))return;tracked=branch.value;comparison=baselines[tracked];render();});
+  const menu=$('[data-git-actions]');
+  $('[data-git-menu]').onclick=()=>{menu.hidden=!menu.hidden;};
+  menu.addEventListener('click',()=>{menu.hidden=true;});
+  $('[data-git-toggle]').onclick=()=>setPanel(true);
   $('[data-git-close]').onclick=()=>setPanel(false);
   $('[data-close]').onclick=()=>selectPath(path.includes('/')?path.slice(0,path.lastIndexOf('/')):'');
   $('[data-diff]').onclick=()=>{showDiff=!showDiff;render();};
   $('[data-source]').onclick=()=>{source=!source;render();};
   $('[data-wrap]').onclick=()=>{wrap=!wrap;render();};
   $('[data-full]').onclick=()=>{full=!full;render();};
-  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)setPanel(false);});
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.open)setPanel(false);});
   new ResizeObserver(()=>{
     const width=stage.clientWidth;
     if(width===lastStageWidth)return;

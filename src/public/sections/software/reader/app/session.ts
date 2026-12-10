@@ -8,7 +8,7 @@ export type Active = () => boolean;
 
 // 会话只保存状态，不直接操作界面。追踪分支和实际阅读的提交彼此独立：
 // tip 是分支已知的最新提交，snapshot 是正在阅读的固定版本。
-// baseline 是本次比较的起点，可能不同于设置中保存的基准。
+// 基准只由用户主动确认推进；日常阅读自动显示相对于保存基准的变化。
 export class ReadingSession {
   readonly settings = loadPreferences();
   owner = '';
@@ -17,7 +17,6 @@ export class ReadingSession {
   tip = '';
   snapshot?: Snapshot;
   baseline?: Snapshot;
-  compareKind: 'baseline' | 'temporary' = 'baseline';
   repos: Repository[] = [];
   branches: Branch[] = [];
   roots: Node[] = [];

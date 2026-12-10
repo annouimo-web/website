@@ -66,13 +66,13 @@ name = "软件"
 ["src/public/sections/software/reader"]
 name = "仓库阅读器"
 method = "Reader Core + 浏览器界面"
-files."Reader.astro" = { name = "阅读器界面与顶栏", method = "公共 Topbar、Select" }
+files."Reader.astro" = { name = "阅读器界面与顶栏", method = "独立应用顶栏、公共 Select" }
 
 ["src/public/sections/software/reader/app"]
 name = "应用协调与布局"
 files."bootstrap.ts" = { name = "应用协调" }
 files."session.ts" = { name = "阅读会话与版本状态", method = "Reader Core 快照" }
-files."app-view.ts" = { name = "应用界面与操作菜单", method = "公共 Select；独立菜单与路径导航" }
+files."app-view.ts" = { name = "应用界面与操作菜单", method = "公共 Select 与应用操作" }
 files."layout.css" = { name = "阅读器布局与控件样式", method = "局部 CSS" }
 
 ["src/public/sections/software/reader/workspace"]
@@ -101,8 +101,8 @@ files."file-view.ts" = { name = "文件展示与资源读取", method = "固定�
 
 ["src/public/sections/software/reader/git"]
 name = "Git 历史与版本比较"
-files."GitPanel.astro" = { name = "Git 面板" }
-files."controller.ts" = { name = "Git 操作协调" }
+files."GitPanel.astro" = { name = "版本历史弹窗", method = "原生 dialog" }
+files."controller.ts" = { name = "版本操作与协作流程" }
 files."panel.ts" = { name = "提交历史界面", method = "Reader Core" }
 files."graph-layout.ts" = { name = "提交图布局", method = "独立计算" }
 files."graph.ts" = { name = "提交图绘制", method = "SVG" }

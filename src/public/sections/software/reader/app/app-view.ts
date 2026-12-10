@@ -1,5 +1,5 @@
 import type { ReadingSession } from './session';
-import { nodeName, type Node } from '../navigation/model';
+import { type Node } from '../navigation/model';
 import type { AnnSelect } from '../../../../../shared/design/controls/agents/select';
 import { FileView } from '../reading/file-view';
 import { fileKind, githubUrl } from '../reading/content';
@@ -19,14 +19,11 @@ type Actions = {
 export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Actions){
  const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
  const stage=$('[data-stage]'),reading=$('[data-reading]'),file=$('[data-file]');
- const repository=$<AnnSelect>('#reader-repository'),organization=$<AnnSelect>('#reader-org');
+ const repository=$<AnnSelect>('#reader-repository');
  const fileView=new FileView(file,actions.followPath);
  const navigation=mountNavigation(root,actions.select);
  let displayed='',lastWidth=0;
  const current=()=>s.current;
- function button(label:string,action:()=>void){
-  const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=action;return el;
- }
  function setChoices(key: string, control: AnnSelect, choices: {value: string; label: string}[], selected: string) {
   $('[data-' + key + ']').hidden = !choices.length;
   const signature = JSON.stringify(choices);
@@ -43,33 +40,14 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
  // 当前所有者和仓库始终显示，即使没有关注或已被筛选条件隐藏。
  // 复制阅读链接时，与 GitHub 链接指向同一固定版本和路径（包括已删除文件所在的旧版本），不带比较状态或追踪分支。
  function updateToolbar() {
-  const {path,settings,owner,repo,tracked,snapshot,baseline,busy}=s;
-  const crumb = $('[data-breadcrumb]');
-  crumb.replaceChildren();
-  for (const node of path.filter(node => node.kind !== 'org')) {
-   if (crumb.childElementCount) {
-    const separator = document.createElement('span');
-    separator.textContent = '›';
-    separator.setAttribute('aria-hidden', 'true');
-    crumb.append(separator);
-   }
-   const label=button(nodeName(node), () => actions.select(node));label.title=node.name;crumb.append(label);
-  }
-  crumb.scrollLeft = crumb.scrollWidth;
-  const owners=[...new Set([...settings.owners,...(owner?[owner]:[])])].map(value=>({value,label:value}));
-  if(!owner&&owners.length)owners.unshift({value:'',label:'选择所有者'});
-  setChoices('org',organization,owners,owner);
-  const repos=s.visibleRepos().map(item=>({value:item.fullName,label:item.fullName.split('/')[1]}));
-  if(repo&&!repos.some(item=>item.value===repo))repos.unshift({value:repo,label:repo.split('/')[1]});
+  const {settings,owner,repo,snapshot,busy}=s;
+  const repos=s.visibleRepos().map(item=>({value:item.fullName,label:item.fullName}));
+  if(repo&&!repos.some(item=>item.value===repo))repos.unshift({value:repo,label:repo});
   if(!repo)repos.unshift({value:'',label:'选择仓库'});
+  for(const value of settings.owners.filter(value=>value!==owner))repos.push({value:'owner:'+value,label:'切换到 '+value+'…'});
   repos.push({value:'__open__',label:'打开其他仓库…'});
   setChoices('repository',repository,repos,repo);
-  $('[data-context]').hidden=false;
-  const separators=root.querySelectorAll<HTMLElement>('.reader-context .reader-separator');
-  separators[0].hidden=!owners.length;separators[1].hidden=!snapshot;
   $('[data-branch]').hidden=!snapshot;
-  const sha=$('[data-reading-sha]');sha.hidden=!snapshot||snapshot.commit===s.tip;
-  sha.textContent=snapshot?.commit.slice(0,7)??'';sha.title='正在阅读的固定提交';
   const link = $<HTMLAnchorElement>('[data-github]');
   const copy=$<HTMLButtonElement>('[data-copy-link]');
   link.hidden=copy.hidden=!snapshot;copy.disabled=busy;
@@ -79,20 +57,12 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   const target=linkTarget();
   if(target)link.href=githubUrl(target.snapshot,target.path,target.tree);
   if(current()?.missing){link.hidden=true;copy.hidden=true;}
-  $('[data-status]').textContent = snapshot
-   ? repo + ' · ' + tracked + ' · ' + snapshot.commit.slice(0, 7)
-   : (owner || '尚未打开仓库');
-  for(const control of [organization,repository]){
-   const trigger=control.querySelector<HTMLButtonElement>('.ann-select-trigger');
-   if(trigger)trigger.disabled=busy||!control.querySelector('[role="option"]');
-  }
-  const exit=$<HTMLButtonElement>('[data-compare-exit]');
-  exit.hidden=!baseline;exit.disabled=busy;
+  const trigger=repository.querySelector<HTMLButtonElement>('.ann-select-trigger');
+  if(trigger)trigger.disabled=busy;
   const empty = $('[data-empty]');
   empty.hidden = !!snapshot;
   $('[data-empty-message]').textContent=busy?'正在载入公开仓库…':'打开 GitHub 公开仓库';
   $<HTMLButtonElement>('[data-empty-open]').disabled=busy;
-  crumb.hidden=!path.length;
  }
 
 
@@ -148,13 +118,13 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
     version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??'')+':'+s.navigationRevision,animate,marks:s.baseline?s.marks:undefined});
  }
  function render(animate:boolean){updateToolbar();drawFile();drawNav(animate);}
- function bind(commands:{settings:()=>void;openRepository:()=>void;endComparison:()=>void;escape:()=>void}){
+ function bind(commands:{settings:()=>void;openRepository:()=>void;escape:()=>void}){
   repository.addEventListener('change',()=>{
    const target=repository.value;
    if(target==='__open__'){repository.value=s.repo;commands.openRepository();}
+   else if(target.startsWith('owner:'))actions.browseOwner(target.slice(6));
    else if(target)actions.browseRepository(target);
   });
-  organization.addEventListener('change',()=>{if(organization.value)actions.browseOwner(organization.value);});
   $('[data-empty-open]').onclick=commands.openRepository;
   const more=$<HTMLButtonElement>('[data-more-toggle]'), menu=$('[data-more-actions]');
   const closeMore=(focus=false)=>{menu.hidden=true;more.setAttribute('aria-expanded','false');if(focus)more.focus();};
@@ -178,7 +148,6 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   $('[data-full]').onclick=()=>{s.full=!s.full;actions.render(true);};
   $('[data-diff]').onclick=()=>{s.difference=s.difference?undefined:s.changes.find(change=>change.path===s.currentPath);actions.render(true);};
   $('[data-settings-open]').onclick=commands.settings;
-  $('[data-compare-exit]').onclick=commands.endComparison;
   root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)commands.escape();});
   new ResizeObserver(()=>{
    const width=stage.clientWidth;if(width===lastWidth)return;lastWidth=width;

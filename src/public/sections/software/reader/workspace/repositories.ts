@@ -30,7 +30,10 @@ export async function browseRepository(s:ReadingSession,target:string,active:Act
   if(!active())return;
   const semantics=await readSemantic(next);
   if(!active())return;
-  s.owner=owner;s.repos=repos;s.repo=target;s.branches=available;s.baseline=undefined;
+  const baselineSha=s.settings.baselines[target+':'+branch.name];
+  const baseline=baselineSha ? (baselineSha===next.commit?next:await s.core.open(target,baselineSha)) : undefined;
+  if(!active())return;
+  s.owner=owner;s.repos=repos;s.repo=target;s.branches=available;s.baseline=baseline;
   const path=explicit?.path??saved?.path??'';
   // 通过链接打开文件或目录时，找不到该路径就显示根目录，并告诉用户原因。
   const missing=!!explicit&&!!path&&!next.entries.some(entry=>entry.path===path);
