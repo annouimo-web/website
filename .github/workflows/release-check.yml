@@ -53,6 +53,21 @@ jobs:
           assert "data-reader" in demo and "data-git-demo" in demo
           assert 'href="/website/public/software/"' in reader
           assert 'href="/website/public/software/"' in demo
+          for route in ("", "public", "admin", "public/software/reader"):
+              html = (dist / route / "index.html").read_text()
+              from html.parser import HTMLParser
+              class Icons(HTMLParser):
+                  hrefs = []
+                  def handle_starttag(self, tag, attrs):
+                      a = dict(attrs)
+                      if tag == "link" and a.get("rel") == "icon": self.hrefs.append(a.get("href"))
+              parser = Icons()
+              parser.hrefs = []
+              parser.feed(html)
+              assert len(parser.hrefs) == 1, route
+              icon = parser.hrefs[0]
+              assert icon.startswith("/website/"), icon
+              assert (dist / icon.removeprefix("/website/")).is_file(), icon
           assert not (dist / "writing/index.html").exists()
           info = json.loads((dist / "build-info.json").read_text())
           items = ET.parse(dist / "public/writing/index.xml").findall("./channel/item")

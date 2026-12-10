@@ -1,5 +1,6 @@
 ---
 import '../theme.css';
+import markUrl from '../mark.svg?url&no-inline';
 import '../agents/base.css';
 
 interface Props {
@@ -16,6 +17,7 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     {(isPreview || noindex) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href={markUrl} />
     <title>{title}</title>
   </head>
   <body><slot /></body>

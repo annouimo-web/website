@@ -170,7 +170,7 @@ name = "共享能力"
 ["src/shared/design"]
 name = "公共设计"
 files."theme.css" = { name = "设计变量与主题", method = "light-dark 与显式系统颜色模式" }
-files."mark.svg" = { name = "网站标记" }
+files."mark.svg" = { name = "网站标记", method = "主页标识与 favicon 同源，独立 SVG 适配明暗" }
 
 ["src/shared/design/agents"]
 name = "基础样式与设计参考"
