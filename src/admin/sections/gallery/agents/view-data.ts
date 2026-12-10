@@ -9,7 +9,7 @@ export async function loadView(scope: 'home' | 'work' | 'library' | 'collection'
       case 'collection': return readCollection(id);
     }
   }
-  const { readDemoWorks } = await import('../../../../shared/gallery/agents/demo-store.ts');
+  const { readDemoWorks, browserDemoStore } = await import('../../../../shared/gallery/agents/demo-store.ts');
   const demo = readDemoWorks();
   return {
     workTypes: [...new Set(demo.map(work => work.type))].map(name => ({ id: name, name })),
@@ -22,7 +22,7 @@ export async function loadView(scope: 'home' | 'work' | 'library' | 'collection'
       ...r, id: work.id + '/' + e.startedAt + '/' + i, experienceId: work.id + '/' + e.startedAt,
     })))).sort((a, b) => (b.occurredAt ?? '').localeCompare(a.occurredAt ?? '') || a.id.localeCompare(b.id)),
     home: { workIds: demo.filter(work => work.inHome).map(work => work.id) },
-    collections: [],
+    collections: browserDemoStore().collections(),
   };
 }
 

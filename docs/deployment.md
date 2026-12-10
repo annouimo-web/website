@@ -2,6 +2,8 @@
 
 公开网站为 Astro 静态站点，部署至 Workers Static Assets Worker `annouimo-website`，正式域名为 www.annouimo.com。陈列室通过独立公开 RPC 读取业务数据；管理端使用 admin.annouimo.com。
 
+Reader 位于 `/software/reader/`，随公开站静态构建，在浏览器中读取 GitHub 公开仓库，不需要独立 Worker。模拟会话只由设计预览页面加载。
+
 ## 开发预览与发布前验证
 
 - `Website preview`：dev / feature/* 推送仅安装依赖、静态构建及发布 GitHub Pages。测试失败不得阻塞开发预览。
@@ -27,7 +29,11 @@
 
 ## 管理端
 
-管理端独立构建 `npm run build:admin`，使用 `wrangler.admin.jsonc` 和独立 Access 应用。全部页面和 API 先经 Worker 验证身份和授权，再通过 `GALLERY_ADMIN` 调用 `annouimo-gallery` 的 `GalleryAdmin` RPC。公开站的 `GALLERY` 绑定同一 Worker 的 `GalleryPublic` 入口，二者不直接绑定 D1。配置要求与本地验收入口见 [陈列室联调交接](agents/gallery-integration-delivery.md)。
+管理端独立构建 `npm run build:admin`，使用 `wrangler.admin.jsonc` 和独立 Access 应用。全部页面和 API 先经 Worker 验证身份和授权，陈列室接口再通过 `GALLERY_ADMIN` 调用 `annouimo-gallery` 的 `GalleryAdmin` RPC。公开站的 `GALLERY` 绑定同一 Worker 的 `GalleryPublic` 入口，二者不直接绑定 D1。配置要求与本地验收入口见 [陈列室联调交接](agents/gallery-integration-delivery.md)。
+
+## 手动部署公开站
+
+在 annouimo-website 的 Settings → Builds → Deploy Hooks 创建绑定 main 的 admin-deploy Hook。将 URL 作为 annouimo-admin 的运行时 Secret `WEBSITE_DEPLOY_HOOK` 保存（不是构建变量）；不要写入 Git 或传给浏览器。管理端 /deployment/ 对照公开站 build-info.json 与 website/main、writing/main，手动 POST 触发构建。返回构建 ID 只表示请求已接受，最终结果以 Cloudflare 构建记录与实际 build-info.json 为准。GitHub Pages 预览只模拟请求；不配置 Hook 时生产按钮禁用。无需新增 Token、数据库或 Worker。
 
 ## 正式发布与验收
 
@@ -35,9 +41,9 @@
 
 1. 涉及 Gallery 接口变更时，先部署兼容的新后端并验证管理端；必要时临时暂停公开站自动构建，验收后恢复。
 2. 经人工批准的 main 提交触发 Workers Builds；`wrangler.public.jsonc` 在部署时配置 `GALLERY` → `annouimo-gallery` 的 `GalleryPublic` 入口，无需手工增加绑定或密钥。
-3. 构建成功后在 www.annouimo.com 检查主页、写作归档及正文、软件和研究占位、陈列室、/writing/index.xml、/build-info.json。确认 website SHA 对应发布提交，writing SHA 对应构建所取内容；不得出现预览前缀或管理端预览。
+3. 构建成功后在 www.annouimo.com 检查主页、写作归档及正文、软件与研究精选入口、Reader、陈列室、/writing/index.xml、/build-info.json。确认 website SHA 对应发布提交，writing SHA 对应构建所取内容；不得出现预览前缀或管理端预览。
 4. 检查 /api/gallery/catalog 仅返回符合公开条件的作品摘要，不暴露未产生经历的作品、私人清单或历史记录；管理 API 不得通过公开站访问。
 5. 保持 www 的现有域名绑定和根域名跳转；workers.dev 与 preview URLs 关闭。验收失败时可回退公开站 Worker 版本；旧陈列室已退役，不再依赖旧 Worker 或旧域名；旧 D1 暂留，仅经人工确认后清理。
-6. 后续 main 更新触发正式构建；writing 提交本身尚不触发，可按需另行建设自动发布机制。
+6. 后续 main 更新触发正式构建；writing 提交本身不触发；需要同步内容时在管理端手动重新部署公开站。
 
 Cloudflare 配置由管理员执行；实际部署与验收结果以正式环境为准。

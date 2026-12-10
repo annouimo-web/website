@@ -16,7 +16,10 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--ann-accent); outline-offset: 3px; }
 hr { border: 0; border-top: 1px solid var(--ann-border); }
 .meta { color: var(--ann-muted); font-size: var(--ann-meta-size); }
-.reading-width { width: min(100% - clamp(40px, 8vw, 48px), var(--ann-reading-width)); margin-inline: auto; }
+.home-width,.reading-width,.page-width { width:min(calc(100% - 2 * var(--ann-page-gutter)),var(--ann-container-width));margin-inline:auto; }
+.home-width { --ann-container-width:var(--ann-home-width); }
+.reading-width { --ann-container-width:var(--ann-reading-width); }
+.page-width { --ann-container-width:var(--ann-page-width); }
 .publication-list { list-style: none; margin: 1rem 0; padding: 0; }
 .publication-entry {
   display: grid;

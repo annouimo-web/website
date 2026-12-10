@@ -1,0 +1,26 @@
+---
+import Site from '../../../shared/design/layout/Site.astro';
+import Topbar from '../../../shared/design/layout/Topbar.astro';
+import { designNavigation } from '../../sections/design/navigation';
+import Reader from '../../../public/sections/software/reader/Reader.astro';
+
+// 只在 preview 构建中生成此页面；真实 Reader 不引用模拟会话。
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const publicBase = base + '/public';
+---
+<Site fullWindow title="Git 面板设计预览 · Reader" noindex>
+  <Topbar {...designNavigation(base,'reader-git')} />
+  <main id="main"><Reader gitDemo {publicBase} /></main>
+</Site>
+<style>
+  :global(body) { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+  main { flex:1; min-height:0; display:flex; }
+  :global(body > .topbar) { flex:none; }
+  main :global(.reader) { height:100%;min-height:0; }
+</style>
+<script>
+  import { mountGitDemo } from '../../sections/design/git-demo';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reader][data-git-demo]')) {
+    mountGitDemo(root);
+  }
+</script>

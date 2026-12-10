@@ -1,0 +1,53 @@
+---
+import '../../../shared/design/controls/controls.css';
+const preview=process.env.WEBSITE_PAGES_PREVIEW==='1';
+---
+<section data-deployment data-preview={String(preview)}>
+  {preview && <p class="meta">设计预览 · 不连接生产构建</p>}
+  <div class="deployment-heading">
+    <h2>版本状态</h2>
+    <button class="ann-button" data-variant="quiet" data-refresh type="button">刷新</button>
+  </div>
+  <table>
+    <thead><tr><th scope="col">来源</th><th scope="col">当前部署</th><th scope="col">main</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Website</th><td data-current-website>—</td><td data-latest-website>—</td></tr>
+      <tr><th scope="row">Writing</th><td data-current-writing>—</td><td data-latest-writing>—</td></tr>
+    </tbody>
+  </table>
+  <p class="meta">构建时间：<time data-built-at>—</time></p>
+  <p class="meta" data-version-status>正在读取…</p>
+  <div class="deployment-actions">
+    <button class="ann-button" data-variant="primary" data-trigger type="button" disabled>重新部署</button>
+    <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare 构建记录</a>
+  </div>
+  <p class="meta">重新构建并部署整个公开网站，读取最新公开内容；不重新部署管理端或陈列室服务。</p>
+  <p data-feedback role="status" aria-live="polite"></p>
+  <dialog class="ann-dialog" data-confirm>
+    <h2>重新部署公开网站？</h2>
+    <p>将触发 main 分支构建，使用构建时的最新内容。</p>
+    <div class="deployment-actions">
+      <button class="ann-button" data-cancel type="button">取消</button>
+      <button class="ann-button" data-variant="primary" data-submit type="button">确认部署</button>
+    </div>
+  </dialog>
+</section>
+<script>
+  import { mountDeployment } from './deployment';
+  for(const root of document.querySelectorAll<HTMLElement>('[data-deployment]'))mountDeployment(root);
+</script>
+<style>
+  .deployment-heading,.deployment-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  h2{font-size:var(--ann-heading-size);margin:0}
+  table{width:100%;border-collapse:collapse;margin-block:12px}
+  th,td{padding:8px 4px;text-align:start;border-bottom:1px solid var(--ann-border)}
+  th{font-weight:500}
+  td{font-family:ui-monospace,monospace;font-size:.9em}
+  td[data-different]{color:var(--ann-accent);font-weight:600}
+  p{margin-block:8px}
+  .deployment-actions{margin-block-start:24px;justify-content:flex-start}
+  .deployment-actions a{font-size:var(--ann-meta-size)}
+  [data-feedback]:empty{display:none}
+  dialog{padding:20px;width:min(420px,calc(100vw - 40px))}
+  dialog p{margin-block:12px}
+</style>

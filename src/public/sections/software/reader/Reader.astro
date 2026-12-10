@@ -1,0 +1,94 @@
+---
+import Select from '../../../../shared/design/controls/Select.astro';
+
+import Navigation from './navigation/Navigation.astro';
+import Reading from './reading/Reading.astro';
+import GitPanel from './git/GitPanel.astro';
+import './app/layout.css';
+import './navigation/navigation.css';
+import './reading/reading.css';
+
+// Reader 是软件栏目中的独立应用。设计预览复用工作区，但从自己的页面传入公开站地址。
+const { gitDemo = false, publicBase = import.meta.env.BASE_URL } = Astro.props;
+const base = publicBase.replace(/\/$/, '');
+
+---
+
+<div class="reader ann-compact" data-reader data-git-demo={gitDemo ? '' : undefined}>
+  <div class="reader-toolbar">
+    <a class="reader-home" href={base + "/software/"}>‹ Reader</a>
+
+    <!--
+    ## 选择仓库
+    即使只有一个选项，也保留下拉入口，避免切换控件的样式随数量变化。
+    -->
+    <div class="reader-context" data-context>
+      {gitDemo ? (
+        <>
+          <strong>demo / reader</strong>
+          <Select id="demo-branch" label="追踪分支" value="dev" options={[{value:'dev',label:'dev'},{value:'main',label:'main'},{value:'feature/diagnostics',label:'feature/diagnostics'}]} compact />
+          <span class="reader-demo-label">模拟数据</span>
+        </>
+      ) : (
+        <>
+          <!-- 仓库菜单也可以打开其他仓库，不再单设按钮。 -->
+          <div data-repository hidden>
+            <Select id="reader-repository" label="仓库" options={[]} value="" compact />
+          </div>
+          <span class="reader-separator" aria-hidden="true">·</span>
+          <!-- **切换分支不改变正在阅读的内容。** 可以先查看更新，再决定读哪个版本。 -->
+          <div data-branch hidden><Select id="git-branch" label="追踪分支" options={[]} value="" compact /></div>
+        </>
+      )}
+    </div>
+
+
+    <div class="reader-actions">
+      <button class="ann-button" data-variant="quiet" type="button" data-git-primary>获取更新</button>
+      <button class="ann-button" data-variant="quiet" type="button" data-git-confirm>标记已读</button>
+      <button class="ann-button" data-variant="icon" type="button" data-git-toggle aria-label="版本历史" title="版本历史"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg></button>
+      {!gitDemo && (
+        <>
+          <div class="reader-more">
+            <button class="ann-button" data-variant="icon" type="button" data-more-toggle aria-label="更多操作" aria-expanded="false" aria-controls="reader-more-actions" title="更多操作">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+            </button>
+            <div id="reader-more-actions" class="ann-menu reader-more-actions" data-more-actions hidden>
+              <button type="button" data-semantic-toggle aria-pressed="false" hidden>语义化文件树</button>
+              <button type="button" data-copy-link hidden>复制阅读链接</button>
+              <a data-github hidden target="_blank" rel="noopener noreferrer">在 GitHub 中打开 ↗</a>
+              <button type="button" data-git-refresh>刷新分支列表</button>
+              <button type="button" data-settings-open>设置</button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  </div>
+
+  <div class="reader-workspace">
+    <div class="reader-stage" data-stage>
+      <Navigation />
+      <Reading />
+      <!-- 未打开仓库时直接在空工作区提供打开入口，不另建首页。 -->
+      <div class="reader-placeholder" data-empty hidden>
+        {!gitDemo && <><p data-empty-message></p><button type="button" data-empty-open>打开仓库</button></>}
+      </div>
+    </div>
+    <GitPanel demo={gitDemo} />
+  </div>
+
+  <div class="reader-notice" data-notice role="status"></div>
+
+  <dialog class="ann-dialog" data-panel aria-labelledby="reader-panel-title">
+    <header class="ann-dialog-head">
+      <h2 id="reader-panel-title"></h2>
+      <button class="ann-button" data-variant="icon" type="button" data-panel-close aria-label="关闭设置或打开仓库">×</button>
+    </header>
+    <div data-panel-body></div>
+    {!gitDemo && <template data-cache-age-template>
+      <Select id="reader-cache-age" label="缓存未使用时间" options={[7,30,90,180].map(day=>({value:String(day),label:day+' 天未使用'}))} value="30" compact />
+    </template>}
+  </dialog>
+</div>
+

@@ -6,6 +6,6 @@ import WorkDetail from '../../../sections/gallery/WorkDetail.astro';
 export const prerender = true;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Page {...galleryNavigation(base,undefined,{name:'作品详情',id:'gallery-object-crumb'})} title="作品详情" noindex>
+<Page layout="reading" {...galleryNavigation(base,undefined,{name:'作品详情',id:'gallery-object-crumb'})} title="作品详情" noindex>
   <WorkDetail />
 </Page>

@@ -1,4 +1,4 @@
-import { change, readCollections, type Collection } from '../../../../shared/gallery/agents/api';
+import { saveCollection, readCollections, type Collection } from '../../../../shared/gallery/agents/api';
 import { fillWorkReferences } from './work-reference';
 import { renderCollectionMarkdown } from './collection-markdown';
 import { describeWorks, loadView } from './view-data';
@@ -50,7 +50,7 @@ export async function mountCollections(root: HTMLElement) {
     document.title = selected.name + ' · 陈列室';
     const markdown = get('collection-content');
     markdown.replaceChildren();
-    renderCollectionMarkdown(selected.content, markdown, workId => {
+    await renderCollectionMarkdown(selected.content, markdown, workId => {
       const mark = document.createElement('span');
       mark.className = 'work-reference';
       mark.dataset.workId = workId;
@@ -103,7 +103,8 @@ export async function mountCollections(root: HTMLElement) {
   get<HTMLButtonElement>('collection-cancel').onclick = () => { form.hidden = true; };
   const archive = get<HTMLButtonElement>('collection-archive');
   if (archive) archive.onclick = () => void save(async () => {
-    await change('collection-update', { ...selected, archived: !selected!.archived });
+    await saveCollection({ ...selected!, archived: !selected!.archived });
+    get<HTMLDetailsElement>('collection-menu').open=false;
     status.textContent = selected!.archived ? '已恢复清单' : '已归档清单';
     await render();
   });
@@ -114,11 +115,11 @@ export async function mountCollections(root: HTMLElement) {
     if (!values.name) return;
     void save(async () => {
       if (!selected) {
-        const { result } = await change<Collection>('collection-create', values);
+        const result = await saveCollection(values);
         location.assign(base + '/gallery/collections/item/?id=' + encodeURIComponent(result.id));
         return;
       }
-      await change('collection-update', { ...values, id: selected.id });
+      await saveCollection({ ...values, id: selected.id });
       status.textContent = '已保存清单';
       form.hidden = true;
       await render();

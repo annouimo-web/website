@@ -2,101 +2,108 @@
 import Page from '../../../shared/design/layout/Page.astro';
 import Heading from '../../../shared/design/layout/Heading.astro';
 import { sitePath } from '../index';
-import { getPreviewWorks } from './agents/preview-data';
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
-const works=isPreview ? getPreviewWorks() : [];
-const types=[...new Set(works.map(work=>work.type))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
 ---
-<Page breadcrumb={[{name:'Annouimo',href:sitePath()},{name:'陈列室',href:sitePath('gallery/'),id:'gallery-root-crumb'}]} navigation={isPreview ? types.map(type=>({name:type,value:type})) : [{name:'',value:''}]} title="陈列室" noindex={isPreview}>
-  <Heading title="陈列室" />
-  <div data-public-gallery>
-    <ul class="work-index" aria-label="作品目录">
-      {works.map(work=><li data-work data-type={work.type}>
-        <span class="work-name">{work.title}</span>
-        {work.marker && <span class="work-progress" aria-label={work.previouslyCompleted?'曾经完成；本次进度 '+work.marker.replace('✓','').trim():work.marker==='◐'?'尚未完成，无进度记录':'尚未完成，进度 '+work.marker}>{work.marker}</span>}
-        {work.completed && <span class="sr-only">已完成</span>}
-      </li>)}
-    </ul>
+<Page breadcrumb={[{name:'Annouimo',href:sitePath()},{name:'陈列室',href:sitePath('gallery/'),id:'gallery-root-crumb'}]} navigation={[{name:'',value:''}]} title="陈列室" noindex={isPreview}>
+  <Heading title="陈列室" titleId="gallery-title"><span slot="title-actions" class="meta" data-count role="status">正在读取陈列室…</span></Heading>
+  <div data-public-gallery data-gallery-base={sitePath('gallery/')}>
+    <div data-groups></div>
+    <template data-group-template><section class="work-group"><header class="work-group-heading"><h2></h2><span class="meta" data-group-count></span><a data-more hidden>全部作品 ›</a></header><ul class="work-index" aria-label="作品目录"></ul></section></template>
     <template data-work-template><li data-work><span class="work-name"></span><span class="work-progress" hidden></span><span class="sr-only" hidden>已完成</span></li></template>
-    <p class="meta" data-count role="status">{isPreview ? works.length + ' 部作品' : '正在读取陈列室…'}</p>
+    <p class="meta" data-empty hidden>暂无作品。</p>
     {isPreview && <p class="meta">虚构经历，仅用于设计预览；与本浏览器中的管理端模拟记录同步。</p>}
   </div>
 </Page>
 <style>
-  .work-index { display:flex; flex-wrap:wrap; align-items:baseline; gap:.55rem 1.5rem; margin:0; padding:0; list-style:none; }
-  .work-index li { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .35rem; min-width:0; max-width:100%; font-size:var(--ann-list-size); line-height:1.6; }
-  .work-index [hidden] { display:none; }
-  .work-name { font-weight:500; overflow-wrap:anywhere; }
-  .work-progress { font-size:.76em; color:var(--ann-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  [data-count] { margin-block:var(--ann-space-section) .3rem; }
-  @media(max-width:480px) { .work-index { column-gap:1.1rem; } }
+  :global([data-public-gallery] [hidden]) { display:none!important; }
+  :global(.work-group + .work-group) { margin-block-start:2rem; }
+  :global(.work-group-heading) { display:flex;align-items:baseline;gap:.65rem;flex-wrap:wrap;margin-block-end:.65rem; }
+  :global(.work-group-heading h2) { margin:0;font-size:var(--ann-heading-size); }
+  :global(.work-group-heading [data-more]) { margin-inline-start:auto;font-size:var(--ann-meta-size);color:var(--ann-muted);text-decoration:none; }
+  :global(.work-group-heading [data-more]:hover) {color:var(--ann-accent);text-decoration:underline;}
+  :global(.work-index) { display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.65rem 1.4rem;align-items:start;margin:0;padding:0;list-style:none; }
+  :global(.work-index li) { min-width:0;font-size:var(--ann-list-size);line-height:1.55;overflow-wrap:anywhere; }
+  :global(.work-name) {font-weight:500;}
+  :global(.work-progress) {margin-inline-start:.4em;font-size:.76em;color:var(--ann-muted);font-variant-numeric:tabular-nums;white-space:normal;}
+  :global(.sr-only) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  @media(max-width:600px) {
+    :global(.work-index) {grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr));gap:.7rem 1rem;}
+  }
 </style>
 <script>
-  import { galleryPreview, readCatalog } from '../../../shared/gallery/agents/api';
+  import { galleryPreview, readCatalog, type Catalog } from '../../../shared/gallery/agents/api';
   import { formatProgress } from '../../../shared/gallery/progress';
+  import { groupCatalog, CATEGORY_LIMIT } from '../../../shared/gallery/catalog';
   for (const root of document.querySelectorAll<HTMLElement>('[data-public-gallery]')) {
-    const nav = document.querySelector<HTMLElement>('.topbar-navigation')!;
-    const buttons = () => [...nav.querySelectorAll<HTMLButtonElement>('button[data-nav-value]')];
-    const list = root.querySelector<HTMLUListElement>('.work-index')!;
-    const template = root.querySelector<HTMLTemplateElement>('[data-work-template]')!;
-    const count = root.querySelector<HTMLElement>('[data-count]')!;
-    const reset = document.getElementById('gallery-root-crumb')?.closest('a');
-    let selected = '';
-    const buttonTemplate = buttons()[0]?.cloneNode(true) as HTMLButtonElement | undefined;
-    if (!galleryPreview) nav.replaceChildren();
-    function filter() {
-      for (const button of buttons()) button.setAttribute('aria-pressed', String(button.dataset.navValue === selected));
-      if (selected) reset?.removeAttribute('aria-current'); else reset?.setAttribute('aria-current', 'page');
-      const items = [...list.querySelectorAll<HTMLElement>('[data-work]')];
-      for (const item of items) item.hidden = !!selected && item.dataset.type !== selected;
-      count.textContent = items.filter(item => !item.hidden).length + ' 部作品';
-    }
-    async function render() {
-      try {
-        const works = galleryPreview ? (await import('./agents/preview-data')).getPreviewWorks() : await readCatalog().then(data => {
-          if (buttonTemplate) {
-            nav.replaceChildren(...data.types.map(type => {
-              const button = buttonTemplate.cloneNode(true) as HTMLButtonElement;
-              button.dataset.navValue = type.id;
-              button.textContent = type.name;
-              return button;
-            }));
-          }
-          if (!data.types.some(type => type.id === selected)) selected = '';
-          return data.works.map(work => ({
-            ...work, type: work.typeId,
-            marker: work.completed ? '' : (work.previouslyCompleted ? '✓ ' : '') +
-              (work.progress ? formatProgress(work.progress.value, work.progress.scale) : '◐'),
-          }));
-        });
-        const fragment = document.createDocumentFragment();
-        for (const work of works) {
-          const item = template.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
-          item.dataset.type = work.type;
-          item.querySelector('.work-name')!.textContent = work.title;
-          const mark = item.querySelector<HTMLElement>('.work-progress')!;
-          mark.hidden = !work.marker;
-          mark.textContent = work.marker;
-          if (work.marker) mark.setAttribute('aria-label', work.previouslyCompleted ? '曾经完成；本次进度 ' +
-            work.marker.replace('✓','').trim() : work.marker === '◐' ? '尚未完成，无进度记录' : '尚未完成，进度 ' + work.marker);
-          item.querySelector<HTMLElement>('.sr-only')!.hidden = !work.completed;
-          fragment.append(item);
+    const nav=document.querySelector<HTMLElement>('.topbar-navigation')!;
+    const buttonTemplate=nav.querySelector('button')!.cloneNode(true) as HTMLButtonElement;
+    nav.replaceChildren();
+    const title=document.getElementById('gallery-title')!;
+    const count=document.querySelector<HTMLElement>('[data-count]')!;
+    const reset=document.getElementById('gallery-root-crumb')?.closest('a');
+    const groupsRoot=root.querySelector<HTMLElement>('[data-groups]')!;
+    const groupTemplate=root.querySelector<HTMLTemplateElement>('[data-group-template]')!;
+    const workTemplate=root.querySelector<HTMLTemplateElement>('[data-work-template]')!;
+    let data:Catalog|undefined, generation=0;
+    function href(type:string){const url=new URL(root.dataset.galleryBase!,location.href);if(type)url.searchParams.set('type',type);return url.href;}
+    function select(type:string){history.pushState(null,'',href(type));draw();window.scrollTo(0,0);}
+    function draw(){
+      if(!data)return;
+      const groups=groupCatalog(data);
+      const selected=groups.find(g=>g.id===new URLSearchParams(location.search).get('type'));
+      title.textContent=selected?.name??'陈列室';document.title=(selected?.name??'陈列室')+' · Annouimo';
+      count.textContent=(selected?.works.length??data.works.length)+' 部作品';
+      if(selected)reset?.removeAttribute('aria-current');else reset?.setAttribute('aria-current','page');
+      nav.replaceChildren(...groups.map(group=>{
+        const button=buttonTemplate.cloneNode(true) as HTMLButtonElement;
+        button.dataset.navValue=group.id;button.textContent=group.name;
+        button.setAttribute('aria-pressed',String(group.id===selected?.id));return button;
+      }));
+      const fragment=document.createDocumentFragment();
+      for(const group of selected?[selected]:groups){
+        const section=groupTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        section.dataset.category=group.id;
+        const header=section.querySelector<HTMLElement>('.work-group-heading')!;
+        header.hidden=!!selected;
+        header.querySelector('h2')!.textContent=group.name;
+        header.querySelector('[data-group-count]')!.textContent=String(group.works.length);
+        const more=header.querySelector<HTMLAnchorElement>('[data-more]')!;
+        more.hidden=group.works.length<=CATEGORY_LIMIT;more.href=href(group.id);
+        more.onclick=event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();select(group.id);}};
+        const list=section.querySelector('ul')!;
+        list.setAttribute('aria-label',group.name+'作品目录');
+        for(const work of selected?group.works:group.works.slice(0,CATEGORY_LIMIT)){
+          const item=workTemplate.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+          item.dataset.type=group.id;
+          item.querySelector('.work-name')!.textContent=work.title;
+          const mark=item.querySelector<HTMLElement>('.work-progress')!;
+          const marker=work.completed?'':(work.previouslyCompleted?'✓ ':'')+(work.progress?formatProgress(work.progress.value,work.progress.scale):'◐');
+          const extra=[work.creator,work.releaseYear].filter(v=>v!=null).join(' · ');
+          if(extra){const detail=document.createElement('span');detail.className='work-progress';detail.textContent=extra;item.querySelector('.work-name')!.after(detail);}
+          mark.hidden=!marker;mark.textContent=marker;
+          if(marker)mark.setAttribute('aria-label',work.previouslyCompleted?'曾经完成；本次进度 '+marker.replace('✓','').trim():marker==='◐'?'尚未完成，无进度记录':'尚未完成，进度 '+marker);
+          item.querySelector<HTMLElement>('.sr-only')!.hidden=!work.completed;
+          list.append(item);
         }
-        list.replaceChildren(fragment);
-        filter();
-      } catch (error) {
-        count.textContent = '无法读取陈列室：' + (error as Error).message;
+        fragment.append(section);
       }
+      groupsRoot.replaceChildren(fragment);
+      root.querySelector<HTMLElement>('[data-empty]')!.hidden=groups.length>0;
+      root.dataset.loaded='true';
     }
-    nav.onclick = event => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-nav-value]');
-      if (button) { selected = button.dataset.navValue ?? ''; filter(); }
-    };
-    void render();
-    window.addEventListener('pageshow', event => { if (event.persisted) void render(); });
-    if (galleryPreview) window.addEventListener('storage', event => {
-      if (event.key === 'annouimo-gallery-preview-v2') void render();
-    });
+    async function load(){
+      const id=++generation;
+      try{
+        const next=await readCatalog();
+        if(id!==generation)return;
+        data=next;draw();
+      }catch(error){if(id===generation)count.textContent='无法读取陈列室：'+(error as Error).message;}
+    }
+    nav.onclick=event=>{const button=(event.target as HTMLElement).closest<HTMLButtonElement>('button[data-nav-value]');if(button)select(button.dataset.navValue??'');};
+    reset?.addEventListener('click',event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();select('');}});
+    window.addEventListener('popstate',draw);
+    window.addEventListener('pageshow',event=>{if(event.persisted)void load();});
+    if(galleryPreview)window.addEventListener('storage',event=>{if(event.key==='annouimo-gallery-preview-v2')void load();});
+    void load();
   }
 </script>

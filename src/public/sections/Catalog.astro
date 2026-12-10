@@ -1,0 +1,45 @@
+---
+import Page from '../../shared/design/layout/Page.astro';
+import Heading from '../../shared/design/layout/Heading.astro';
+import EntryList from '../../shared/design/layout/EntryList.astro';
+import { sitePath } from './index';
+
+interface Props { section: { slug: 'software' | 'research'; name: string } }
+const { section } = Astro.props;
+const reader = sitePath('software/reader/');
+const repoLink = (repo: string) => reader + '?' + new URLSearchParams({ repo });
+const downloads = 'https://github.com/Routilet/routilet/releases';
+const research = 'Annouimo/electric-propulsion-lab';
+
+// 软件条目对应可使用的具体软件，源码和 GitHub 操作指向该软件的仓库。
+const entries = section.slug === 'software' ? [
+  {
+    name: 'Reader', description: '面向人与 AI 协作的工程阅读器', href: reader,
+    actions: [
+      { icon: 'open', label: '打开 Reader 软件', href: reader },
+      { icon: 'reader', label: '阅读 Reader 源码', href: repoLink('annouimo-web/reader') },
+      { icon: 'github', label: '打开 Reader GitHub 仓库', href: 'https://github.com/annouimo-web/reader' },
+    ],
+  },
+  {
+    name: 'Routilet', description: '减少重复劳动的实用工具', href: downloads,
+    actions: [
+      { icon: 'download', label: '下载 Routilet', href: downloads },
+      { icon: 'reader', label: '阅读 Routilet 源码', href: repoLink('Routilet/routilet') },
+      { icon: 'github', label: '打开 Routilet GitHub 仓库', href: 'https://github.com/Routilet/routilet' },
+    ],
+  },
+] as const : [
+  {
+    name: '电推进研究', description: '等离子体物理与电推进数值仿真', href: repoLink(research),
+    actions: [
+      { icon: 'reader', label: '阅读研究仓库', href: repoLink(research) },
+      { icon: 'github', label: '打开 GitHub 仓库', href: 'https://github.com/' + research },
+    ],
+  },
+] as const;
+---
+<Page breadcrumb={[{name:"Annouimo",href:sitePath()},{name:section.name,href:sitePath(section.slug + "/")}]} title={section.name}>
+  <Heading title={section.name} />
+  <EntryList {entries} navigationLabel={section.name + '入口'} />
+</Page>

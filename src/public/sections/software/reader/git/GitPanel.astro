@@ -1,0 +1,21 @@
+---
+import './git-panel.css';
+const { demo = false } = Astro.props;
+---
+<dialog id="reader-git-panel" class="ann-dialog reader-git-panel" data-git-panel aria-labelledby="git-history-title">
+  <header class="ann-dialog-head git-panel-head">
+    <h2 id="git-history-title">版本历史</h2>
+    <span class="meta git-panel-tracked" data-git-tracked></span>
+    <button class="ann-button" data-variant="icon" type="button" data-git-close aria-label="关闭版本历史">×</button>
+  </header>
+  <div class="ann-dialog-scroll git-panel-history" data-git-history aria-label="提交关系图"></div>
+  <div class="git-panel-tools">
+    <button class="ann-button" data-variant="quiet" type="button" data-git-more hidden>加载更多提交</button>
+    <span class="meta" data-git-history-status role="status"></span>
+    {!demo && <form class="git-panel-sha" data-git-sha-form><input data-git-sha aria-label="提交 SHA" placeholder="Commit SHA" required pattern="[a-fA-F0-9]{40}" /><button class="ann-button" data-variant="quiet" type="submit">打开</button></form>}
+    <details class="git-panel-options" data-git-options>
+      <summary class="ann-icon-trigger" aria-label="历史操作">⋯</summary>
+      <div class="ann-menu"><button type="button" data-git-remove-base>清除已读基准</button></div>
+    </details>
+  </div>
+</dialog>

@@ -5,7 +5,7 @@ import './agents/library.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
 ---
-<div class="gallery-library" data-library data-base={base}>
+<div class="gallery-library ann-compact" data-library data-base={base}>
   <!-- 仅供查找作品；收录与批量维护交给 AI，不在此建设编辑功能。 -->
   <div class="library-filters">
     <input type="search" data-search aria-label="搜索作品" placeholder="搜索作品名称、创作者" />
@@ -13,6 +13,9 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.D
     <Select id="library-experience" label="接触情况" value="" compact options={[
       {value:'',label:'全部经历'}, {value:'new',label:'尚未接触'},
       {value:'active',label:'有经历但未曾完成'}, {value:'done',label:'曾经完成'},
+    ]} />
+    <Select id="library-sort" label="排序方式" value="recent" compact options={[
+      {value:'recent',label:'最近经历'}, {value:'name',label:'作品名称'}, {value:'year',label:'发行年份'},
     ]} />
   </div>
   <p class="meta library-count" data-count role="status"></p>

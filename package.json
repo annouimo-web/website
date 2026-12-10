@@ -17,25 +17,27 @@
     "predev": "npm run content:sync",
     "build:cloudflare": "python3 -m pip install -r src/public/sections/writing/agents/requirements.txt && npm run build:public",
     "deploy:cloudflare": "wrangler deploy -c wrangler.public.jsonc",
-    "build:reader": "node scripts/build.mjs reader",
     "build:workers": "wrangler deploy --dry-run -c wrangler.public.jsonc --outdir .wrangler/public && wrangler deploy --dry-run -c wrangler.admin.jsonc --outdir .wrangler/admin",
     "dev:gallery": "node scripts/agents/gallery-local.mjs",
     "test:gallery-integration": "node --test scripts/agents/gallery-integration.test.mjs"
   },
   "dependencies": {
-    "@annouimo-web/reader": "github:annouimo-web/reader#a391703b1fc08e7b3c4ec83c68cd7a9076527b04",
+    "@annouimo-web/reader": "github:annouimo-web/reader#76eac07c1f41acc34e84288e38e54e3068144661",
     "@astrojs/markdown-remark": "7.3.8",
     "@mdit/plugin-katex": "1.2.1",
+    "@shikijs/langs": "4.6.1",
+    "@shikijs/themes": "4.6.1",
     "astro": "7.4.11",
     "diff": "9.0.0",
-    "highlight.js": "11.12.0",
+    "jose": "^6.3.1",
     "katex": "0.16.47",
     "markdown-it": "15.0.3",
+    "mdast-util-from-markdown": "2.1.0",
+    "micromark-util-decode-string": "^2.0.1",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
-    "mdast-util-from-markdown": "2.1.0",
-    "jose": "^6.3.1",
-    "micromark-util-decode-string": "^2.0.1"
+    "shiki": "4.6.1",
+    "smol-toml": "1.9.1"
   },
   "devDependencies": {
     "miniflare": "^5.20261207.1",

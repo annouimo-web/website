@@ -6,7 +6,7 @@ import './agents/progress-bar.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
 ---
-<div class="gallery-detail" data-work-detail data-base={base}>
+<div class="gallery-detail ann-compact" data-work-detail data-base={base}>
   <nav class="meta detail-back" aria-label="返回来源" data-source-nav hidden><a data-back href={base + '/gallery/'}>‹ 返回陈列室</a></nav>
   <p data-error hidden role="alert"></p>
   <div data-content hidden>
@@ -14,8 +14,8 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.D
       <span slot="description" class="meta" data-meta></span>
     </Heading>
     <div class="detail-actions">
-      <button type="button" data-home></button>
-      <button type="button" class="primary" data-start hidden>开始</button>
+      <button type="button" class="ann-button" data-variant="quiet" data-home></button>
+      <button type="button" class="ann-button" data-variant="primary" data-start hidden>开始</button>
     </div>
     <p class="meta" data-feedback role="status"></p>
     <section data-experiences aria-label="历史记录"></section>
@@ -31,13 +31,13 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.D
       <div class="detail-experience-body">
         <div class="gallery-progress-bar" data-bar role="progressbar" aria-label="当前进度" hidden><span></span></div>
         <div class="detail-actions" data-active-actions hidden>
-          <button type="button" data-edit>记录进度</button>
-          <button type="button" data-complete>完成</button>
+          <button type="button" class="ann-button" data-edit>记录进度</button>
+          <button type="button" class="ann-button" data-variant="quiet" data-complete>完成</button>
         </div>
         <form class="detail-progress-form" data-progress-form hidden>
           <label><span class="meta" data-unit></span><input name="progress" inputmode="decimal" required /></label>
-          <button type="submit" class="primary">记录</button>
-          <button type="button" data-cancel-progress>取消</button>
+          <button type="submit" class="ann-button" data-variant="primary">记录</button>
+          <button type="button" class="ann-button" data-variant="quiet" data-cancel-progress>取消</button>
           <p class="meta" data-progress-error role="alert"></p>
         </form>
         <dl class="detail-history" data-history></dl>

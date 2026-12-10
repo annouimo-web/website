@@ -10,6 +10,7 @@ export function mountLibrary(root: HTMLElement) {
   const search = find<HTMLInputElement>('[data-search]');
   const type = find<AnnSelect>('#library-type');
   const experience = find<AnnSelect>('#library-experience');
+  const sort = find<AnnSelect>('#library-sort');
   const list = find<HTMLUListElement>('[data-list]');
   const template = find<HTMLTemplateElement>('[data-row]');
   const count = find('[data-count]');
@@ -17,7 +18,7 @@ export function mountLibrary(root: HTMLElement) {
 
 
   function render() {
-    const filtered = filterWorks(works,{query:search.value,type:type.value,experience:experience.value});
+    const filtered = filterWorks(works,{query:search.value,type:type.value,experience:experience.value,sort:sort.value});
     count.textContent = filtered.length + ' / ' + works.length + ' 部作品';
     empty.hidden = filtered.length !== 0;
     const fragment = document.createDocumentFragment();
@@ -46,11 +47,12 @@ export function mountLibrary(root: HTMLElement) {
     search.value = params.get('q') ?? '';
     type.value = params.get('type') ?? '';
     experience.value = params.get('experience') ?? '';
+    const order=params.get('sort')??'recent';sort.value=['recent','name','year'].includes(order)?order:'recent';
     render();
   }
   function update() {
     const url = new URL(location.href);
-    for (const [key,value] of [['q',search.value],['type',type.value],['experience',experience.value]]) {
+    for (const [key,value] of [['q',search.value],['type',type.value],['experience',experience.value],['sort',sort.value==='recent'?'':sort.value]]) {
       if (value) url.searchParams.set(key,value); else url.searchParams.delete(key);
     }
     history.replaceState(history.state,'',url);
@@ -59,6 +61,7 @@ export function mountLibrary(root: HTMLElement) {
   search.addEventListener('input',update);
   type.addEventListener('change',update);
   experience.addEventListener('change',update);
+  sort.addEventListener('change',update);
   window.addEventListener('pageshow', event => { if (event.persisted) void restore(); });
   restore();
 }

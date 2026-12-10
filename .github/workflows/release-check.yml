@@ -3,7 +3,7 @@ name: Website release check
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches: [dev, main]
 
 permissions:
   contents: read
@@ -28,7 +28,9 @@ jobs:
       - name: Gallery progress unit tests
         run: node --test src/admin/sections/gallery/agents/progress.test.ts
       - name: Gallery reference, detail and library tests
-        run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts src/admin/sections/gallery/agents/demo-store.test.ts
+        run: node --test src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts src/admin/sections/gallery/agents/demo-store.test.ts
+      - name: Website deployment unit tests
+        run: node --test scripts/agents/deployment.test.mjs
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
@@ -40,12 +42,49 @@ jobs:
           from urllib.parse import urlsplit
           import os
           dist = Path("dist/preview")
-          for route in ("", "public", "admin", "design", "reader", "public/writing"):
+          for route in ("", "public", "admin", "design", "public/software/reader", "design/reader-git", "public/writing"):
               assert (dist / route / "index.html").is_file(), route
           entry = (dist / "index.html").read_text()
-          for route in ("public", "admin", "design", "reader"):
+          for route in ("public", "admin", "design", "public/software/reader", "design/gallery-progress", "design/reader-git"):
               assert f'href="/website/{route}/"' in entry, route
+          assert 'aria-label="应用预览"' in entry and 'aria-label="设计预览"' in entry
+          assert 'data-preview-return' not in entry
+          for route in ('public','admin','public/gallery','public/software','public/software/reader','admin/gallery/library','admin/gallery/collections/item','design','design/reader-git'):
+              html=(dist / route / 'index.html').read_text()
+              assert 'data-preview-return' in html and 'href="/website/"' in html, route
+          software=(dist / 'public/software/index.html').read_text()
+          assert 'Annouimo Web' not in software
+          assert 'repo=annouimo-web%2Freader' in software and 'https://github.com/annouimo-web/reader' in software
+          assert 'repo=Routilet%2Froutilet' in software and 'https://github.com/Routilet/routilet' in software
+          assert f'https://github.com/annouimo-web/website/commit/{os.environ["GITHUB_SHA"]}' in entry
+          for route in ("design", "design/gallery-progress", "design/reader-git"):
+              html = (dist / route / "index.html").read_text()
+              assert 'aria-label="栏目导航"' in html, route
+              for link in ("design", "design/gallery-progress", "design/reader-git"):
+                  assert f'href="/website/{link}/"' in html, (route, link)
           assert not (dist / "public/design/index.html").exists()
+          assert not (dist / "reader").exists()
+          reader = (dist / "public/software/reader/index.html").read_text()
+          demo = (dist / "design/reader-git/index.html").read_text()
+          assert "data-reader" in reader and "data-git-demo" not in reader
+          assert "data-reader" in demo and "data-git-demo" in demo
+          assert 'href="/website/public/software/"' in reader
+          assert 'href="/website/public/software/"' in demo
+          for route in ("", "public", "admin", "public/software/reader"):
+              html = (dist / route / "index.html").read_text()
+              from html.parser import HTMLParser
+              class Icons(HTMLParser):
+                  hrefs = []
+                  def handle_starttag(self, tag, attrs):
+                      a = dict(attrs)
+                      if tag == "link" and a.get("rel") == "icon": self.hrefs.append(a.get("href"))
+              parser = Icons()
+              parser.hrefs = []
+              parser.feed(html)
+              assert len(parser.hrefs) == 1, route
+              icon = parser.hrefs[0]
+              assert icon.startswith("/website/"), icon
+              assert (dist / icon.removeprefix("/website/")).is_file(), icon
           assert not (dist / "writing/index.html").exists()
           info = json.loads((dist / "build-info.json").read_text())
           items = ET.parse(dist / "public/writing/index.xml").findall("./channel/item")
@@ -57,13 +96,15 @@ jobs:
           assert info["website"] == os.environ["GITHUB_SHA"]
           assert info["branch"] == os.environ["GITHUB_REF_NAME"]
           assert (dist / "revision.txt").read_text().strip() == os.environ["GITHUB_SHA"]
+          assert (dist / "admin/deployment/index.html").is_file()
+          assert "data-preview=\"true\"" in (dist / "admin/deployment/index.html").read_text()
+          assert not (dist / "public/deployment/index.html").exists()
           assert not (dist / "admin/writing/index.html").exists()
           assert not (dist / "public/admin/index.html").exists()
-          collection = (dist / "admin/gallery/collections/example/index.html").read_text()
+          collection = (dist / "admin/gallery/collections/item/index.html").read_text()
           import re
-          assert re.search(r'<strong>\s*<span\b[^>]*data-work-id="demo-01"[^>]*>', collection), "compiled work reference inside strong"
-          assert len(re.findall(r'data-work-id="demo-0[1-7]"', collection)) == 9
-          assert not (dist / "public/gallery/collections/example/index.html").exists()
+          assert "data-collection-content" in collection and "data-collection-form" in collection
+          assert not (dist / "public/gallery/collections/item/index.html").exists()
           detail = (dist / "admin/gallery/work/index.html").read_text()
           assert "data-work-detail" in detail
           assert not (dist / "public/gallery/work/index.html").exists()
@@ -73,7 +114,7 @@ jobs:
           assert "/website/admin/gallery/collections/" in home
           assert "/website/public/gallery/" in home
           directory = (dist / "admin/gallery/collections/index.html").read_text()
-          assert "/website/admin/gallery/collections/example/" in directory
+          assert "data-collection-active" in directory
           assert "/website/admin/gallery/collections/" in collection
           boundary = (dist / "design/gallery-progress/index.html").read_text()
           assert "gallery-scenario" in boundary and "progress-control" in boundary
@@ -116,7 +157,8 @@ jobs:
               assert "page-heading" in html and "navigation-title" not in html, route
           assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery
           assert "物理世界奇遇记" not in public_gallery and "月亮与六便士" not in public_gallery
-          assert "科学革命的结构" in public_gallery and "海底两万里" in public_gallery
+          assert "data-group-template" in public_gallery and "data-work-template" in public_gallery
+          assert "demo-stress-" not in public_gallery
           assert "2026-12-01" not in public_gallery
           assert "/website/public/gallery/" in (dist / "public/index.html").read_text()
           print(f"Verified preview entry, {len(items)} published routes, RSS, build info and compiled collection")
@@ -133,8 +175,27 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           html = Path("dist/admin/index.html").read_text()
+          assert 'href="/deployment/"' in html
+          for target in ('public','admin'):
+              for path in Path('dist',target).rglob('*.html'):
+                  assert 'data-preview-return' not in path.read_text(), path
+          assert 'data-preview="false"' in Path("dist/admin/deployment/index.html").read_text()
           assert 'href="/gallery/"' in html, "production admin must link to Gallery"
           assert "管理应用尚未接入正式服务" not in html
           PY
-          npm run build:reader
           npm run build:workers
+      - name: Check Reader production boundary
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          dist = Path("dist/public")
+          reader = (dist / "software/reader/index.html").read_text()
+          assert "data-reader" in reader and "data-git-demo" not in reader
+          assert 'href="/software/"' in reader
+          assert not (dist / "reader").exists()
+          assert not (dist / "design").exists()
+          assert not (dist / "software/reader/git-preview").exists()
+          # 模拟会话由 preview 页面单独导入，正式公开站不得包含其数据。
+          for asset in dist.rglob("*.js"):
+              assert "demo/reader" not in asset.read_text(), asset
+          PY

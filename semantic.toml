@@ -1,0 +1,241 @@
+# Website 工程语义试点：仅补充真实 Git 文件树，不定义独立节点。
+# name 为职责，method 为关键建设方式，leaf 仅控制语义展示粒度。
+# 未标注节点仍以真实文件树为准；不要求覆盖所有文件。
+
+["."]
+name = "Website"
+method = "Astro 静态站点 + Cloudflare Workers"
+files."astro.config.mjs" = { name = "站点构建配置", method = "按公开站、管理端与预览分目标构建" }
+files."package.json" = { name = "依赖与构建命令" }
+files."wrangler.public.jsonc" = { name = "公开站部署配置" }
+files."wrangler.admin.jsonc" = { name = "管理端部署配置" }
+
+[".github/workflows"]
+name = "持续集成与发布"
+method = "GitHub Actions"
+leaf = true
+
+["docs"]
+name = "工程文档"
+files."deployment.md" = { name = "部署说明" }
+
+["docs/agents"]
+name = "自治研究与交接资料"
+leaf = true
+
+["scripts"]
+name = "构建与验证"
+files."build.mjs" = { name = "构建编排", method = "Astro 分目标构建；公开站同步 Writing" }
+
+["scripts/agents"]
+name = "本地联调与回归测试"
+leaf = true
+
+["src"]
+name = "网站源码"
+
+["src/public"]
+name = "公开站"
+
+["src/public/pages"]
+name = "公开路由"
+method = "Astro 文件路由，调用栏目实现"
+
+["src/public/pages/writing"]
+name = "写作路由与订阅"
+files."index.xml.ts" = { name = "RSS 订阅", method = "Astro XML 路由" }
+
+["src/public/sections"]
+name = "公开栏目"
+files."Catalog.astro" = { name = "栏目目录", method = "软件使用与源码入口指向实际软件；研究条目指向研究仓库" }
+files."index.ts" = { name = "栏目与站内路径定义" }
+
+["src/public/sections/home"]
+name = "主页"
+method = "公共 Site / Home"
+leaf = true
+
+["src/public/sections/gallery"]
+name = "公开陈列室"
+method = "分类总览与完整横向目录；沿用 Gallery 经历顺序"
+leaf = true
+
+["src/public/sections/software"]
+name = "软件"
+
+["src/public/sections/software/reader"]
+name = "仓库阅读器"
+method = "Reader Core + 浏览器界面"
+files."Reader.astro" = { name = "阅读器界面与顶栏", method = "独立应用顶栏、公共 Select" }
+
+["src/public/sections/software/reader/app"]
+name = "应用协调与布局"
+files."bootstrap.ts" = { name = "应用协调" }
+files."session.ts" = { name = "阅读会话与版本状态", method = "Reader Core 快照与按需变化分析" }
+files."app-view.ts" = { name = "应用界面与操作菜单", method = "公共 Select 与应用操作" }
+files."layout.css" = { name = "阅读器布局与控件样式", method = "局部 CSS" }
+
+["src/public/sections/software/reader/workspace"]
+name = "阅读工作区"
+files."repositories.ts" = { name = "仓库与分支选择", method = "Reader Core" }
+files."preferences.ts" = { name = "阅读设置", method = "localStorage" }
+files."links.ts" = { name = "阅读链接", method = "URL 参数" }
+files."credentials.ts" = { name = "浏览器凭证", method = "独立 localStorage 键，不进入缓存或分享链接" }
+files."dialogs.ts" = { name = "打开仓库与设置弹窗", method = "复用公共控件；紧凑多列名单、按需编辑 Token、额度与缓存管理" }
+
+["src/public/sections/software/reader/navigation"]
+name = "目录导航"
+files."Navigation.astro" = { name = "导航界面" }
+files."classification.ts" = { name = "通用工程内容分类", method = "按人的阅读价值识别入口和外围内容" }
+files."model.ts" = { name = "目录模型", method = "Core 快照、语义登记与自然排序" }
+files."navigation.ts" = { name = "多列导航", method = "阅读路径与版本变化动态提升外围内容" }
+files."icons.ts" = { name = "文件图标", method = "共享分类规则、SVG 与类型配色" }
+files."semantic.ts" = { name = "工程语义读取", method = "smol-toml；固定快照与语义属性比较" }
+
+["src/public/sections/software/reader/reading"]
+name = "文件阅读"
+files."Reading.astro" = { name = "阅读区域" }
+files."content.ts" = { name = "文件读取、文本差异与行数统计", method = "Reader Core + diff；限制批量读取" }
+files."markdown.ts" = { name = "Markdown 渲染", method = "公共 Markdown-it；仓库资源延迟加载" }
+files."highlight.ts" = { name = "代码高亮", method = "公共运行时 Shiki" }
+files."code.ts" = { name = "源码与差异展示" }
+files."file-view.ts" = { name = "文件展示与资源读取", method = "固定版本资源、按需加载图片" }
+
+["src/public/sections/software/reader/git"]
+name = "Git 历史与版本比较"
+files."GitPanel.astro" = { name = "版本历史弹窗", method = "原生 dialog" }
+files."controller.ts" = { name = "版本操作与协作流程" }
+files."panel.ts" = { name = "提交历史界面", method = "Reader Core" }
+files."graph-layout.ts" = { name = "提交图布局", method = "独立计算" }
+files."graph.ts" = { name = "提交图绘制", method = "SVG 与实际行高" }
+files."comparison.ts" = { name = "版本差异与目录汇总", method = "Reader Core + 本地汇总" }
+
+["src/public/sections/writing"]
+name = "写作"
+files."Reading.astro" = { name = "文章阅读", method = "公共 Article；构建期 Remark / Rehype" }
+files."Archive.astro" = { name = "文章归档", method = "公共 Page / Heading" }
+files."index.ts" = { name = "文章索引", method = "Astro Markdown 模块" }
+files."navigation.ts" = { name = "写作导航" }
+
+["src/public/sections/writing/agents"]
+name = "内容导入"
+files."import_writing.py" = { name = "公开文章导入", method = "Writing 仓库 + Python / PyYAML" }
+files."obsidian_links.py" = { name = "Obsidian 链接转换" }
+
+["src/admin"]
+name = "授权管理端"
+
+["src/admin/pages"]
+name = "管理路由"
+method = "Astro 文件路由，调用业务界面"
+leaf = true
+
+["src/admin/sections/deployment"]
+name = "公开站部署管理"
+method = "展示实际构建版本与源版本，手动触发既有 Workers Builds；预览模拟"
+
+["src/admin/sections/gallery"]
+name = "陈列室管理"
+method = "公共 Gallery API；预览使用模拟数据"
+files."Home.astro" = { name = "关注作品与快捷进度", method = "ProgressControl" }
+files."Library.astro" = { name = "作品库", method = "公共 Select" }
+files."WorkDetail.astro" = { name = "作品详情与经历" }
+files."ProgressControl.astro" = { name = "进度记录控件", method = "自定义控件" }
+files."LiveCollections.astro" = { name = "清单阅读与编辑", method = "公共 Article" }
+files."Maintenance.astro" = { name = "数据维护与备份" }
+files."navigation.ts" = { name = "管理导航" }
+
+["src/admin/sections/gallery/agents"]
+name = "陈列室交互与业务辅助实现"
+files."home.ts" = { name = "关注作品与快捷记录交互" }
+files."library.ts" = { name = "作品库交互", method = "公共 Select" }
+files."library-model.ts" = { name = "作品筛选与排序模型" }
+files."detail.ts" = { name = "作品详情交互", method = "公共 Gallery API / 预览适配" }
+files."detail-model.ts" = { name = "模拟经历与进度模型" }
+files."control.ts" = { name = "进度控件交互", method = "远程记录适配 + 本地进度逻辑" }
+files."progress.ts" = { name = "进度解析与格子布局", method = "复用公共进度格式" }
+files."progress-bar.ts" = { name = "进度条更新" }
+files."remote-progress.ts" = { name = "正式进度记录", method = "公共 Gallery API" }
+files."stored-progress.ts" = { name = "模拟进度记录", method = "公共模拟存储" }
+files."collections.ts" = { name = "清单读写", method = "公共 Gallery API" }
+files."collection-markdown.ts" = { name = "Markdown 渲染", method = "公共 Markdown-it；作品引用扩展与安全链接" }
+files."work-reference.ts" = { name = "运行时作品引用" }
+files."view-data.ts" = { name = "作品展示数据适配" }
+files."maintenance.ts" = { name = "维护方案审核与执行", method = "公共 Gallery API" }
+files."maintenance-contract.ts" = { name = "维护接口类型" }
+files."maintenance-render.ts" = { name = "维护差异展示" }
+files."maintenance-mock.ts" = { name = "维护流程模拟" }
+
+["src/shared"]
+name = "共享能力"
+
+["src/shared/design"]
+name = "公共设计"
+files."theme.css" = { name = "设计变量与主题", method = "明暗模式与统一首页、阅读、页面宽度及边距" }
+files."mark.svg" = { name = "网站标记", method = "主页标识与 favicon 同源，独立 SVG 适配明暗" }
+
+["src/shared/design/agents"]
+name = "基础样式与设计参考"
+files."base.css" = { name = "全站基础样式" }
+
+["src/shared/design/layout"]
+name = "公共布局组件"
+files."Site.astro" = { name = "站点外壳", method = "仅预览构建提供返回工程预览入口" }
+files."Page.astro" = { name = "栏目页面布局", method = "默认宽页面；阅读型页面显式选择阅读宽度" }
+files."Home.astro" = { name = "主页布局" }
+files."Topbar.astro" = { name = "顶栏导航" }
+files."Heading.astro" = { name = "标题区" }
+files."EntryList.astro" = { name = "入口列表" }
+files."EntryIcon.astro" = { name = "入口图标" }
+files."navigation.ts" = { name = "导航数据定义" }
+
+["src/shared/design/content"]
+name = "公共正文排版"
+method = "Article + prose CSS"
+leaf = true
+
+["src/shared/design/controls"]
+name = "公共控件"
+files."Select.astro" = { name = "选择控件", method = "原生 Web Component" }
+files."controls.css" = { name = "公共控件样式", method = "按钮变体、菜单、弹窗、设置列表与工具密度" }
+
+["src/shared/design/controls/agents"]
+name = "选择控件实现"
+method = "Web Component + CSS"
+leaf = true
+
+["src/shared/highlight"]
+name = "高亮主题与样式"
+method = "Shiki；构建期与运行时共享"
+leaf = true
+
+["src/shared/markdown"]
+name = "Markdown"
+method = "构建期 Remark / Rehype；运行时 Markdown-it；共享 KaTeX 与高亮"
+leaf = true
+
+["src/shared/gallery"]
+name = "陈列室公共能力"
+files."progress.ts" = { name = "进度格式化", method = "前后台共享" }
+files."timeline.ts" = { name = "经历展示时间", method = "与 Gallery 时间补足规则一致" }
+files."catalog.ts" = { name = "公开目录分组", method = "保留服务端时间顺序与首页数量限制" }
+
+["src/shared/gallery/agents"]
+name = "数据访问与预览存储"
+files."api.ts" = { name = "Gallery API 客户端", method = "公开站与管理端共享" }
+files."demo-data.ts" = { name = "预览数据" }
+files."demo-store.ts" = { name = "预览持久化" }
+
+["src/preview"]
+name = "开发预览"
+method = "工程版本入口、真实应用预览与独立设计示例；不连接生产管理服务"
+leaf = true
+
+["workers"]
+name = "服务接入与授权"
+method = "Cloudflare Workers / Service Bindings"
+files."public.ts" = { name = "公开站与目录接口", method = "Gallery 只读 RPC" }
+files."admin.ts" = { name = "管理站与业务接口", method = "Access 授权、Gallery 管理 RPC 与公开站部署入口" }
+files."deployment.ts" = { name = "公开站部署接口", method = "读取构建信息与 GitHub main；服务端 Hook 仅触发，不伪造部署状态" }
+files."access.ts" = { name = "管理端身份验证", method = "jose / Cloudflare Access JWT" }
+files."http.ts" = { name = "公共 HTTP 响应处理" }

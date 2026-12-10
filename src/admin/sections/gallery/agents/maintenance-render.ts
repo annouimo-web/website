@@ -16,7 +16,7 @@ const expTitle=(review:Review,id:unknown,side:'before'|'after')=>{
 };
 function markdown(content:string,review:Review,side:'before'|'after'){
   const root=el('div',undefined,'prose maintenance-markdown');
-  renderCollectionMarkdown(content, root, id => el('span', title(review,id,side) + '（' + id + '）'));
+  void renderCollectionMarkdown(content, root, id => el('span', title(review,id,side) + '（' + id + '）')).catch(()=>{root.textContent=content;});
   return root;
 }
 const named = (name:unknown,id:unknown) => name == null || name === id ? String(id) : String(name) + '（' + id + '）';

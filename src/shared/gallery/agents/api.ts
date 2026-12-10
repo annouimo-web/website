@@ -19,6 +19,7 @@ export interface Catalog {
   types: WorkType[];
   works: {
     id: string; title: string; typeId: string;
+    creator?: string | null; releaseYear?: number | null;
     progress: { value: number; scale: ProgressScale } | null;
     completed: boolean; previouslyCompleted: boolean;
   }[];
@@ -35,13 +36,21 @@ async function request<T>(action: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 export interface ActionResult<T> { result: T; backupRepository?: string | null }
-export const readCatalog = () => request<Catalog>('catalog');
+export const readCatalog = async () => galleryPreview ? (await import('../../../public/sections/gallery/agents/preview-data')).getPreviewCatalog() : request<Catalog>('catalog');
 export const readOverview = () => request<Overview>('overview');
 export const readHome = () => request<Overview>('home');
 export const readWork = (id: string) => request<Overview>('work?id=' + encodeURIComponent(id));
 export const readLibrary = () => request<Overview>('library');
 export const readCollection = (id: string) => request<Overview>('collection?id=' + encodeURIComponent(id));
-export const readCollections = () => request<Omit<Collection, 'content'>[]>('collections');
+export const readCollections = async () => {
+  if(galleryPreview){const {browserDemoStore}=await import('./demo-store');return browserDemoStore().collections().map(({content,...item})=>item);}
+  return request<Omit<Collection,'content'>[]>('collections');
+};
+export async function saveCollection(value:Omit<Collection,'id'> & {id?:string}):Promise<Collection>{
+  if(galleryPreview){const {browserDemoStore}=await import('./demo-store');return browserDemoStore().saveCollection(value);}
+  const {result}=await change<Collection>(value.id?'collection-update':'collection-create',value);
+  return result;
+}
 export const readHistory = (id: string) => request<ProgressRecord[]>('history?id=' + encodeURIComponent(id));
 export const change = <T = unknown>(action: string, ...args: unknown[]) => request<ActionResult<T>>(action, {
   method: 'POST',
