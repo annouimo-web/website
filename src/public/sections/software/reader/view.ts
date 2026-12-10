@@ -78,6 +78,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   semantic.setAttribute('aria-pressed',String(s.semanticEnabled));
   const target=linkTarget();
   if(target)link.href=githubUrl(target.snapshot,target.path,target.tree);
+  if(current()?.missing){link.hidden=true;copy.hidden=true;}
   $('[data-status]').textContent = snapshot
    ? repo + ' · ' + tracked + ' · ' + snapshot.commit.slice(0, 7)
    : (owner || '尚未打开仓库');
@@ -97,7 +98,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
 
  function linkTarget(){
   const {snapshot,baseline,difference}=s;
-  if(!snapshot)return;
+  if(!snapshot||current()?.missing)return;
   return {snapshot:difference&&!difference.after&&baseline?baseline:snapshot,
    path:difference?.path??current()?.path??'',
    tree:difference?(difference.after??difference.before)?.type==='tree':current()?.kind!=='file'};

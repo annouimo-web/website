@@ -8,7 +8,7 @@
 .reader-node[aria-current]{background:var(--ann-hover);color:var(--ann-accent);font-weight:600;box-shadow:inset 2px 0 var(--ann-accent)}
 .reader-node [data-label]{flex:1;min-width:0;display:grid;gap:1px}
 .reader-node [data-name]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.reader-node [data-method]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:var(--ann-muted)}
+.reader-node [data-method]{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:11px;font-weight:400;color:var(--ann-muted)}
 .reader-node:has([data-method]:not([hidden])){min-height:44px}
 .reader-tree .reader-node:has([data-method]:not([hidden])){min-height:40px}
 .reader-node [data-icon]{flex:none;width:15px;height:15px;color:var(--ann-muted)}
@@ -32,3 +32,6 @@
 .reader-navigation .reader-node[data-changed-dir]{font-weight:600}
 .reader-navigation .reader-node[data-changed-dir].is-muted{color:var(--ann-muted)}
 .reader-navigation .reader-node[data-change][aria-current],.reader-navigation .reader-node[data-changed-dir][aria-current]{box-shadow:inset 2px 0 var(--ann-accent)}
+
+.reader-node[data-missing]{color:var(--ann-muted)}
+.reader-missing-label{font-size:10px;color:var(--ann-muted);font-weight:400}

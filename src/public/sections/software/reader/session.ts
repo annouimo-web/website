@@ -49,7 +49,7 @@ export class ReadingSession {
   // 本地设置保存最近一次阅读位置；本次会话还记住每个访问过的仓库的位置。
   // 这些设置与 Core 的文件缓存分开保存。
   persist() {
-    if (this.snapshot) {
+    if (this.snapshot && !this.current?.missing) {
       const position = { repo:this.repo, branch:this.tracked, commit:this.snapshot.commit, path:this.currentPath };
       this.settings.lastReading = position;
       this.remembered.delete(this.repo);
@@ -63,6 +63,7 @@ export class ReadingSession {
 
   // 比较期间打开有变化的文件时默认显示差异，普通文件仍显示正文。
   select(node:Node, fragment?:string) {
+    if(node.missing && node.kind==='file'){this.notice('文件不存在：'+node.path);return;}
     this.anchor = fragment;
     this.path = findPath(this.roots, node.id);
     this.difference = node.kind==='file' ? this.changes.find(change=>change.path===node.path) : undefined;
@@ -72,7 +73,7 @@ export class ReadingSession {
   }
   followPath(target:string, fragment?:string) {
     const node = findPath(this.roots, target ? this.repo+'/'+target : this.repo).at(-1);
-    if (!node) return false;
+    if (!node || (node.missing && node.kind==='file')) return false;
     this.select(node, fragment);
     return true;
   }
@@ -98,7 +99,7 @@ export class ReadingSession {
     let candidate=previousPath;
     for (;;) {
       this.path=findPath(this.roots,candidate ? this.repo+'/'+candidate : this.repo);
-      if(this.path.length || !candidate) break;
+      if((this.path.length && !(this.current?.missing && this.current.kind==='file')) || !candidate) break;
       candidate=candidate.includes('/') ? candidate.slice(0,candidate.lastIndexOf('/')) : '';
     }
   }
@@ -107,6 +108,7 @@ export class ReadingSession {
     if (!this.semantics) return;
     this.semanticEnabled=!this.semanticEnabled;
     this.rebuildNavigation();
+    this.persist();
   }
 
   // 离开仓库或确认失去访问权限时，清空旧版本及其目录和比较结果。

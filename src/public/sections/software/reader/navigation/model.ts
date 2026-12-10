@@ -25,6 +25,7 @@ export type Node = {
   muted?: boolean;
   aux?: boolean;
   semantic?: Semantic;
+  missing?: boolean;
 };
 const auxiliary = /^(\.gitignore|\.gitattributes|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|.*\.lock)$/;
 
@@ -42,12 +43,28 @@ export function makeTree(repo: string, snapshot: Snapshot, semantics?: SemanticM
       children: [], muted: directory && name === 'agents', aux: entry.type === 'blob' && auxiliary.test(name),
     });
   }
+  // 先保留实际路径，再补入登记的未来路径及必要的上级目录。
+  if (enabled && semantics) {
+    function ensure(path: string, kind: 'dir' | 'file'): boolean {
+      if (!path) return true;
+      const existing = index.get(path);
+      if (existing) return existing.kind === kind;
+      const parent = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+      if (semantics?.get(parent)?.leaf || !ensure(parent, 'dir')) return false;
+      index.set(path, { id: repo + '/' + path, path, name: path.split('/').at(-1)!,
+        kind, children: [], missing: true });
+      return true;
+    }
+    // 优先建立目录，避免计划文件与计划目录相互冲突。
+    for (const [path, semantic] of semantics) if (semantic.kind === 'dir') ensure(path, 'dir');
+    for (const [path, semantic] of semantics) if (semantic.kind === 'file') ensure(path, 'file');
+  }
   for (const [path, node] of index) {
     if (!path) continue;
     index.get(path.slice(0, Math.max(0, path.lastIndexOf('/'))))?.children.push(node);
   }
 
-  // 语义仅附着于真实节点，末端目录以下始终保留原始实现名称。
+  // 末端目录以下只保留真实实现，不展示规划节点。
   // 两种视图均保留语义目录边界，切换时不会丢失当前目录路径。
   function decorate(node: Node, insideLeaf = false) {
     const semantic = node.path === undefined ? undefined : semantics?.get(node.path);
@@ -56,14 +73,16 @@ export function makeTree(repo: string, snapshot: Snapshot, semantics?: SemanticM
       node.muted = false;
       node.aux = false;
     }
-    for (const child of node.children) decorate(child, insideLeaf || !!semantic?.leaf);
+    const raw = insideLeaf || !!semantic?.leaf;
+    if (raw) node.children = node.children.filter(child => !child.missing);
+    for (const child of node.children) decorate(child, raw);
   }
   decorate(project);
 
   function compact(node: Node) {
     for (const child of node.children) compact(child);
     const child = node.children[0];
-    if (node.kind === 'dir' && !node.muted && node.children.length === 1 && child.kind === 'dir' &&
+    if (node.kind === 'dir' && !node.muted && !node.missing && !child?.missing && node.children.length === 1 && child.kind === 'dir' &&
         !semantics?.has(node.path!) && !semantics?.has(child.path!)) {
       node.aliases = [node.id, ...(child.aliases ?? [])];
       node.name += '/' + child.name;

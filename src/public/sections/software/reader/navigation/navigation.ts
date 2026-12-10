@@ -47,7 +47,13 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   el.querySelector('[data-name]')!.textContent=nodeName(n);
   const method=el.querySelector<HTMLElement>('[data-method]')!;
   method.textContent=n.semantic?.method??'';method.hidden=!n.semantic?.method;
- const mark = expanded.has(n.id) ? undefined : marks?.get(n.id);
+  if(n.missing){
+   el.dataset.missing='';
+   const label=document.createElement('span');label.className='reader-missing-label';label.textContent='不存在';
+   el.querySelector('[data-label]')!.append(label);
+   el.title+=' · 路径不存在';el.setAttribute('aria-label',el.title);
+  }
+ const mark = n.missing || expanded.has(n.id) ? undefined : marks?.get(n.id);
   if (typeof mark==='string') {
    el.dataset.change=mark;el.classList.add(tones[mark]);
    const label=document.createElement('span');label.className='reader-change-mark';label.textContent=mark;
