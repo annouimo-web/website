@@ -147,9 +147,9 @@ files."navigation.ts" = { name = "管理导航" }
 
 ["src/admin/sections/gallery/agents"]
 name = "陈列室交互与业务辅助实现"
-files."home.ts" = { name = "关注作品交互" }
+files."home.ts" = { name = "关注作品与快捷记录交互" }
 files."library.ts" = { name = "作品库交互", method = "公共 Select" }
-files."library-model.ts" = { name = "作品筛选模型" }
+files."library-model.ts" = { name = "作品筛选与排序模型" }
 files."detail.ts" = { name = "作品详情交互", method = "公共 Gallery API / 预览适配" }
 files."detail-model.ts" = { name = "模拟经历与进度模型" }
 files."control.ts" = { name = "进度控件交互", method = "远程记录适配 + 本地进度逻辑" }
@@ -219,6 +219,7 @@ leaf = true
 ["src/shared/gallery"]
 name = "陈列室公共能力"
 files."progress.ts" = { name = "进度格式化", method = "前后台共享" }
+files."timeline.ts" = { name = "经历展示时间", method = "与 Gallery 时间补足规则一致" }
 
 ["src/shared/gallery/agents"]
 name = "数据访问与预览存储"

@@ -1,4 +1,4 @@
-import { change, galleryPreview } from '../../../../shared/gallery/agents/api';
+import { galleryPreview } from '../../../../shared/gallery/agents/api';
 import { describeWorks, loadView } from './view-data';
 import { formatProgress } from '../../../../shared/gallery/progress';
 
@@ -6,13 +6,12 @@ export async function mountGallery(root: HTMLElement) {
   const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const list = find('[data-home-works]');
   const error = find('[data-home-error]');
-  let busy = false;
   async function render() {
     const data = await loadView('home');
     const byId = new Map(describeWorks(data).map(work => [work.id, work]));
     const ids = data.home.workIds;
     const fragment = document.createDocumentFragment();
-    for (const [index, id] of ids.entries()) {
+    for (const id of ids) {
       const work = byId.get(id)!;
       const experience = work.experiences.find(e => !e.completed) ?? work.experiences[0];
       const href = (root.dataset.base ?? '') + '/gallery/work/?id=' + encodeURIComponent(id);
@@ -35,27 +34,6 @@ export async function mountGallery(root: HTMLElement) {
         const title = row.querySelector<HTMLAnchorElement>('[data-title]')!;
         title.textContent = work.title; title.href = href;
         row.querySelector('[data-state]')!.textContent = !experience ? '尚未开始' : experience.completed ? '✓ 已完成' : '已开始';
-      }
-      if (!galleryPreview && ids.length > 1) {
-        const actions = document.createElement('div');
-        actions.className = 'gallery-home-order';
-        for (const [offset, title] of [[-1, '上移'], [1, '下移']] as const) {
-          if (!ids[index + offset]) continue;
-          const button = document.createElement('button');
-          button.type = 'button'; button.textContent = title;
-          button.setAttribute('aria-label', title + work.title);
-          button.onclick = async () => {
-            if (busy) return;
-            busy = true;
-            const next = [...ids];
-            [next[index], next[index + offset]] = [next[index + offset], next[index]];
-            try { await change('home-reorder', { workIds: ids }, { workIds: next }); await render(); error.textContent = ''; }
-            catch (e) { error.textContent = (e as Error).message; }
-            finally { busy = false; }
-          };
-          actions.append(button);
-        }
-        row.append(actions);
       }
       fragment.append(row);
     }

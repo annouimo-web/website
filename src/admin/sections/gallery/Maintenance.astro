@@ -4,7 +4,7 @@ import '../../../shared/design/content/agents/prose.css';
 import './agents/maintenance.css';
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
 ---
-<div class="gallery-maintenance" data-maintenance>
+<div class="gallery-maintenance ann-compact" data-maintenance>
   {isPreview && <p class="meta">模拟维护 · 不连接真实数据库或备份仓库。</p>}
   <section class="maintenance-section" aria-labelledby="backup-heading">
     <div class="maintenance-row">
@@ -12,7 +12,7 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.D
         <h2 id="backup-heading">数据备份</h2>
         <p class="meta">将当前业务数据同步至 GitHub。</p>
       </div>
-      <button type="button" data-backup>立即备份</button>
+      <button type="button" class="ann-button" data-variant="quiet" data-backup>立即备份</button>
     </div>
     <p><a href="https://github.com/annouimo-web/gallery-storage" target="_blank" rel="noopener noreferrer">查看备份仓库</a></p>
     <p data-backup-result role="status" class="meta" hidden></p>
@@ -23,9 +23,9 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.D
       <label for="maintenance-plan" class="meta">粘贴 AI 生成的 JSON 修改方案，或导入 JSON 文件。</label>
       <textarea id="maintenance-plan" data-plan rows="8" spellcheck="false" placeholder="在此粘贴 JSON……"></textarea>
       <div class="maintenance-actions">
-        <button type="button" data-import>导入文件</button>
+        <button type="button" class="ann-button" data-variant="quiet" data-import>导入文件</button>
         <input type="file" accept=".json,application/json" data-file hidden />
-        <button type="button" class="primary" data-preview>预览修改</button>
+        <button type="button" class="ann-button" data-variant="primary" data-preview>预览修改</button>
       </div>
     </div>
     <div data-review hidden>
@@ -34,8 +34,8 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.D
       <div data-difference></div>
       <p class="meta">确认将整体执行以上修改。若有不认可的内容，请交由 AI 调整后重新提交。</p>
       <div class="maintenance-actions">
-        <button type="button" data-return>返回修改</button>
-        <button type="button" class="primary" data-confirm>确认执行</button>
+        <button type="button" class="ann-button" data-variant="quiet" data-return>返回修改</button>
+        <button type="button" class="ann-button" data-variant="primary" data-confirm>确认执行</button>
       </div>
     </div>
     <div data-result role="status" tabindex="-1" hidden>
@@ -43,9 +43,9 @@ const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.D
       <p data-result-message></p>
       <div data-receipts></div>
       <div class="maintenance-actions">
-        <button type="button" data-copy hidden>复制错误信息</button>
-        <button type="button" data-retry hidden>重试备份</button>
-        <button type="button" data-next>返回录入</button>
+        <button type="button" class="ann-button" data-variant="quiet" data-copy hidden>复制错误信息</button>
+        <button type="button" class="ann-button" data-variant="quiet" data-retry hidden>重试备份</button>
+        <button type="button" class="ann-button" data-variant="quiet" data-next>返回录入</button>
       </div>
     </div>
   </section>
