@@ -27,7 +27,7 @@ export class AnnSelect extends HTMLElement {
           const title=document.createElement('div');title.className='ann-select-group-title';title.textContent=groupName;title.setAttribute('aria-hidden','true');group.append(title);this.menu.append(group);
         }
       }
-      const item = document.createElement('li');
+      const item = document.createElement(group?'div':'li');
       item.id = this.id + '-option-' + index;
       item.setAttribute('role','option');
       item.dataset.value = option.value;

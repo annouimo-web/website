@@ -147,6 +147,14 @@ try {
       document.querySelector(selector)?.textContent?.includes(text), [selector, text]);
 
     // 首次打开无请求；直接打开与恢复不依赖关注，错误链接不改变阅读目标。
+    const followOwner=async name=>{
+      await page.locator('#reader-repository .ann-select-trigger').click();
+      await page.locator('#reader-repository [data-value="__open__"]').click();
+      await button('关注所有者').click();
+      await page.getByRole('textbox',{name:'关注所有者',exact:true}).fill(name);
+      await button('关注').click();
+      await page.locator('[data-panel]').waitFor({state:'hidden'});
+    };
     const preferences=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')??'{}'));
     // 公共列表保持文字主入口与独立图标链接，窄屏不溢出。
     await page.goto(base+'public/software/');
@@ -204,8 +212,11 @@ try {
     await page.setViewportSize({width:390,height:844});assert.equal(await columns(),1);
     await page.setViewportSize({width:1440,height:900});
     await archived.uncheck();await button('隐藏 legacy').waitFor({state:'detached'});
-    await page.getByLabel('关注所有者').fill('annouimo-web');
-    await button('添加').click();
+    assert.equal(await page.getByRole('textbox',{name:'关注所有者',exact:true}).count(),0);
+    await page.locator('[data-panel-close]').click();
+    await followOwner('https://github.com/annouimo-web');
+    assert.equal((await preferences()).lastReading.commit,third);
+    await button('更多操作').click();await button('设置').click();
     await button('取消关注 annouimo-web').waitFor();
     assert.equal((await preferences()).lastReading.commit,third);
     await button('取消关注 annouimo-web').click();
@@ -386,10 +397,11 @@ try {
     await button('刷新分支列表').click();
     await page.locator('[data-reading]').waitFor({ state: 'hidden' });
     await waitText('[data-notice]', '404');
-    await button('更多操作').click();
-    await button('设置').click();
-    await page.getByLabel('关注所有者').fill('octocat');
-    await button('添加').click();
+    await followOwner('octocat');
+    await page.locator('#reader-repository .ann-select-trigger').click();
+    await page.getByRole('group',{name:'关注的所有者',exact:true}).locator('[data-value="owner:octocat"]').waitFor();
+    await page.keyboard.press('Escape');
+    await button('更多操作').click();await button('设置').click();
     await button('取消关注 octocat').waitFor();
     assert.ok((await preferences()).owners.includes('octocat'));
     await page.locator('[data-panel-close]').click();
