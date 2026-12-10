@@ -1,0 +1,74 @@
+---
+import EntryIcon from './EntryIcon.astro';
+
+type Action = { href: string; label: string; icon: 'open' | 'download' | 'reader' | 'github' };
+interface Props {
+  entries: readonly { name: string; description: string; href: string; actions?: readonly Action[] }[];
+  navigationLabel: string;
+}
+const { entries, navigationLabel } = Astro.props;
+---
+<nav aria-label={navigationLabel} class="entry-list">
+  <ul class="home-sections">
+    {entries.map(entry => (
+      <li>
+        {entry.actions?.length ? (
+          <div class="entry-multi">
+            <a class="entry-primary" href={entry.href}>
+              <span class="home-entry-name">{entry.name}</span>
+              <span class="home-entry-description">{entry.description}</span>
+            </a>
+            <div class="entry-actions">
+              {entry.actions.map(action => (
+                <a href={action.href} title={action.label} aria-label={entry.name + '：' + action.label}>
+                  <EntryIcon kind={action.icon} />
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <a class="home-entry" href={entry.href}>
+            <span class="home-entry-name">{entry.name}</span>
+            <span class="home-entry-description">{entry.description}</span>
+            <EntryIcon kind="next" />
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</nav>
+<style>
+  .entry-list { container-type: inline-size; }
+  .home-sections { list-style: none; margin: 0; padding: 0; }
+  .home-entry,.entry-multi,.entry-primary {
+    display: grid;
+    align-items: center;
+    gap: .5rem;
+  }
+  .home-entry,.entry-multi { min-height: 56px; padding-block: .6rem; }
+  .home-entry { grid-template-columns: 4.5em minmax(0, 1fr) 16px; }
+  .entry-multi { grid-template-columns: minmax(0, 1fr) auto; }
+  .entry-primary { grid-template-columns: 8.5em minmax(0, 1fr); min-width: 0; align-self: stretch; }
+  .home-entry,.entry-primary { text-decoration: none; color: var(--ann-text); }
+  .home-entry-name { font-size: var(--ann-list-size); font-weight: 500; overflow-wrap: anywhere; line-height: 1.45; }
+  .home-entry-description { color: var(--ann-muted); font-size: var(--ann-meta-size); line-height: 1.55; }
+  .home-entry :global(svg),.entry-actions a { color: var(--ann-muted); }
+  .home-entry:hover .home-entry-name,.entry-primary:hover .home-entry-name {
+    color: var(--ann-accent); text-decoration: underline;
+  }
+  .home-entry:hover :global(svg),.entry-actions a:hover { color: var(--ann-accent); }
+  .entry-actions { display: flex; align-items: center; gap: .15rem; }
+  .entry-actions a {
+    display: grid; place-items: center; width: var(--ann-control-height); height: var(--ann-control-height);
+    border-radius: var(--ann-control-radius); text-decoration: none;
+  }
+  .entry-actions a:hover { background: var(--ann-hover); }
+  @container (max-width: 540px) {
+    .entry-primary { grid-template-columns: minmax(0, 1fr); gap: .15rem; align-content: center; }
+  }
+  @media (max-width: 340px) {
+    .home-entry { grid-template-columns: minmax(0, 1fr) 16px; gap: 0 .5rem; }
+    .home-entry-description { grid-row: 2; }
+    .home-entry :global(svg) { grid-column: 2; grid-row: 1 / 3; }
+  }
+</style>

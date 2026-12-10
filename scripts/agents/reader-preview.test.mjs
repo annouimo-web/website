@@ -132,6 +132,18 @@ try {
 
     // 首次打开无请求；直接打开与恢复不依赖关注，错误链接不改变阅读目标。
     const preferences=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')??'{}'));
+    // 公共列表保持文字主入口与独立图标链接，窄屏不溢出。
+    await page.goto(base+'public/software/');
+    const catalog = page.getByRole('navigation',{name:'软件入口'});
+    assert.equal(await catalog.getByRole('link',{name:'Routilet：下载 Routilet'}).getAttribute('href'),'https://github.com/Routilet/routilet/releases');
+    assert.match(await catalog.getByRole('link',{name:'Annouimo Web：阅读组织源码'}).getAttribute('href'),/owner=annouimo-web$/);
+    assert.equal(await catalog.locator('a a').count(),0);
+    await page.setViewportSize({width:320,height:800});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto(base+'public/research/');
+    assert.match(await page.getByRole('link',{name:'电推进研究：阅读研究仓库'}).getAttribute('href'),/repo=Annouimo%2Felectric-propulsion-lab$/);
+    assert.equal(requests.length,0);
     await page.goto(appUrl);
     await page.locator('[data-empty]').waitFor({state:'visible'});
     assert.equal(requests.length,0);
@@ -139,6 +151,14 @@ try {
     await page.goto(appUrl+'?branch=dev');
     await waitText('[data-notice]','请输入 GitHub 仓库');
     assert.equal(requests.length,0);
+    await page.goto(appUrl+'?owner=annouimo-web&repo='+repo);
+    await waitText('[data-notice]','不能同时指定');
+    assert.equal(requests.length,0);
+    await page.goto(appUrl+'?owner=Annouimo-Web');
+    await waitText('[data-status]','main · 3333333');
+    assert.deepEqual((await preferences()).owners,[]);
+    await page.goto(appUrl+'?branch=dev');
+    await waitText('[data-notice]','请输入 GitHub 仓库');
     await page.locator('[data-empty-open]').click();
     await page.getByLabel('仓库',{exact:true}).fill('https://github.com/'+repo);
     await button('打开').click();
