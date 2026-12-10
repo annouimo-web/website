@@ -152,7 +152,12 @@ try {
     await page.goto(base+'public/software/');
     const catalog = page.getByRole('navigation',{name:'软件入口'});
     assert.equal(await catalog.getByRole('link',{name:'Routilet：下载 Routilet'}).getAttribute('href'),'https://github.com/Routilet/routilet/releases');
-    assert.match(await catalog.getByRole('link',{name:'Annouimo Web：阅读组织源码'}).getAttribute('href'),/owner=annouimo-web$/);
+    assert.equal(await catalog.getByRole('link',{name:'Reader：打开 Reader 软件',exact:true}).getAttribute('href'),'/website/public/software/reader/');
+    assert.match(await catalog.getByRole('link',{name:'Reader：阅读 Reader 源码',exact:true}).getAttribute('href'),/repo=annouimo-web%2Freader$/);
+    assert.equal(await catalog.getByRole('link',{name:'Reader：打开 Reader GitHub 仓库',exact:true}).getAttribute('href'),'https://github.com/annouimo-web/reader');
+    assert.match(await catalog.getByRole('link',{name:'Routilet：阅读 Routilet 源码',exact:true}).getAttribute('href'),/repo=Routilet%2Froutilet$/);
+    assert.equal(await catalog.getByRole('link',{name:'Routilet：打开 Routilet GitHub 仓库',exact:true}).getAttribute('href'),'https://github.com/Routilet/routilet');
+    assert.equal(await catalog.getByText('Annouimo Web',{exact:true}).count(),0);
     assert.equal(await catalog.locator('a a').count(),0);
     await page.setViewportSize({width:320,height:800});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
