@@ -72,3 +72,19 @@
 .reader-actions button:disabled{opacity:.5;cursor:default}
 .reader{position:relative}
 @media(max-width:700px){.reader-toolbar{padding-inline:8px;gap:4px}.reader-context ann-select{max-width:65vw}.reader-actions{margin-inline-start:auto}}
+
+.reader-toolbar [data-git-toggle]{margin-inline-start:4px}
+.reader-toolbar .reader-more{border-inline-start:1px solid var(--ann-border);padding-inline-start:4px}
+.reader dialog[data-panel]{padding:0;max-height:calc(100dvh - 24px);overflow:auto}
+.reader dialog[data-panel] .ann-dialog-head{position:sticky;top:0;background:var(--ann-paper);z-index:2;margin:0}
+.reader dialog[data-panel] [data-panel-body]{display:block;padding:12px 16px 16px}
+.reader-settings-section+.reader-settings-section{border-top:1px solid var(--ann-border);margin-top:16px;padding-top:12px}
+.reader-settings-section h3{font-size:13px;margin:0 0 8px}
+.reader-settings-section .ann-setting-row{min-height:36px}
+.reader-settings-section .ann-setting-row>span:first-child{overflow-wrap:anywhere}
+.reader-settings-section form{display:flex;flex-wrap:nowrap;align-items:center;margin:6px 0}
+.reader-settings-section form input{flex:1;max-width:none;min-width:0}
+.reader-settings-section .reader-repo-list{max-height:36dvh;overflow:auto}
+.reader-settings-section .reader-setting-hidden{color:var(--ann-muted)}
+.reader-settings-feedback:empty{display:none}
+.reader-settings-feedback{font-size:12px;color:var(--ann-muted);margin-top:8px!important}

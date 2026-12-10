@@ -44,6 +44,9 @@ const base = publicBase.replace(/\/$/, '');
 
 
     <div class="reader-actions">
+      <button class="ann-button" data-variant="quiet" type="button" data-git-primary>获取更新</button>
+      <button class="ann-button" data-variant="quiet" type="button" data-git-confirm>标记已读</button>
+      <button class="ann-button" data-variant="icon" type="button" data-git-toggle aria-label="版本历史" title="版本历史"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg></button>
       {!gitDemo && (
         <>
           <div class="reader-more">
@@ -60,9 +63,6 @@ const base = publicBase.replace(/\/$/, '');
           </div>
         </>
       )}
-      <button class="ann-button" data-variant="quiet" type="button" data-git-primary>检查更新</button>
-      <button class="ann-button" type="button" data-git-confirm>标记已读</button>
-      <button class="ann-button" data-variant="icon" type="button" data-git-toggle aria-label="版本历史" title="版本历史"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg></button>
     </div>
   </div>
 
@@ -81,9 +81,9 @@ const base = publicBase.replace(/\/$/, '');
   <div class="reader-notice" data-notice role="status"></div>
 
   <dialog class="ann-dialog" data-panel aria-labelledby="reader-panel-title">
-    <header>
+    <header class="ann-dialog-head">
       <h2 id="reader-panel-title"></h2>
-      <button type="button" data-panel-close>关闭</button>
+      <button class="ann-button" data-variant="icon" type="button" data-panel-close aria-label="关闭设置或打开仓库">×</button>
     </header>
     <div data-panel-body></div>
   </dialog>

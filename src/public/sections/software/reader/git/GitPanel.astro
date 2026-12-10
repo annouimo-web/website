@@ -12,10 +12,10 @@ const { demo = false } = Astro.props;
   <div class="git-panel-tools">
     <button class="ann-button" data-variant="quiet" type="button" data-git-more hidden>加载更多提交</button>
     <span class="meta" data-git-history-status role="status"></span>
-    <button class="ann-button" data-variant="quiet" type="button" data-git-remove-base>清除基准</button>
-    {!demo && <details class="git-panel-sha">
-      <summary>打开指定提交</summary>
-      <form data-git-sha-form><input data-git-sha aria-label="提交 SHA" placeholder="40 位 Git SHA" required pattern="[a-fA-F0-9]{40}" /><button type="submit">打开提交</button></form>
-    </details>}
+    {!demo && <form class="git-panel-sha" data-git-sha-form><input data-git-sha aria-label="提交 SHA" placeholder="Commit SHA" required pattern="[a-fA-F0-9]{40}" /><button class="ann-button" data-variant="quiet" type="submit">打开</button></form>}
+    <details class="git-panel-options" data-git-options>
+      <summary class="ann-icon-trigger" aria-label="历史操作">⋯</summary>
+      <div class="ann-menu"><button type="button" data-git-remove-base>清除已读基准</button></div>
+    </details>
   </div>
 </dialog>

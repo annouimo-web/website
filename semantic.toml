@@ -80,7 +80,7 @@ name = "阅读工作区"
 files."repositories.ts" = { name = "仓库与分支选择", method = "Reader Core" }
 files."preferences.ts" = { name = "阅读设置", method = "localStorage" }
 files."links.ts" = { name = "阅读链接", method = "URL 参数" }
-files."dialogs.ts" = { name = "打开仓库与设置弹窗", method = "原生 dialog" }
+files."dialogs.ts" = { name = "打开仓库与设置弹窗", method = "公共控件、归档筛选与仓库元数据刷新" }
 
 ["src/public/sections/software/reader/navigation"]
 name = "目录导航"
@@ -194,7 +194,7 @@ leaf = true
 ["src/shared/design/controls"]
 name = "公共控件"
 files."Select.astro" = { name = "选择控件", method = "原生 Web Component" }
-files."controls.css" = { name = "公共控件样式", method = "按钮变体、菜单、弹窗与工具密度" }
+files."controls.css" = { name = "公共控件样式", method = "按钮变体、菜单、弹窗、设置列表与工具密度" }
 
 ["src/shared/design/controls/agents"]
 name = "选择控件实现"

@@ -3,6 +3,11 @@ import type { ReadingSession, Active } from '../app/session';
 import type { ReadingTarget } from './links';
 import { readSemantic } from '../navigation/semantic';
 
+// 设置和选择器共享归档筛选；设置仍保留手动隐藏项，便于恢复。
+export function filterRepositories(items:readonly Repository[],showArchived:boolean){
+  return items.filter(item=>showArchived||!item.archived);
+}
+
 // 直接打开仓库时，从默认分支的最新提交和根目录开始；
 // 链接另有指定时按链接打开，只有恢复阅读才沿用旧记录。指定的分支和提交找不到时不回退。
 export async function browseRepository(s:ReadingSession,target:string,active:Active,explicit?:ReadingTarget,items?:Repository[]) {
@@ -54,7 +59,7 @@ export async function browseOwner(s:ReadingSession,target:string,active:Active,r
     }
     s.repos=items;return;
   }
-  const visible=items.filter(item=>(s.settings.archived||!item.archived)&&!s.settings.hidden.includes(item.fullName));
+  const visible=filterRepositories(items,s.settings.archived).filter(item=>!s.settings.hidden.includes(item.fullName));
   const next=visible.find(item=>item.fullName===s.preferredRepository(target))??visible[0];
   if(next)await browseRepository(s,next.fullName,active,undefined,items);
   else if(active()){

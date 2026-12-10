@@ -4,6 +4,7 @@ import { makeTree, findPath, type Node } from '../navigation/model';
 import { readSemantic, semanticSnapshot, compareSemantic, type SemanticMap, type SemanticChange } from '../navigation/semantic';
 import { comparisonView, type NodeMark, type ChangeCounts } from '../git/comparison';
 
+import { filterRepositories } from '../workspace/repositories';
 import { countChangedLines, type LineCounts } from '../reading/content';
 
 export type Active = () => boolean;
@@ -64,7 +65,7 @@ export class ReadingSession {
     savePreferences(this.settings);
   }
   visibleRepos() {
-    return this.repos.filter(item => (this.settings.archived || !item.archived) && !this.settings.hidden.includes(item.fullName));
+    return filterRepositories(this.repos,this.settings.archived).filter(item=>!this.settings.hidden.includes(item.fullName));
   }
 
   // 比较期间打开有变化的文件时默认显示差异，普通文件仍显示正文。

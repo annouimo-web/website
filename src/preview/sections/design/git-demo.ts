@@ -79,7 +79,7 @@ export function mountGitDemo(root:HTMLElement){
   function renderPanel(){
     $('[data-git-tracked]').textContent=tracked;
     const primary=$<HTMLButtonElement>('[data-git-primary]');
-    primary.textContent=current!==refs[tracked]?'查看更新':'检查更新';
+    primary.textContent=current!==refs[tracked]?'阅读最新版':'获取更新';
     primary.onclick=()=>{if(current!==refs[tracked])read(refs[tracked]);else $('[data-notice]').textContent='当前已是最新版本';};
     $<HTMLButtonElement>('[data-git-confirm]').disabled=current===baselines[tracked];
   }

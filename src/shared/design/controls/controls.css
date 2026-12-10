@@ -98,3 +98,15 @@ button.ann-button:focus-visible {outline:2px solid var(--ann-focus);outline-offs
 .ann-dialog-head h2{margin:0;font-size:16px}
 .ann-dialog-scroll{min-height:0;overflow:auto;flex:1}
 @media(pointer:coarse){.ann-compact{--ann-control-height:40px}.ann-menu :is(button,a){min-height:40px}}
+
+/* 设置列表的行与图标动作保持通用；checkbox 保留原生键盘行为。 */
+.ann-setting-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+.ann-setting-row>span:first-child{flex:1;min-width:0}
+.ann-switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+input.ann-switch-input[type=checkbox]{appearance:none;inline-size:34px;block-size:20px;border-radius:12px;background:var(--ann-border);border:0;position:relative;display:block;flex:none}
+input.ann-switch-input[type=checkbox]::before{content:"";position:absolute;inline-size:14px;block-size:14px;left:3px;top:3px;background:var(--ann-paper);border-radius:50%;border:0;transform:none}
+input.ann-switch-input[type=checkbox]:checked{background:var(--ann-accent)}
+input.ann-switch-input[type=checkbox]:checked::before{left:17px}
+.ann-icon-trigger{display:grid;place-items:center;width:var(--ann-control-height);height:var(--ann-control-height);list-style:none;cursor:pointer;border-radius:var(--ann-control-radius)}
+.ann-icon-trigger::-webkit-details-marker{display:none}
+.ann-icon-trigger:hover{background:var(--ann-hover)}

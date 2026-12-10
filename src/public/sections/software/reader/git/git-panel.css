@@ -18,8 +18,11 @@
 .git-commit-actions summary{cursor:pointer;list-style:none;padding:8px}
 .git-commit-actions>div{right:0;top:100%}
 .git-panel-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--ann-border)}
-.git-panel-sha{font-size:12px}.git-panel-sha summary{cursor:pointer}
-.git-panel-sha input{max-width:100%;font-size:12px}
+.reader .git-panel-sha{display:flex;flex:1 1 220px;flex-wrap:nowrap;align-items:center;gap:4px;min-width:0}
+.git-panel-sha input{flex:1;min-width:0;width:100%;max-width:none;font-size:12px}
+.git-panel-options{position:relative;margin-inline-start:auto}
+.git-panel-options .ann-menu{bottom:calc(100% + 4px);right:0}
+.git-panel-tools [data-git-history-status]:empty{display:none}
 
 .git-date{grid-column:2 / -1;font-size:11px;color:var(--ann-muted);padding:8px 6px 2px}
 .git-commit[data-in-range] .git-commit-title{color:var(--ann-accent)}

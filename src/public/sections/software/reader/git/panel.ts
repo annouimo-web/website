@@ -34,9 +34,10 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
     disable('[data-git-confirm]',s.baseline===s.current);disable('[data-git-refresh]');disable('[data-git-toggle]');
     disable('[data-git-remove-base]',!s.baseline);
     const update=!!s.tip&&s.tip!==s.current;
-    primary.textContent=update?'查看更新':'检查更新';
+    primary.textContent=update?'阅读最新版':'获取更新';
     primary.dataset.variant=update?'primary':'quiet';
     primary.disabled=s.busy||!s.current||!s.tracked;
+    primary.title=update?'阅读已获取的最新提交':'获取远程分支状态，不改变阅读版本';
     primary.onclick=()=>update?read(s.tip):host.check();
     $('[data-git-tracked]').textContent=s.tracked;
     const more=$<HTMLButtonElement>('[data-git-more]');more.hidden=!sources(s).some(sha=>(cursors.get(sha)??0)>0);more.disabled=s.busy;
@@ -68,6 +69,7 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   $('[data-git-more]').onclick=()=>void host.run(active=>load(active,true));
   graph.addEventListener('scroll',()=>{const more=$<HTMLButtonElement>('[data-git-more]');if(panel.open&&!more.hidden&&!more.disabled&&graph.scrollTop+graph.clientHeight>=graph.scrollHeight-80)more.click();});
   $('[data-git-remove-base]').onclick=()=>{close();host.removeBaseline();};
+  const options=$<HTMLDetailsElement>('[data-git-options]');panel.addEventListener('close',()=>{options.open=false;});
   $<HTMLFormElement>('[data-git-sha-form]').onsubmit=e=>{e.preventDefault();const sha=$<HTMLInputElement>('[data-git-sha]').value.trim().toLowerCase();if(/^[0-9a-f]{40}$/.test(sha))read(sha);};
   return {sync,load,close};
 }
