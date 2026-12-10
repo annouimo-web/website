@@ -25,6 +25,24 @@ try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
+  // 预览入口由公共 Site 提供，正式页面布局不依赖它。
+  for(const route of ['public/','admin/','public/software/','public/software/reader/','admin/gallery/library/','design/reader-git/']){
+    await page.goto(base+route);
+    const back=page.getByRole('link',{name:'返回工程预览首页',exact:true});
+    assert.equal(await back.getAttribute('href'),'/website/');
+    await back.click();
+    assert.equal(page.url(),base);
+    assert.equal(await page.locator('[data-preview-return]').count(),0);
+  }
+  await page.setViewportSize({width:1280,height:844});
+  for(const [route,expected] of [['public/writing/',1080],['public/software/',1080],['public/gallery/',1080],['admin/gallery/library/',1080],['admin/gallery/',720],['admin/gallery/work/?id=demo-02',720],['admin/gallery/collections/item/?id=demo-collection',720]]){
+    await page.goto(base+route);
+    const main=await page.locator('main').boundingBox();
+    const top=await page.locator('.topbar-inner').boundingBox();
+    assert.ok(Math.abs(main.width-expected)<2,route+' content width');
+    assert.ok(Math.abs(top.width-1080)<2,route+' topbar width');
+    if(expected===1080)assert.ok(Math.abs(top.x-main.x)<2,route+' alignment');
+  }
   // 两个独立应用入口使用相同主页组件，而非栏目内部顶栏。
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:844});

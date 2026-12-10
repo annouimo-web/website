@@ -47,7 +47,7 @@ files."index.xml.ts" = { name = "RSS 订阅", method = "Astro XML 路由" }
 
 ["src/public/sections"]
 name = "公开栏目"
-files."Catalog.astro" = { name = "栏目目录" }
+files."Catalog.astro" = { name = "栏目目录", method = "软件使用与源码入口指向实际软件；研究条目指向研究仓库" }
 files."index.ts" = { name = "栏目与站内路径定义" }
 
 ["src/public/sections/home"]
@@ -170,7 +170,7 @@ name = "共享能力"
 
 ["src/shared/design"]
 name = "公共设计"
-files."theme.css" = { name = "设计变量与主题", method = "light-dark 与显式系统颜色模式" }
+files."theme.css" = { name = "设计变量与主题", method = "明暗模式与统一首页、阅读、页面宽度及边距" }
 files."mark.svg" = { name = "网站标记", method = "主页标识与 favicon 同源，独立 SVG 适配明暗" }
 
 ["src/shared/design/agents"]
@@ -179,8 +179,8 @@ files."base.css" = { name = "全站基础样式" }
 
 ["src/shared/design/layout"]
 name = "公共布局组件"
-files."Site.astro" = { name = "站点外壳" }
-files."Page.astro" = { name = "栏目页面布局" }
+files."Site.astro" = { name = "站点外壳", method = "仅预览构建提供返回工程预览入口" }
+files."Page.astro" = { name = "栏目页面布局", method = "默认宽页面；阅读型页面显式选择阅读宽度" }
 files."Home.astro" = { name = "主页布局" }
 files."Topbar.astro" = { name = "顶栏导航" }
 files."Heading.astro" = { name = "标题区" }

@@ -48,6 +48,14 @@ jobs:
           for route in ("public", "admin", "design", "public/software/reader", "design/gallery-progress", "design/reader-git"):
               assert f'href="/website/{route}/"' in entry, route
           assert 'aria-label="应用预览"' in entry and 'aria-label="设计预览"' in entry
+          assert 'data-preview-return' not in entry
+          for route in ('public','admin','public/gallery','public/software','public/software/reader','admin/gallery/library','admin/gallery/collections/item','design','design/reader-git'):
+              html=(dist / route / 'index.html').read_text()
+              assert 'data-preview-return' in html and 'href="/website/"' in html, route
+          software=(dist / 'public/software/index.html').read_text()
+          assert 'Annouimo Web' not in software
+          assert 'repo=annouimo-web%2Freader' in software and 'https://github.com/annouimo-web/reader' in software
+          assert 'repo=Routilet%2Froutilet' in software and 'https://github.com/Routilet/routilet' in software
           assert f'https://github.com/annouimo-web/website/commit/{os.environ["GITHUB_SHA"]}' in entry
           for route in ("design", "design/gallery-progress", "design/reader-git"):
               html = (dist / route / "index.html").read_text()
@@ -168,6 +176,9 @@ jobs:
           from pathlib import Path
           html = Path("dist/admin/index.html").read_text()
           assert 'href="/deployment/"' in html
+          for target in ('public','admin'):
+              for path in Path('dist',target).rglob('*.html'):
+                  assert 'data-preview-return' not in path.read_text(), path
           assert 'data-preview="false"' in Path("dist/admin/deployment/index.html").read_text()
           assert 'href="/gallery/"' in html, "production admin must link to Gallery"
           assert "管理应用尚未接入正式服务" not in html
