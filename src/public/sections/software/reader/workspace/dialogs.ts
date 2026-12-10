@@ -2,6 +2,7 @@ import type { ReadingSession, Active } from '../app/session';
 import { browseRepository, filterRepositories } from './repositories';
 import { repositoryName, ownerName } from './links';
 import { errorMessage, savePreferences } from './preferences';
+import { mountRepositoryStatus } from './repository-status';
 import { saveToken } from './credentials';
 import type { AnnSelect } from '../../../../../shared/design/controls/agents/select';
 
@@ -233,5 +234,6 @@ export function mountDialogs(root:HTMLElement,s:ReadingSession,actions:{
  }
 
  $('[data-panel-close]').onclick=()=>dialog.close();
- return {showOpen,showSettings,get open(){return dialog.open;}};
+ const showStatus=()=>{if(s.repo)mountRepositoryStatus(panel('工程状态'),s,()=>dialog.open&&$('#reader-panel-title').textContent==='工程状态',actions.render);};
+ return {showOpen,showSettings,showStatus,get open(){return dialog.open;}};
 }

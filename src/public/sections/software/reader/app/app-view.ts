@@ -56,6 +56,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   const link = $<HTMLAnchorElement>('[data-github]');
   const copy=$<HTMLButtonElement>('[data-copy-link]');
   link.hidden=copy.hidden=!snapshot;copy.disabled=busy;
+  const status=$<HTMLButtonElement>('[data-repository-status]');status.hidden=!snapshot;status.disabled=busy;
   const semantic=$<HTMLButtonElement>('[data-semantic-toggle]');
   semantic.hidden=!s.semantics;semantic.disabled=busy;
   semantic.setAttribute('aria-pressed',String(s.semanticEnabled));
@@ -133,7 +134,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
     version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??'')+':'+s.navigationRevision,animate,marks:s.baseline?s.marks:undefined,semanticChanges:s.semanticChanges,lineCounts:s.lineCounts});
  }
  function render(animate:boolean){updateToolbar();drawFile();drawNav(animate);}
- function bind(commands:{settings:()=>void;openRepository:()=>void;escape:()=>void}){
+ function bind(commands:{settings:()=>void;openRepository:()=>void;repositoryStatus:()=>void;escape:()=>void}){
   repository.addEventListener('change',()=>{
    const target=repository.value;
    if(target==='__open__'){repository.value=s.repo;commands.openRepository();}
@@ -163,6 +164,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   $('[data-full]').onclick=()=>{s.full=!s.full;actions.render(true);};
   $('[data-diff]').onclick=()=>{s.difference=s.difference?undefined:s.changes.find(change=>change.path===s.currentPath);actions.render(true);};
   $('[data-settings-open]').onclick=commands.settings;
+  $('[data-repository-status]').onclick=commands.repositoryStatus;
   root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)commands.escape();});
   new ResizeObserver(()=>{
    const width=stage.clientWidth;if(width===lastWidth)return;lastWidth=width;

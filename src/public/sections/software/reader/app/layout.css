@@ -113,3 +113,15 @@
 .reader-source-modes button{flex:1;min-height:40px;}
 .reader-source-modes button[aria-pressed=true]{background:var(--ann-hover);color:var(--ann-accent);border-color:var(--ann-control-border);}
 .reader-source-modes button[aria-pressed=false]{border-color:transparent;}
+
+.reader-status-view{display:grid;gap:1.35rem;}
+.reader-status-head,.reader-status-run{display:flex;align-items:center;gap:8px;}
+.reader-status-head{justify-content:space-between;}
+.reader-status-view h3{font-size:1rem;margin:0 0 8px;}
+.reader-status-run{padding:6px 0;align-items:baseline;}
+.reader-status-run>div{flex:1;min-width:0;overflow-wrap:anywhere;}
+.reader-status-run .meta,.reader-status-view a{font-size:12px;overflow-wrap:anywhere;}
+.reader-run-state{font-size:12px;white-space:nowrap;color:var(--ann-muted);}
+.reader-run-state[data-state=success]{color:var(--reader-added)}
+.reader-run-state[data-state=failure],.reader-run-state[data-state=timed_out]{color:var(--reader-deleted)}
+.reader-status-view section>a{display:inline-block;margin-top:8px;}

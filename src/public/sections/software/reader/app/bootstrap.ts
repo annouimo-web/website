@@ -7,7 +7,7 @@ import { mountDialogs } from '../workspace/dialogs';
 import { errorMessage } from '../workspace/preferences';
 import { loadToken } from '../workspace/credentials';
 import type { Node } from '../navigation/model';
-import { readingTarget } from '../workspace/links';
+import { readingTarget, githubReadingTarget, resolveGithubReadingTarget } from '../workspace/links';
 
 // Reader 不再预设任何仓库。用户可以直接打开公开仓库，关注只是为了方便日后切换。
 // 通过链接进入时打开链接指定的内容，否则恢复上次阅读（无需关注）。
@@ -69,7 +69,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
 
   // Esc 优先交给弹窗，再关闭 Git 面板、退出全屏或返回目录。
   view.bind({
-    settings:dialogs.showSettings, openRepository:dialogs.showOpen, 
+    settings:dialogs.showSettings, openRepository:dialogs.showOpen, repositoryStatus:dialogs.showStatus, 
     escape:()=>{
       if(dialogs.open||git.close())return;
       if(session.full){session.full=false;render(true);}
@@ -81,6 +81,19 @@ export function mountReader(root: HTMLElement, core: Reader) {
   // 链接有误就提示原因，不恢复其他阅读记录。阅读中不改变地址栏，刷新时按原链接重新打开。
   void customElements.whenDefined('ann-select').then(()=>{
     try {
+      const query=new URLSearchParams(location.search);
+      if(query.has('github')){
+        const href=query.get('github')??'',parsed=githubReadingTarget(href);
+        if(!parsed||query.getAll('github').length!==1)throw Error('无效的 GitHub 阅读链接');
+        void run(async active=>{
+          const branches=parsed.refPath?await core.listBranches(parsed.repo):[];
+          if(!active())return;
+          const target=resolveGithubReadingTarget(href,branches);
+          if(!target){location.replace(parsed.url);return;}
+          try{await browseRepository(session,target.repo,active,target,undefined,true);}
+          catch(error){if(active())location.replace(parsed.url);}
+        });return;
+      }
       const target=readingTarget(location.search);
       if(target&&'owner' in target)void run(active=>browseOwner(session,target.owner,active));
       else if(target)void run(active=>browseRepository(session,target.repo,active,target));

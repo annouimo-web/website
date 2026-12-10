@@ -79,7 +79,8 @@ files."layout.css" = { name = "阅读器布局与控件样式", method = "局部
 name = "阅读工作区"
 files."repositories.ts" = { name = "仓库与分支选择", method = "Reader Core" }
 files."preferences.ts" = { name = "阅读设置", method = "localStorage" }
-files."links.ts" = { name = "阅读链接", method = "URL 参数" }
+files."links.ts" = { name = "阅读链接", method = "URL 参数；GitHub 仓库、分支、提交路径安全解析" }
+files."repository-status.ts" = { name = "工程状态", method = "按需读取公开 Actions 与 Pages；使用 Core 认证与额度" }
 files."credentials.ts" = { name = "浏览器凭证", method = "独立 localStorage 键，不进入缓存或分享链接" }
 files."dialogs.ts" = { name = "添加阅读来源与设置", method = "打开仓库与关注所有者共用入口；设置管理已有来源、Token 与缓存" }
 
@@ -191,7 +192,7 @@ files."navigation.ts" = { name = "导航数据定义" }
 
 ["src/shared/design/content"]
 name = "公共正文排版"
-method = "Article + prose CSS"
+method = "Article + prose CSS；H2 强调色，不自动生成章节分割线"
 leaf = true
 
 ["src/shared/design/controls"]
