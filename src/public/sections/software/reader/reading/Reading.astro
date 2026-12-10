@@ -20,7 +20,14 @@ import 'katex/dist/katex.min.css';
       <button type="button" data-close aria-label="关闭文件">关闭</button>
     </div>
   </header>
-  <!-- 注释本身就是展开入口，不另加箭头和提示文字；
-       悬停或聚焦时给出轻量反馈，代码在注释下方展开。 -->
+  <!--
+    ## 注释阅读
+
+    注释像普通 Markdown 正文一样阅读，可以选择和复制文字。
+    有对应代码时，在正文左侧显示一个小箭头。
+    点击箭头才展开下方代码，正文不充当按钮。
+
+    折叠时不额外占一行，不显示语言、行数或卡片。
+    -->
   <div class="reader-file" data-file tabindex="0"></div>
 </section>

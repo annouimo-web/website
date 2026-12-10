@@ -78,7 +78,7 @@ function codeBlock(rows: Row[], before: Colored, after: Colored, comparing: bool
 }
 
 // 目前只支持 TS、JS、Astro 和 CSS，只提取独占一行的注释。
-// 去掉注释符号，保留原来的缩进。
+// 去掉注释符号和公共缩进，保留段落空行与相对缩进。
 export function supportsReview(language: string) {
   return ['ts','tsx','mts','cts','js','jsx','mjs','cjs','astro','css','typescript','javascript'].includes(language);
 }
@@ -91,8 +91,14 @@ function commentText(text: string) {
 }
 
 // 一段连续的注释对应它之后、下一段注释之前的代码，不考虑函数和类的嵌套关系。
-// 用 HTML 原生的 details 元素折叠代码；没有注释的代码也有单独的展开入口。
-// 如果代码有变化但注释没变，就在注释旁标记；没有代码的注释不用展开。
+// ## 注释与代码
+//
+// 注释复用现有 Markdown 渲染器和正文样式，主要用于标题、加粗和简单段落。
+// 代码默认折叠，点击正文左侧的小箭头展开；不把正文当作按钮。
+// 文件开头没有注释的代码用弱化的“源码”入口，整个文件没有注释则直接显示代码。
+//
+// 比较仍按源码行进行：注释增删保留背景色，代码变化通过箭头颜色提示。
+// 不为复杂 Markdown 结构另建比较算法；原始代码始终保留精确差异。
 function commentDocument(rows: Row[], before: Colored, after: Colored, comparing: boolean) {
   const isComment = (row: Row) => row.kind === 'removed'
     ? before?.commentLines.has(row.old!) : after?.commentLines.has(row.next!);
