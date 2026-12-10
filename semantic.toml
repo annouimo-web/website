@@ -192,7 +192,7 @@ files."navigation.ts" = { name = "导航数据定义" }
 
 ["src/shared/design/content"]
 name = "公共正文排版"
-method = "Article + prose CSS；H2 强调色，不自动生成章节分割线"
+method = "Article + prose CSS；标题统一正文色与字重，以字号和留白分级，不自动生成章节分割线"
 leaf = true
 
 ["src/shared/design/controls"]
