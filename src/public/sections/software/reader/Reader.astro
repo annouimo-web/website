@@ -20,7 +20,10 @@ const breadcrumb = [
 ---
 
 <div class="reader" data-reader data-git-demo={gitDemo ? '' : undefined}>
-  <!-- 顶栏复用网站的 Topbar 和 Select；追踪分支由 Git 面板管理。 -->
+  <!-- 顶栏保留网站完整面包屑，复用 Topbar 与 Select。所有者、仓库、追踪分支集中在同一组选择控件，单选项也保持入口稳定。
+       仓库菜单包含打开其他仓库；取消独立根目录按钮，通过工程路径返回根目录。暂时移除路径搜索界面，保留 Core 的搜索能力。
+       顶栏独立操作仅保留更多与 Git：更多包含复制阅读链接、在 GitHub 中打开及设置。Git 面板负责历史版本与比较。
+       追踪分支不等于固定阅读提交；切换分支保持现有追踪语义，历史阅读时在分支旁显示短 SHA。宽屏优先单行，空间不足时允许换行。 -->
   <div class="reader-toolbar">
     <Topbar breadcrumb={breadcrumb} />
 
