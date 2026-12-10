@@ -5,6 +5,7 @@ import { mountGit } from '../git/controller';
 import { mountReaderView } from './app-view';
 import { mountDialogs } from '../workspace/dialogs';
 import { errorMessage } from '../workspace/preferences';
+import { loadToken } from '../workspace/credentials';
 import type { Node } from '../navigation/model';
 import { readingTarget } from '../workspace/links';
 
@@ -20,6 +21,7 @@ export function mountReader(root: HTMLElement, core: Reader) {
   let operation=0;
 
   function render(animate=false) {
+    if(session.snapshot&&!core.isAccessible(session.snapshot.repository)){session.clearReading();notice('仓库已不再公开 (404)');}
     view.render(animate);
     git.sync();
   }
@@ -61,7 +63,9 @@ export function mountReader(root: HTMLElement, core: Reader) {
     browseOwner:target=>void run(active=>browseOwner(session,target,active)),
   });
   const git=mountGit(root,session,run,()=>render(true),notice);
-  const dialogs=mountDialogs(root,session,{run,render,followPath});
+  const dialogs=mountDialogs(root,session,{run,render,followPath,accessChanged:()=>{
+    session.retryAccess();render();void session.analyze(()=>render());
+  }});
 
   // Esc 优先交给弹窗，再关闭 Git 面板、退出全屏或返回目录。
   view.bind({
@@ -88,5 +92,5 @@ export function mountReader(root: HTMLElement, core: Reader) {
 
 // 正式入口只初始化真实阅读会话；模拟数据由设计预览页面单独加载。
 for (const root of document.querySelectorAll<HTMLElement>('[data-reader]:not([data-git-demo])')) {
-  mountReader(root, new Reader());
+  mountReader(root, new Reader(undefined,undefined,loadToken()));
 }

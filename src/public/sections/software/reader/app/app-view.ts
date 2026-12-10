@@ -20,7 +20,10 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
  const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
  const stage=$('[data-stage]'),reading=$('[data-reading]'),file=$('[data-file]');
  const repository=$<AnnSelect>('#reader-repository');
- const fileView=new FileView(file,actions.followPath);
+ const fileView=new FileView(file,actions.followPath,()=>{
+   if(s.snapshot&&!s.core.isAccessible(s.snapshot.repository)){s.clearReading();s.notice('仓库已不再公开 (404)');actions.render(true);return true;}
+   return false;
+ });
  const navigation=mountNavigation(root,actions.select);
  let displayed='',lastWidth=0;
  const current=()=>s.current;
@@ -112,7 +115,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   $('[data-full]').textContent = full ? '退出全屏' : '全屏';
   $('[data-full]').hidden = stage.clientWidth < 700;
   file.classList.toggle('is-wrapped', wrap);
-  const key = JSON.stringify([repo, snapshot.commit, target, source, difference && baseline?.commit]);
+  const key = JSON.stringify([repo, snapshot.commit, target, source, difference && baseline?.commit,s.accessRevision]);
   if (key === displayed) {
    if (anchor) fileView.scrollTo(anchor);
   } else {

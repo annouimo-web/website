@@ -5,6 +5,7 @@ import { readContent, githubUrl, extension, imageTypes, type Comparison } from '
 import { markdown, imageLoadMargin } from './markdown';
 import { highlightBlock } from './highlight';
 import { mountCode } from './code';
+import { errorMessage } from '../workspace/preferences';
 
 
 function sourceLanguage(path:string){
@@ -19,7 +20,7 @@ export class FileView {
   private urls: string[] = [];
   private headings = new Map<string, HTMLElement>();
 
-  constructor(private readonly element: HTMLElement, private readonly follow: (path: string, anchor?: string) => boolean) {}
+  constructor(private readonly element: HTMLElement, private readonly follow: (path: string, anchor?: string) => boolean, private readonly onAccessError=()=>false) {}
 
   // 打开文件时从顶部显示加载状态，根据内容类型选择阅读方式。
   // 两个版本正文相同时，提示文件模式或类型变化。
@@ -59,10 +60,10 @@ export class FileView {
         mountCode(this.element, content.text, sourceLanguage(path));
       }
     } catch (error) {
-      if (generation !== this.generation) return;
+      if (generation !== this.generation||this.onAccessError()) return;
       const message = document.createElement('p');
       message.className = 'reader-placeholder';
-      message.textContent = error instanceof Error ? error.message : String(error);
+      message.textContent = errorMessage(error);
       const link = document.createElement('a');
       const version = comparison && !comparison.change.after ? comparison.baseline : snapshot;
       link.href = githubUrl(version, path, (comparison?.change.after ?? comparison?.change.before)?.type === 'tree');
@@ -163,7 +164,7 @@ export class FileView {
         if (!resource || !mime) continue;
         snapshot.readFile(resource).then(bytes => {
           if (generation === this.generation) this.setImage(target, bytes, mime);
-        }).catch(() => {});
+        }).catch(() => {if(generation===this.generation)this.onAccessError();});
       }
     }, { root: this.element, rootMargin: imageLoadMargin });
     for (const img of prose.querySelectorAll('img[data-resource]')) observer.observe(img);

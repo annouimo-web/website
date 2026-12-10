@@ -79,8 +79,9 @@ files."layout.css" = { name = "阅读器布局与控件样式", method = "局部
 name = "阅读工作区"
 files."repositories.ts" = { name = "仓库与分支选择", method = "Reader Core" }
 files."preferences.ts" = { name = "阅读设置", method = "localStorage" }
+files."credentials.ts" = { name = "浏览器凭证", method = "独立 localStorage 键，不进入缓存或分享链接" }
 files."links.ts" = { name = "阅读链接", method = "URL 参数" }
-files."dialogs.ts" = { name = "打开仓库与设置弹窗", method = "公共控件、归档筛选与仓库元数据刷新" }
+files."dialogs.ts" = { name = "打开仓库与设置弹窗", method = "公共控件、Token 与额度管理、归档筛选、按访问时间清理缓存" }
 
 ["src/public/sections/software/reader/navigation"]
 name = "目录导航"
