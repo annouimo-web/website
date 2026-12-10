@@ -114,14 +114,30 @@
 .reader-source-modes button[aria-pressed=true]{background:var(--ann-hover);color:var(--ann-accent);border-color:var(--ann-control-border);}
 .reader-source-modes button[aria-pressed=false]{border-color:transparent;}
 
-.reader-status-view{display:grid;gap:1.35rem;}
-.reader-status-head,.reader-status-run{display:flex;align-items:center;gap:8px;}
-.reader-status-head{justify-content:space-between;}
-.reader-status-view h3{font-size:1rem;margin:0 0 8px;}
-.reader-status-run{padding:6px 0;align-items:baseline;}
+.reader-status-trigger{position:relative;}
+.reader-status-dot{position:absolute;inset-block-start:3px;inset-inline-end:3px;width:7px;height:7px;border-radius:50%;background:currentColor;display:none;}
+.reader-status-trigger[data-state=active]{color:var(--reader-modified);}
+.reader-status-trigger[data-state=success]{color:var(--reader-added);}
+.reader-status-trigger[data-state=failure]{color:var(--reader-deleted);}
+.reader-status-trigger[data-state=unavailable]{color:var(--ann-muted);}
+.reader-status-trigger:is([data-state=active],[data-state=success],[data-state=failure],[data-state=unavailable]) .reader-status-dot{display:block;}
+.reader-status-view{display:grid;gap:1.4rem;}
+.reader-status-head,.reader-status-section-head,.reader-status-run{display:flex;align-items:center;gap:8px;}
+.reader-status-head,.reader-status-section-head{justify-content:space-between;}
+.reader-status-view h3{font-size:1rem;margin:0;}
+.reader-status-view .meta{font-size:12px;overflow-wrap:anywhere;}
+.reader-status-view .reader-status-note{margin:.25rem 0 .5rem;}
+.reader-status-workflow + .reader-status-workflow{margin-top:.75rem;}
+.reader-status-run{padding:3px 0;align-items:center;}
 .reader-status-run>div{flex:1;min-width:0;overflow-wrap:anywhere;}
-.reader-status-run .meta,.reader-status-view a{font-size:12px;overflow-wrap:anywhere;}
+.reader-status-latest strong{font-size:.95rem;font-weight:600;}
+.reader-status-view a{font-size:12px;overflow-wrap:anywhere;text-decoration:none;}
+.reader-status-view a:hover{text-decoration:underline;}
 .reader-run-state{font-size:12px;white-space:nowrap;color:var(--ann-muted);}
-.reader-run-state[data-state=success]{color:var(--reader-added)}
-.reader-run-state[data-state=failure],.reader-run-state[data-state=timed_out]{color:var(--reader-deleted)}
-.reader-status-view section>a{display:inline-block;margin-top:8px;}
+.reader-run-state[data-state=success]{color:var(--reader-added);}
+.reader-run-state:is([data-state=failure],[data-state=timed_out],[data-state=action_required]){color:var(--reader-deleted);}
+.reader-run-state:is([data-state=in_progress],[data-state=queued],[data-state=waiting],[data-state=requested],[data-state=pending]){color:var(--reader-modified);}
+.reader-status-workflow summary{cursor:pointer;min-height:28px;display:list-item;width:fit-content;line-height:28px;}
+.reader-status-history{padding-inline-start:.85rem;}
+.reader-status-view section>div>p{margin:.3rem 0;}
+@media(max-width:420px){.reader-toolbar .reader-actions{gap:2px;}.reader-status-run{gap:6px;}.reader-status-run>div{min-width:0;}.reader-status-view .reader-status-note{font-size:11px;}}

@@ -80,7 +80,7 @@ name = "阅读工作区"
 files."repositories.ts" = { name = "仓库与分支选择", method = "Reader Core" }
 files."preferences.ts" = { name = "阅读设置", method = "localStorage" }
 files."links.ts" = { name = "阅读链接", method = "URL 参数；GitHub 仓库、分支、提交路径安全解析" }
-files."repository-status.ts" = { name = "工程状态", method = "按需读取公开 Actions 与 Pages；使用 Core 认证与额度" }
+files."repository-status.ts" = { name = "工程状态", method = "顶栏入口；最近 Actions 按工作流分组，运行中仅弹窗内低频刷新；使用 Core 认证与额度" }
 files."credentials.ts" = { name = "浏览器凭证", method = "独立 localStorage 键，不进入缓存或分享链接" }
 files."dialogs.ts" = { name = "添加阅读来源与设置", method = "打开仓库与关注所有者共用入口；设置管理已有来源、Token 与缓存" }
 
