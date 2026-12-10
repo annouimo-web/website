@@ -20,36 +20,15 @@ const breadcrumb = [
 ---
 
 <div class="reader" data-reader data-git-demo={gitDemo ? '' : undefined}>
-  <!--
-  # 顶栏
-
-  顶栏保留网站的完整面包屑，沿用 Topbar 和 Select 控件。
-  宽屏尽量放在一行，空间不足时允许换行。
-
-  ## 选择仓库
-
-  依次选择所有者、仓库和分支。
-  即使只有一个选项，也保留下拉入口，避免控件随选项数量变化。
-
-  仓库菜单可以打开其他仓库。通过工程路径返回根目录，不再单设按钮。
-  路径搜索暂时取消，但保留 Core 的搜索能力。
-
-  ## 选择分支
-
-  切换分支时，不立即改变正在阅读的内容。
-  可以先在 Git 面板查看更新，再决定阅读哪个提交。
-  阅读的不是分支最新提交时，在分支旁显示短 SHA。
-
-  ## 其他操作
-
-  顶栏只保留两个独立按钮：
-
-  - **更多**：复制阅读链接、在 GitHub 中打开、设置。
-  - **Git**：查看历史版本和比较版本。
-  -->
+  <!-- # 顶栏 -->
   <div class="reader-toolbar">
+    <!-- 保留网站统一的面包屑。宽屏尽量单行，空间不足时允许换行。 -->
     <Topbar breadcrumb={breadcrumb} />
 
+    <!--
+    ## 选择仓库
+    即使只有一个选项，也保留下拉入口，避免切换控件的样式随数量变化。
+    -->
     <div class="reader-context" data-context>
       {gitDemo ? (
         <>
@@ -64,23 +43,30 @@ const breadcrumb = [
             <Select id="reader-org" label="所有者" options={[]} value="" compact />
           </div>
           <span class="reader-separator" aria-hidden="true">/</span>
+          <!-- 仓库菜单也可以打开其他仓库，不再单设按钮。 -->
           <div data-repository hidden>
             <Select id="reader-repository" label="仓库" options={[]} value="" compact />
           </div>
           <span class="reader-separator" aria-hidden="true">·</span>
+          <!-- **切换分支不改变正在阅读的内容。** 可以先查看更新，再决定读哪个版本。 -->
           <div data-branch hidden><Select id="git-branch" label="追踪分支" options={[]} value="" compact /></div>
+          <!-- 阅读的不是分支最新版本时，显示当前提交的短 SHA。 -->
           <span class="meta" data-reading-sha hidden></span>
         </>
       )}
     </div>
 
+    <!-- 通过工程路径返回上级或根目录。路径搜索暂时取消，Core 的搜索能力仍保留。 -->
     <nav data-breadcrumb aria-label="工程路径" hidden></nav>
 
-    <!-- 模拟预览只提供 Git 交互，不显示不可用的真实仓库操作。 -->
-    <!-- 空工作区也提供打开入口；更多菜单只显示当前可用的对象操作。 -->
+    <!--
+    ## 其他操作
+    顶栏只保留更多和 Git 两个按钮。模拟预览不显示真实仓库操作。
+    -->
     <div class="reader-actions">
       {!gitDemo && (
         <>
+          <!-- **更多**：把复制链接、GitHub 入口和设置放在一起，只显示当前可用的操作。 -->
           <div class="reader-more">
             <button type="button" data-more-toggle aria-label="更多操作" aria-expanded="false" aria-controls="reader-more-actions" title="更多操作">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
@@ -93,6 +79,7 @@ const breadcrumb = [
           </div>
         </>
       )}
+      <!-- **Git**：打开或关闭历史与版本比较面板。 -->
       <button
         type="button"
         data-git-toggle
@@ -102,10 +89,12 @@ const breadcrumb = [
     </div>
   </div>
 
+  <!-- # 工作区 -->
   <div class="reader-workspace">
     <div class="reader-stage" data-stage>
       <Navigation />
       <Reading />
+      <!-- 未打开仓库时直接在空工作区提供打开入口，不另建首页。 -->
       <div class="reader-placeholder" data-empty hidden>
         {!gitDemo && <><p data-empty-message></p><button type="button" data-empty-open>打开仓库</button></>}
       </div>
@@ -113,6 +102,7 @@ const breadcrumb = [
     <GitPanel demo={gitDemo} />
   </div>
 
+  <!-- # 状态与提示 -->
   <footer class="reader-status meta">
     <span data-status>{gitDemo ? "正在载入模拟数据…" : "尚未打开仓库"}</span>
     {gitDemo ? (

@@ -1,10 +1,11 @@
-// 打开文件时先显示源码，完成高亮和注释识别后，再切换到注释阅读。
-// 如果某个非空版本的高亮失败，或没有可提取的注释，就保留原始代码。
-// 两种阅读方式共用已经读取的内容和高亮结果，切换时不用再请求仓库。
+// # 源码阅读
+// 注释和代码交替排列，读者可以只读说明，也可以随时展开对应代码。
 import { compareLines } from './reading';
 import { highlightSource } from './highlight';
 import { markdown } from './markdown';
 
+// ## 打开文件
+// 先显示源码，再等待高亮和注释识别，避免让读者面对空白页面。
 export function mountSourceReview(element: HTMLElement, after: string, language: string, before?: string) {
   const comparing = before !== undefined;
   const rows = rowsFor(after, before);
@@ -14,6 +15,7 @@ export function mountSourceReview(element: HTMLElement, after: string, language:
   let oldColors: Colored, newColors: Colored;
   let raw = false;
   let documentView: HTMLElement | undefined;
+  // 注释模式与原始代码模式共用同一份内容，切换时不重新请求仓库。
   const draw = () => {
     host.replaceChildren(!raw && documentView ? documentView : codeBlock(rows, oldColors, newColors, comparing));
     if (button) {
@@ -29,6 +31,7 @@ export function mountSourceReview(element: HTMLElement, after: string, language:
   ]).then(([oldResult, newResult]) => {
     if (!host.isConnected) return;
     oldColors = oldResult; newColors = newResult;
+    // 高亮失败或没有可用注释时，保留原始代码。
     if (supportsReview(language) && (!before || oldColors) && (!after || newColors)) {
       documentView = commentDocument(rows, oldColors, newColors, comparing);
     }
@@ -36,8 +39,8 @@ export function mountSourceReview(element: HTMLElement, after: string, language:
   }).catch(() => {});
 }
 
-// 比较时根据行差异，分别从修改前后的完整文件中取出已经高亮的代码。
-// 增删标记不改变语法颜色；如果高亮后的文字与原文不一致，就显示原文。
+// ## 按行比较
+// 记录每行在新旧文件中的位置，后面可以直接取出对应的高亮结果。
 type Row = { text: string; kind: 'same' | 'added' | 'removed'; old?: number; next?: number };
 type Colored = Awaited<ReturnType<typeof highlightSource>>;
 
@@ -51,6 +54,8 @@ function rowsFor(after: string, before?: string): Row[] {
   })));
 }
 
+// ## 显示代码
+// 增删背景不改变语法颜色。如果高亮文字与原文不同，就直接显示原文。
 function codeBlock(rows: Row[], before: Colored, after: Colored, comparing: boolean) {
   const pre = document.createElement('pre');
   pre.className = comparing ? 'reader-diff' : 'reader-code';
@@ -78,12 +83,13 @@ function codeBlock(rows: Row[], before: Colored, after: Colored, comparing: bool
   return pre;
 }
 
-// 目前只支持 TS、JS、Astro 和 CSS，只提取独占一行的注释。
-// 去掉注释符号和公共缩进，保留段落空行与相对缩进。
+// ## 提取注释
+// 目前只支持 TS、JS、Astro 和 CSS，仅识别独占一行的注释。
 export function supportsReview(language: string) {
   return ['ts','tsx','mts','cts','js','jsx','mjs','cjs','astro','css','typescript','javascript'].includes(language);
 }
 
+// 去掉注释符号，留下实际的说明文字。
 function commentText(text: string) {
   const line = text.replace(/\r?\n$/, '').trimStart();
   return line.replace(/^(?:\*\/|-->)\s*$/, '')
@@ -91,6 +97,8 @@ function commentText(text: string) {
     .replace(/[ \t]*(?:\*\/|-->)[ \t]*$/, '');
 }
 
+// ## 渲染注释
+// 复用 Markdown 渲染器，主要用于标题、加粗和自然段。
 function renderComments(rows: Row[], comparing: boolean) {
   const prose = document.createElement('div');
   prose.className = 'reader-comment-prose prose';
@@ -101,6 +109,7 @@ function renderComments(rows: Row[], comparing: boolean) {
     if (last && (!comparing || last[0].kind === row.kind)) last.push(row);
     else groups.push([row]);
   }
+  // 去掉公共缩进，保留段落空行与相对缩进。
   const texts = rows.map(row => commentText(row.text));
   const indents = texts.filter(text => text.trim()).map(text => text.match(/^[ \t]*/)?.[0].length ?? 0);
   const indent = indents.length ? Math.min(...indents) : 0;
@@ -120,15 +129,9 @@ function renderComments(rows: Row[], comparing: boolean) {
   return prose;
 }
 
-// 一段连续的注释对应它之后、下一段注释之前的代码，不考虑函数和类的嵌套关系。
-// ## 注释与代码
-//
-// 注释复用现有 Markdown 渲染器和正文样式，主要用于标题、加粗和简单段落。
-// 代码默认折叠，点击正文左侧的小箭头展开；不把正文当作按钮。
-// 文件开头没有注释的代码用弱化的“源码”入口，整个文件没有注释则直接显示代码。
-//
-// 比较仍按源码行进行：注释增删保留背景色，代码变化通过箭头颜色提示。
-// 不为复杂 Markdown 结构另建比较算法；原始代码始终保留精确差异。
+// ## 关联注释与代码
+// 一段连续的注释对应下一段注释之前的代码，不分析函数或类的嵌套关系。
+// 整个文件没有注释时，直接显示源码。
 function commentDocument(rows: Row[], before: Colored, after: Colored, comparing: boolean) {
   const isComment = (row: Row) => row.kind === 'removed'
     ? before?.commentLines.has(row.old!) : after?.commentLines.has(row.next!);
@@ -146,6 +149,8 @@ function commentDocument(rows: Row[], before: Colored, after: Colored, comparing
     if (!hasCode && !hasText) continue;
     const section = document.createElement('section');
     section.className = 'reader-comment-section';
+    // ## 折叠代码
+    // 默认只在正文左侧显示箭头，正文仍可以正常选择和复制。
     if (hasCode) {
       const toggle = document.createElement('button');
       toggle.type = 'button';
@@ -153,6 +158,7 @@ function commentDocument(rows: Row[], before: Colored, after: Colored, comparing
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', '展开源码');
       toggle.title = '展开源码';
+      // 代码有变化时用箭头颜色提示；注释差异已经按行着色。
       if (code.some(row => row.kind !== 'same')) toggle.classList.add('has-code-change');
       const arrow = document.createElement('span');
       arrow.className = 'reader-code-arrow';
@@ -167,6 +173,7 @@ function commentDocument(rows: Row[], before: Colored, after: Colored, comparing
         toggle.title = block.hidden ? '展开源码' : '折叠源码';
       };
       section.append(toggle);
+      // 文件开头没有说明的代码，使用一个弱化的“源码”入口。
       if (!hasText) {
         prose.classList.add('reader-unannotated');
         prose.textContent = '源码';
