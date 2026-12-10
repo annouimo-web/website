@@ -2,10 +2,11 @@ import { defineConfig } from 'astro/config';
 import createMarkdownConfig from './src/shared/markdown/agents/config.mjs';
 import remarkWorkReference from './src/admin/sections/gallery/agents/remark-work-reference.mjs';
 
-// 四个源码目标：公开站、管理端、Reader 与预览入口。
+// public 承载所有公开页面及软件，包括 Reader；admin 负责授权访问的管理功能。
+// preview 只生成开发预览入口与设计示例，不作为正式站点发布。
 const target = process.env.WEBSITE_TARGET || 'public';
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
-if (!['public', 'admin', 'reader', 'preview'].includes(target)) throw new Error('Unknown build target: ' + target);
+if (!['public', 'admin', 'preview'].includes(target)) throw new Error('Unknown build target: ' + target);
 if (target === 'preview' && !isPreview) throw new Error('Preview entry cannot be built for production');
 
 const previewBase = target === 'preview' ? '/website' : '/website/' + target;
@@ -46,6 +47,6 @@ export default defineConfig({
   publicDir: './src/' + target + '/assets',
   outDir: output,
   site: isPreview ? 'https://annouimo-web.github.io'
-    : target === 'reader' ? undefined : target === 'admin' ? 'https://admin.annouimo.com' : 'https://www.annouimo.com',
+    : target === 'admin' ? 'https://admin.annouimo.com' : 'https://www.annouimo.com',
   ...(isPreview ? { base: previewBase } : {}),
 });

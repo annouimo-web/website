@@ -1,0 +1,26 @@
+---
+// 复用公开站的正文、高亮和公式样式，不使用 Article 的文章布局。
+import '../../../../../shared/design/content/agents/prose.css';
+import 'katex/dist/katex.min.css';
+---
+<section class="reader-reading" data-reading aria-label="文件阅读" hidden>
+  <header class="reader-reading-head">
+    <div>
+      <strong data-filename></strong>
+      <div class="meta" data-filemeta></div>
+    </div>
+    <!-- 源码和比较视图共用注释阅读与原始代码切换按钮。
+         其他按钮随文件类型和比较状态显示。 -->
+    <div class="reader-reading-actions">
+      <button type="button" data-diff hidden>差异</button>
+      <button type="button" data-source hidden>源码</button>
+      <button type="button" data-review-mode hidden>原始代码</button>
+      <button type="button" data-wrap hidden>换行</button>
+      <button type="button" data-full>全屏</button>
+      <button type="button" data-close aria-label="关闭文件">关闭</button>
+    </div>
+  </header>
+  <!-- 注释本身就是展开入口，不另加箭头和提示文字；
+       悬停或聚焦时给出轻量反馈，代码在注释下方展开。 -->
+  <div class="reader-file" data-file tabindex="0"></div>
+</section>

@@ -1,0 +1,39 @@
+---
+import Select from '../../../../../shared/design/controls/Select.astro';
+import './git-panel.css';
+const { demo = false } = Astro.props;
+---
+<aside id="reader-git-panel" class="reader-git-panel" data-git-panel aria-label="Git 面板" hidden={!demo}>
+  <header class="git-panel-head">
+    <strong>Git</strong>
+    <Select id={demo?'demo-branch':'git-branch'} label="追踪分支" value={demo?'dev':''} options={demo?[{value:'dev',label:'dev'},{value:'main',label:'main'},{value:'feature/diagnostics',label:'feature/diagnostics'}]:[]} compact />
+    <button type="button" data-git-tip aria-label="阅读分支最新提交" title="阅读分支最新提交">最新</button>
+    <button type="button" data-git-close aria-label="关闭 Git 面板">×</button>
+  </header>
+  {!demo && <div class="git-panel-tools">
+    <button type="button" data-git-check>检查分支更新</button>
+    <button type="button" data-git-refresh>刷新分支列表</button>
+    <button type="button" data-git-more hidden>加载更多提交</button>
+    <span class="meta" data-git-history-status role="status"></span>
+  </div>}
+  <div class="git-panel-history" data-git-history aria-label="提交关系图"></div>
+  <div class="git-panel-selection">
+    <div class="git-panel-caption">选中 <code data-git-selected></code></div>
+    <div class="git-panel-buttons">
+      <button type="button" data-git-read>阅读此版本</button>
+      <button type="button" data-git-baseline>设为基准</button>
+      <button type="button" data-git-temp>与当前版本比较</button>
+    </div>
+    <div class="git-panel-comparison">
+      <div class="git-panel-caption">基准 <code data-git-base-label></code><span aria-hidden="true">→</span> 阅读 <code data-git-reading-label></code></div>
+      <button type="button" data-git-compare>比较基准与当前</button>
+      {!demo && <button type="button" data-git-remove-base>移除基准</button>}
+      <div class="git-panel-caption git-comparison-caption" data-git-compare-label aria-live="polite"></div>
+      <div class="reader-change-counts" data-git-summary aria-label="比较文件统计" hidden></div>
+    </div>
+    {!demo && <details class="git-panel-sha">
+      <summary>打开指定提交</summary>
+      <form data-git-sha-form><input data-git-sha aria-label="提交 SHA" placeholder="40 位 Git SHA" required pattern="[a-fA-F0-9]{40}" /><button type="submit">打开提交</button></form>
+    </details>}
+  </div>
+</aside>

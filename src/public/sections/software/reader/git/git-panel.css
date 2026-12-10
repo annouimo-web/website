@@ -1,0 +1,43 @@
+/* 提交图与提交列表共用行高，连线与相应的提交按钮对齐。 */
+.reader-demo-label{font-size:11px;color:var(--ann-muted);white-space:nowrap}
+.reader-git-panel{--ann-control-height:32px;width:350px;flex:none;min-height:0;display:flex;flex-direction:column;border-inline-start:1px solid var(--ann-border);background:var(--ann-paper);color:var(--ann-text);font-size:13px;overflow:hidden}
+.git-panel-head{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--ann-border)}
+.git-panel-head strong{flex:none}
+.git-panel-head ann-select{flex:1;min-width:0}
+.git-panel-head .ann-select-menu{inset-inline-start:auto;inset-inline-end:0}
+.git-panel-head .ann-select-trigger{min-height:32px}
+.reader-git-panel button:not(.ann-select-trigger):not(.git-commit){font:inherit;font-size:12px;color:inherit;background:transparent;border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);padding:3px 7px;min-height:30px;cursor:pointer;white-space:nowrap}
+.reader-git-panel button[data-git-close]{font-size:18px!important;line-height:1;min-width:30px}
+.reader-git-panel button:hover:not(:disabled){background:var(--ann-hover)}
+.reader-git-panel button:disabled{opacity:.45;cursor:default}
+.git-panel-history{flex:1;min-height:0;overflow:auto;padding:6px 0;position:relative}
+/* The graph rail owns its own grid column. No button padding is responsible for separation. */
+.git-graph{display:grid;grid-template-columns:var(--git-rail) minmax(0,1fr);grid-auto-rows:44px;position:relative;min-width:0}
+.git-graph > svg{grid-column:1;grid-row:1 / -1;display:block;width:var(--git-rail);height:auto;pointer-events:none;position:absolute;inset:0 auto auto 0}
+.git-graph button.git-commit{grid-column:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;box-sizing:border-box;width:100%;min-width:0;height:44px;min-height:44px;padding:3px 8px;border:0;border-radius:0;text-align:left;gap:1px;background:transparent;line-height:1.3}
+.git-graph .git-commit[aria-pressed=true]{background:var(--ann-hover);box-shadow:inset -2px 0 var(--ann-accent)}
+.git-graph .git-commit:focus-visible{outline:1px solid var(--ann-focus);outline-offset:-1px}
+.git-commit-title{font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.git-commit-meta{display:flex;gap:5px;align-items:center;max-width:100%;min-width:0;flex-wrap:nowrap;font-size:10px;white-space:nowrap;color:var(--ann-muted);line-height:1.3}
+.git-commit-meta > span:first-child,.git-current,.git-base{flex:none}
+.git-ref{border:1px solid var(--ann-border);border-radius:3px;padding:0 3px;min-width:0;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.git-current{font-weight:600;color:var(--ann-accent)}
+.git-base{color:var(--reader-modified)}
+.git-panel-selection{display:grid;gap:5px;padding:8px 10px;border-top:1px solid var(--ann-border);background:var(--ann-paper)}
+.git-panel-caption{font-size:11px;color:var(--ann-muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.git-panel-caption code{color:var(--ann-text)}
+.git-panel-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.git-panel-comparison{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;border-top:1px solid var(--ann-border);padding-top:6px}
+.git-panel-comparison > .git-panel-caption:first-child{flex-basis:100%}
+.git-panel-selection [data-git-compare]{color:var(--ann-accent)!important;border-color:var(--ann-accent)!important}
+.git-comparison-caption{flex:1;min-width:0}
+.git-panel-comparison [data-git-summary]{flex-basis:100%;justify-content:flex-start}
+@media(max-width:900px){.reader-git-panel{position:absolute;inset:0;z-index:5;width:100%;border:0}.reader-stage:has(+ .reader-git-panel:not([hidden])){visibility:hidden}}
+
+.git-panel-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:5px 10px;border-bottom:1px solid var(--ann-border)}
+.git-panel-tools .meta{font-size:11px;flex:1 1 100%}
+.git-panel-sha{font-size:12px;color:var(--ann-muted)}
+.git-panel-sha summary{cursor:pointer}
+.git-panel-sha form{display:flex;gap:4px;margin-top:4px}
+.git-panel-sha input{flex:1;min-width:0;min-height:30px;padding:4px 6px;font-size:11px}
+.git-boundary{font-weight:600;color:var(--ann-muted)}

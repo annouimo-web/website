@@ -1,0 +1,15 @@
+---
+import Site from '../../../../shared/design/layout/Site.astro';
+import Reader from '../../../sections/software/reader/Reader.astro';
+---
+<Site title="Reader · Annouimo" noindex>
+  <main id="main"><Reader /></main>
+</Site>
+<style>
+  :global(body) { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+  main { flex:1; min-height:0; display:flex; }
+</style>
+
+<script>
+  import '../../../sections/software/reader/reader';
+</script>
