@@ -8,7 +8,7 @@ import { scenarios } from '../../sections/design/agents/gallery-progress';
 import '../../../admin/sections/gallery/agents/home.css';
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
-<Page {...designNavigation(base,true)} title="进度控件" noindex>
+<Page {...designNavigation(base,'gallery-progress')} title="进度控件" noindex>
   <Heading title="进度控件" />
   <p class="meta">独立边界测试，不修改日常模拟记录。</p>
   <Select id="gallery-scenario" label="模拟场景" value={scenarios[0].id} options={scenarios.map(scene=>({value:scene.id,label:scene.name}))} />

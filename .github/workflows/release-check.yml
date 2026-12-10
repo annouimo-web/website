@@ -45,8 +45,15 @@ jobs:
           for route in ("", "public", "admin", "design", "public/software/reader", "design/reader-git", "public/writing"):
               assert (dist / route / "index.html").is_file(), route
           entry = (dist / "index.html").read_text()
-          for route in ("public", "admin", "design", "public/software/reader", "design/reader-git"):
+          for route in ("public", "admin", "design", "public/software/reader", "design/gallery-progress", "design/reader-git"):
               assert f'href="/website/{route}/"' in entry, route
+          assert 'aria-label="应用预览"' in entry and 'aria-label="设计预览"' in entry
+          assert f'https://github.com/annouimo-web/website/commit/{os.environ["GITHUB_SHA"]}' in entry
+          for route in ("design", "design/gallery-progress", "design/reader-git"):
+              html = (dist / route / "index.html").read_text()
+              assert 'aria-label="栏目导航"' in html, route
+              for link in ("design", "design/gallery-progress", "design/reader-git"):
+                  assert f'href="/website/{link}/"' in html, (route, link)
           assert not (dist / "public/design/index.html").exists()
           assert not (dist / "reader").exists()
           reader = (dist / "public/software/reader/index.html").read_text()

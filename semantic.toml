@@ -228,7 +228,7 @@ files."demo-store.ts" = { name = "预览持久化" }
 
 ["src/preview"]
 name = "开发预览"
-method = "真实页面与模拟数据，不连接生产管理服务"
+method = "工程版本入口、真实应用预览与独立设计示例；不连接生产管理服务"
 leaf = true
 
 ["workers"]
