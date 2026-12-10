@@ -6,8 +6,9 @@ const publicSite = 'https://www.annouimo.com';
 const api = 'https://api.github.com/repos/annouimo-web/';
 const sha = (value:unknown):string|null => typeof value==='string' && /^[a-f0-9]{40}$/i.test(value) ? value : null;
 
+// Workers 旧兼容日期不支持 redirect:'error'；manual + 非 2xx 拒绝同样阻止重定向。
 async function read(url:string,http:Http) {
-  const response=await http(url,{headers:{Accept:'application/json','User-Agent':'Annouimo-Admin'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
+  const response=await http(url,{headers:{Accept:'application/json','User-Agent':'Annouimo-Admin'},cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(8000)});
   if(!response.ok)throw Error('读取失败');
   return await response.json() as Record<string,unknown>;
 }
@@ -46,7 +47,7 @@ export async function deployment(request:Request,env:Env,http:Http=fetch) {
     return json({message:'请求来源不允许'},403);
   if(!hook)return json({message:'尚未配置有效的公开站 Deploy Hook'},503);
   try{
-    const response=await http(hook,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000)});
+    const response=await http(hook,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(12000)});
     if(!response.ok)return json({message:'Cloudflare 未确认构建请求，请先核对构建记录。'},502);
     const data=await response.json() as {success?:boolean;result?:{build_uuid?:string;already_exists?:boolean;status?:string}};
     const result=data.result;
