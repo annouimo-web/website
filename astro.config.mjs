@@ -32,7 +32,7 @@ export default defineConfig({
         return `function disabled() { throw new Error('Gallery preview is disabled'); }
           export { disabled as browserDemoStore, disabled as readDemoWorks, disabled as saveDemoWork,
             disabled as mockLibrary, disabled as mockHome, disabled as mockDetail,
-            disabled as storedProgressHistory, disabled as getPreviewWorks, disabled as example,
+            disabled as storedProgressHistory, disabled as getPreviewCatalog, disabled as example,
             disabled as previewMock, disabled as confirmMock, disabled as backupMock };
           export const DEMO_KEY = '';`;
       },

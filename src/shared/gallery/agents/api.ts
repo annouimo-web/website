@@ -19,6 +19,7 @@ export interface Catalog {
   types: WorkType[];
   works: {
     id: string; title: string; typeId: string;
+    creator?: string | null; releaseYear?: number | null;
     progress: { value: number; scale: ProgressScale } | null;
     completed: boolean; previouslyCompleted: boolean;
   }[];
@@ -35,7 +36,7 @@ async function request<T>(action: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 export interface ActionResult<T> { result: T; backupRepository?: string | null }
-export const readCatalog = () => request<Catalog>('catalog');
+export const readCatalog = async () => galleryPreview ? (await import('../../../public/sections/gallery/agents/preview-data')).getPreviewCatalog() : request<Catalog>('catalog');
 export const readOverview = () => request<Overview>('overview');
 export const readHome = () => request<Overview>('home');
 export const readWork = (id: string) => request<Overview>('work?id=' + encodeURIComponent(id));

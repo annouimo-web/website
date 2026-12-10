@@ -57,7 +57,7 @@ leaf = true
 
 ["src/public/sections/gallery"]
 name = "公开陈列室"
-method = "公共 Gallery API 与进度格式"
+method = "分类总览与完整横向目录；沿用 Gallery 经历顺序"
 leaf = true
 
 ["src/public/sections/software"]
@@ -217,6 +217,7 @@ leaf = true
 name = "陈列室公共能力"
 files."progress.ts" = { name = "进度格式化", method = "前后台共享" }
 files."timeline.ts" = { name = "经历展示时间", method = "与 Gallery 时间补足规则一致" }
+files."catalog.ts" = { name = "公开目录分组", method = "保留服务端时间顺序与首页数量限制" }
 
 ["src/shared/gallery/agents"]
 name = "数据访问与预览存储"

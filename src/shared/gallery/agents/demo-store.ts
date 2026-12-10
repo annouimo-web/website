@@ -10,7 +10,9 @@ export interface DemoStorage { getItem(key:string):string|null; setItem(key:stri
 export function createDemoStore(storage: DemoStorage) {
   function read(): DemoWork[] {
     const raw=storage.getItem(DEMO_KEY);
-    return raw===null ? structuredClone(demoWorks) : JSON.parse(raw) as DemoWork[];
+    if(raw===null)return structuredClone(demoWorks);
+    const stored=JSON.parse(raw) as DemoWork[],ids=new Set(stored.map(w=>w.id));
+    return [...stored,...structuredClone(demoWorks.filter(w=>w.id.startsWith('demo-stress-')&&!ids.has(w.id)))];
   }
   function save(next: DemoWork, previous: DemoWork) {
     const works=read();

@@ -149,7 +149,8 @@ jobs:
               assert "page-heading" in html and "navigation-title" not in html, route
           assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery
           assert "物理世界奇遇记" not in public_gallery and "月亮与六便士" not in public_gallery
-          assert "科学革命的结构" in public_gallery and "海底两万里" in public_gallery
+          assert "data-group-template" in public_gallery and "data-work-template" in public_gallery
+          assert "demo-stress-" not in public_gallery
           assert "2026-12-01" not in public_gallery
           assert "/website/public/gallery/" in (dist / "public/index.html").read_text()
           print(f"Verified preview entry, {len(items)} published routes, RSS, build info and compiled collection")

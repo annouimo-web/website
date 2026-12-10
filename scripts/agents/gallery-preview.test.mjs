@@ -79,16 +79,23 @@ try {
     await checkTopbar(width,'article');
     await page.goto(base+'public/gallery/');
     nav=page.getByRole('navigation',{name:'栏目导航'});
+    await page.locator('[data-public-gallery][data-loaded]').waitFor();
     assert.equal(await nav.getByRole('button',{name:'全部',exact:true}).count(),0);
     await checkTopbar(width,'public gallery');
     assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'陈列室');
     const all=await page.locator('[data-work]:visible').count();
     await nav.getByRole('button',{name:'图书',exact:true}).click();
     assert.equal(await nav.locator('[aria-pressed="true"]').textContent(),'图书');
-    assert.ok(await page.locator('[data-work]:visible').count()<all);
+    assert.equal(await page.locator('#gallery-title').textContent(),'图书');
+    assert.ok(await page.locator('[data-work]:visible').count()>12);
+    assert.equal(new URL(page.url()).searchParams.get('type'),'图书');
+    await page.reload();await page.locator('[data-public-gallery][data-loaded]').waitFor();
+    assert.equal(await page.locator('#gallery-title').textContent(),'图书');
     await page.getByRole('navigation',{name:'当前位置'}).getByRole('link',{name:'陈列室',exact:true}).click();
     assert.equal(await nav.locator('[aria-pressed="true"]').count(),0);
     assert.equal(await page.locator('[data-work]:visible').count(),all);
+    assert.ok(await page.locator('[data-category]').count()>=5);
+    for(const group of await page.locator('[data-category]').all())assert.ok(await group.locator('[data-work]').count()<=12);
   }
   // 管理页面的功能选择与具体对象保持独立。
   for(const width of [320,390,1280]){
@@ -161,7 +168,7 @@ try {
   page.once('dialog',dialog=>dialog.accept());
   await page.locator('[data-reset]').click();
   await page.goto(base+'public/gallery/');
-  await page.waitForFunction(()=>document.querySelector('[data-count]').textContent.includes('部作品'));
+  await page.locator('[data-public-gallery][data-loaded]').waitFor();
   assert.equal(await item.count(),0);
   await page.goto(base+'admin/gallery/collections/');
   await page.locator('[data-collection-edit]').click();

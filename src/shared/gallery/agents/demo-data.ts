@@ -79,3 +79,11 @@ documentary.experiences=[experience('2026-11-27',null,[['2026-12-05',4]])];
 const movie=demoWorks.find(work=>work.id==='demo-07')!;
 movie.progressScale=null;
 movie.experiences=[{startedAt:'2026-01-15',completedAt:'2026-01-15',records:[]}];
+
+// 大目录仅用虚构名称测试横向网格、分类截断和长标题。
+for(const [type,total] of [['动画',160],['图书',65],['教材',25]] as const){
+  for(let i=0;i<total;i++){
+    const date=new Date(Date.UTC(2024,0,1+i)).toISOString().slice(0,10);
+    demoWorks.push({id:'demo-stress-'+type+'-'+i,title:'示例'+type+' '+(i+1)+(i%7===0?'：用于验证长标题在目录中的自然换行与阅读顺序':''),type,creator:null,year:null,progressScale:null,inHome:false,experiences:[experience(date,date,[])]});
+  }
+}
