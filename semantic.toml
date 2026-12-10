@@ -85,9 +85,10 @@ files."dialogs.ts" = { name = "打开仓库与设置弹窗", method = "公共控
 ["src/public/sections/software/reader/navigation"]
 name = "目录导航"
 files."Navigation.astro" = { name = "导航界面" }
-files."model.ts" = { name = "目录模型", method = "Core 快照、本地树转换" }
-files."navigation.ts" = { name = "多列导航", method = "独立实现" }
-files."icons.ts" = { name = "文件图标", method = "SVG" }
+files."classification.ts" = { name = "通用工程内容分类", method = "按人的阅读价值识别入口和外围内容" }
+files."model.ts" = { name = "目录模型", method = "Core 快照、语义登记与自然排序" }
+files."navigation.ts" = { name = "多列导航", method = "阅读路径与版本变化动态提升外围内容" }
+files."icons.ts" = { name = "文件图标", method = "共享分类规则、SVG 与类型配色" }
 files."semantic.ts" = { name = "工程语义读取", method = "smol-toml；固定快照与语义属性比较" }
 
 ["src/public/sections/software/reader/reading"]

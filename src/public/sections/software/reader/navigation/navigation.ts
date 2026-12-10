@@ -47,7 +47,7 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
    el.querySelector('[data-label]')!.append(label);
    el.title+=' · 路径不存在';el.setAttribute('aria-label',el.title);
   }
- const mark = n.missing || expanded.has(n.id) ? undefined : marks?.get(n.id);
+ const mark = n.missing || expanded.has(n.id) ? undefined : nodeMark(n);
   if (typeof mark==='string') {
    el.dataset.change=mark;el.classList.add(tones[mark]);
    const label=document.createElement('span');label.className='reader-change-mark';label.textContent=mark;
@@ -79,13 +79,22 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
     el.title+=' · '+group.title;el.insertBefore(group,el.querySelector('[data-arrow]'));
   }
   el.querySelector('[data-arrow]')!.textContent=n.kind==='file'?'':compressed&&path.some(p=>p.id===n.id)?'⌄':'›';
-  el.classList.toggle('is-muted',!!n.muted);
   if(path.some(p=>p.id===n.id))el.setAttribute('aria-current',path.at(-1)?.id===n.id?'true':'location');
   el.onclick=()=>select(n);return el;
  }
+ function nodeMark(n:Node){return marks?.get(n.id)??n.aliases?.map(id=>marks?.get(id)).find(Boolean);}
+ // 不额外保存展开状态。选中路径、已登记语义和实际变化优先于默认外围分类。
+ function compact(n:Node){
+   if(!n.aux||n.semantic||path.some(p=>p.id===n.id)||nodeMark(n))return false;
+   if(n.path!==undefined&&semanticChanges){
+     const prefix=n.path+'/';
+     if(semanticChanges.has(n.path)||n.kind==='dir'&&[...semanticChanges.keys()].some(p=>p.startsWith(prefix)))return false;
+   }
+   return true;
+ }
  function list(parent:HTMLElement,nodes:Node[],depth=0,expand?:Set<string>){
-  const aux=nodes.filter(n=>n.aux);
-  for(const n of nodes.filter(n=>!n.aux)){
+  const aux=nodes.filter(compact);
+  for(const n of nodes.filter(n=>!compact(n))){
    parent.append(makeNode(n,depth,!!expand));
    if(expand?.has(n.id)&&n.kind!=='file')list(parent,n.children,depth+1,expand);
   }

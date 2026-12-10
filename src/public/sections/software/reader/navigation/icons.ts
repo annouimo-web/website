@@ -1,4 +1,5 @@
 import type { Node } from './model';
+import { classify, type IconKind } from './classification';
 
 // 根据文件类型选择内置的单色 SVG 图标，不把仓库提供的文字拼入 SVG。
 const svg = (body: string) => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
@@ -33,36 +34,21 @@ const icons = {
   model: svg('<path d="m8 1.5 6 3.3v6.4L8 14.5l-6-3.3V4.8zM2 4.8 8 8l6-3.2M8 8v6.5"/>'),
   config: svg('<path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.5" fill="var(--ann-paper)"/><circle cx="11" cy="8" r="1.5" fill="var(--ann-paper)"/><circle cx="6" cy="12" r="1.5" fill="var(--ann-paper)"/>'),
   git: svg('<path d="m8 1.5 6.5 6.5L8 14.5 1.5 8zM5.5 5.5l5 5M8 8l2-2"/><circle cx="5.5" cy="5.5" r=".8"/><circle cx="10.5" cy="10.5" r=".8"/>'),
+  readme: svg('<path d="M1.5 3.5c2.5-1 4.5-.5 6.5 1 2-1.5 4-2 6.5-1v9c-2.5-1-4.5-.5-6.5 1-2-1.5-4-2-6.5-1zM8 4.5v9"/>'),
+  design: svg('<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 6h12M6 6v8M9 9h3m-3 2h3"/>'),
+  agreement: svg('<circle cx="5" cy="5" r="2"/><circle cx="11" cy="5" r="2"/><path d="M1.5 13v-2a3.5 3.5 0 0 1 7 0v2M8.5 8.5a3.5 3.5 0 0 1 6 2.5v2"/>'),
+  entry: svg('<circle cx="8" cy="8" r="6"/><path d="m6 4.5 5 3.5-5 3.5z"/>'),
+  module: svg('<path d="m8 1.5 6 3.3v6.4L8 14.5l-6-3.3V4.8zM2 4.8 8 8l6-3.2M8 8v6.5"/>'),
+  manifest: svg('<path d="m2 4 6-2 6 2v9H2zM2 4l6 2 6-2M8 6v7"/>'),
+  build: svg('<path d="m2 14 7-7M7 3l2-2 5 5-2 2-2-2-2 2-3-3z"/>'),
+  semantic: svg('<rect x="6" y="1" width="4" height="4" rx=".5"/><rect x="1" y="11" width="4" height="4" rx=".5"/><rect x="11" y="11" width="4" height="4" rx=".5"/><path d="M8 5v3H3v3m5-3h5v3"/>'),
   lock: svg('<rect x="3.5" y="7" width="9" height="7" rx="1"/><path d="M5.5 7V4a2.5 2.5 0 0 1 5 0v3M8 10v1.5"/>'),
 };
 
-type IconKind = keyof typeof icons;
-const extensions: Record<string, IconKind> = {
-  md:'markdown', markdown:'markdown', mdx:'markdown', txt:'document', rst:'document', adoc:'document', tex:'document',
-  py:'python', pyw:'python', js:'javascript', mjs:'javascript', cjs:'javascript', jsx:'javascript',
-  ts:'typescript', tsx:'typescript', mts:'typescript', cts:'typescript', rs:'rust', c:'c', h:'c',
-  cpp:'cpp', cc:'cpp', cxx:'cpp', hpp:'cpp', hxx:'cpp', go:'go',
-  sh:'shell', bash:'shell', zsh:'shell', fish:'shell', ps1:'shell', bat:'shell', cmd:'shell',
-  java:'code', kt:'code', swift:'code', rb:'code', lua:'code', cs:'code', php:'code', r:'code', m:'code', jl:'code', sql:'code',
-  html:'web', htm:'web', astro:'web', vue:'web', svelte:'web', css:'web', scss:'web', less:'web',
-  json:'data', jsonc:'data', toml:'data', yaml:'data', yml:'data', xml:'data', ini:'config', conf:'config', cfg:'config',
-  csv:'table', tsv:'table', xls:'table', xlsx:'table',
-  svg:'image', png:'image', jpg:'image', jpeg:'image', gif:'image', webp:'image', avif:'image', ico:'image', bmp:'image',
-  pdf:'pdf', mp3:'media', wav:'media', ogg:'media', mp4:'media', webm:'media', mov:'media',
-  step:'model', stp:'model', stl:'model', obj:'model', gltf:'model', glb:'model',
-  lock:'lock',
-};
-
 export function iconKind(node: Node): IconKind {
-  if (node.kind === 'dir') return node.semantic?.leaf ? 'model' : node.muted ? 'agents' : 'dir';
-  if (node.kind !== 'file') return node.kind;
-  const name = (node.path ?? node.name).split('/').at(-1)!.toLowerCase();
-  if (['.gitignore','.gitattributes','.gitmodules'].includes(name)) return 'git';
-  if (/^(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|.*\.lock)$/.test(name)) return 'lock';
-  if (/^(readme|license|copying|changelog|notice)(\.|$)/.test(name) && !name.includes('.')) return 'document';
-  if (['dockerfile','makefile','justfile','.editorconfig','.npmrc','.env'].includes(name)) return 'config';
-  const ext = name.includes('.') ? name.split('.').at(-1)! : '';
-  return Object.hasOwn(extensions, ext) ? extensions[ext] : 'file';
+  if(node.kind==='org'||node.kind==='repo')return node.kind;
+  if(node.kind==='dir'&&node.semantic?.leaf)return 'model';
+  return classify((node.path??node.name).split('/').at(-1)!,node.kind==='dir').icon;
 }
 
 export function nodeIcon(node: Node) {

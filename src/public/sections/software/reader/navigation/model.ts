@@ -1,5 +1,6 @@
 import type { Snapshot } from '@annouimo-web/reader';
 import type { Semantic, SemanticMap } from './semantic';
+import { classify } from './classification';
 
 
 // 语义允许先登记计划路径，以便在开发前讨论工程结构。
@@ -12,25 +13,27 @@ export type Node = {
   path?: string;
   aliases?: string[];
   children: Node[];
-  muted?: boolean;
   aux?: boolean;
+  priority?: number;
+  semanticOrder?: number;
   semantic?: Semantic;
   missing?: boolean;
 };
-const auxiliary = /^(\.gitignore|\.gitattributes|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|.*\.lock)$/;
 
 // 根据固定版本的文件路径生成目录树。目录排在文件之前，只有一个子目录时合并显示，
-// 保留原路径的别名以便跳转。agents 目录不继续向下合并，配置和锁文件紧凑显示。
+// 保留原路径的别名以便跳转。外围目录不继续向下合并，语义登记覆盖默认紧凑分类。
 export function makeTree(repo: string, snapshot: Snapshot, semantics?: SemanticMap, enabled = true): Node[] {
   const [owner, name] = repo.split('/');
+  const order=new Map([...semantics?.keys()??[]].map((path,i)=>[path,i]));
   const project: Node = { id: repo, name, kind: 'repo', path: '', children: [] };
   const index = new Map<string, Node>([['', project]]);
   for (const entry of snapshot.entries) {
     const name = entry.path.split('/').at(-1)!;
     const directory = entry.type === 'tree';
+    const category=classify(name,directory);
     index.set(entry.path, {
       id: repo + '/' + entry.path, name, kind: directory ? 'dir' : 'file', path: entry.path,
-      children: [], muted: directory && name === 'agents', aux: entry.type === 'blob' && auxiliary.test(name),
+      children: [], aux: category.compact, priority:category.priority,
     });
   }
   // 先保留实际路径，再补入登记的未来路径及必要的上级目录。
@@ -60,8 +63,8 @@ export function makeTree(repo: string, snapshot: Snapshot, semantics?: SemanticM
     const semantic = node.path === undefined ? undefined : semantics?.get(node.path);
     if (enabled && !insideLeaf && semantic) {
       node.semantic = semantic;
-      node.muted = false;
       node.aux = false;
+      node.semanticOrder=order.get(node.path!);
     }
     const raw = insideLeaf || !!semantic?.leaf;
     if (raw) node.children = node.children.filter(child => !child.missing);
@@ -72,23 +75,31 @@ export function makeTree(repo: string, snapshot: Snapshot, semantics?: SemanticM
   function compact(node: Node) {
     for (const child of node.children) compact(child);
     const child = node.children[0];
-    if (node.kind === 'dir' && !node.muted && !node.missing && !child?.missing && node.children.length === 1 && child.kind === 'dir' &&
+    if (node.kind === 'dir' && !node.aux && !node.missing && !child?.missing && node.children.length === 1 && child.kind === 'dir' &&
         !semantics?.has(node.path!) && !semantics?.has(child.path!)) {
       node.aliases = [node.id, ...(child.aliases ?? [])];
       node.name += '/' + child.name;
       node.id = child.id;
       node.path = child.path;
-      node.muted = child.muted;
+      node.aux = child.aux;
+      node.priority=child.priority;
       node.children = child.children;
     }
-    node.children.sort((a, b) =>
-      Number(a.kind === 'file') - Number(b.kind === 'file') ||
-      Number(!!a.muted) - Number(!!b.muted) ||
-      a.name.localeCompare(b.name));
+    node.children.sort(compareNodes);
   }
 
   compact(project);
   return [{ id: owner, name: owner, kind: 'org', children: [project] }];
+}
+
+const natural=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+export function compareNodes(a:Node,b:Node){
+  return Number(!!a.aux)-Number(!!b.aux) ||
+    (a.priority??100)-(b.priority??100) ||
+    Number(a.semanticOrder===undefined)-Number(b.semanticOrder===undefined) ||
+    (a.semanticOrder??0)-(b.semanticOrder??0) ||
+    Number(a.kind==='file')-Number(b.kind==='file') ||
+    natural.compare(a.name,b.name)||a.name.localeCompare(b.name);
 }
 
 export const nodeName = (node: Node) => node.semantic?.name ?? node.name;
