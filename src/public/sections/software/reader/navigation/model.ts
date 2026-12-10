@@ -1,4 +1,5 @@
 import type { Snapshot } from '@annouimo-web/reader';
+import type { Semantic, SemanticMap } from './semantic';
 
 
 // # 语义化文件树
@@ -16,12 +17,13 @@ export type Node = {
   children: Node[];
   muted?: boolean;
   aux?: boolean;
+  semantic?: Semantic;
 };
 const auxiliary = /^(\.gitignore|\.gitattributes|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|.*\.lock)$/;
 
 // 根据固定版本的文件路径生成目录树。目录排在文件之前，只有一个子目录时合并显示，
 // 保留原路径的别名以便跳转。agents 目录不继续向下合并，配置和锁文件紧凑显示。
-export function makeTree(repo: string, snapshot: Snapshot): Node[] {
+export function makeTree(repo: string, snapshot: Snapshot, semantics?: SemanticMap, enabled = true): Node[] {
   const [owner, name] = repo.split('/');
   const project: Node = { id: repo, name, kind: 'repo', path: '', children: [] };
   const index = new Map<string, Node>([['', project]]);
@@ -38,10 +40,24 @@ export function makeTree(repo: string, snapshot: Snapshot): Node[] {
     index.get(path.slice(0, Math.max(0, path.lastIndexOf('/'))))?.children.push(node);
   }
 
+  // 语义仅附着于真实节点，末端目录以下始终保留原始实现名称。
+  // 两种视图均保留语义目录边界，切换时不会丢失当前目录路径。
+  function decorate(node: Node, insideLeaf = false) {
+    const semantic = node.path === undefined ? undefined : semantics?.get(node.path);
+    if (enabled && !insideLeaf && semantic) {
+      node.semantic = semantic;
+      node.muted = false;
+      node.aux = false;
+    }
+    for (const child of node.children) decorate(child, insideLeaf || !!semantic?.leaf);
+  }
+  decorate(project);
+
   function compact(node: Node) {
     for (const child of node.children) compact(child);
     const child = node.children[0];
-    if (node.kind === 'dir' && !node.muted && node.children.length === 1 && child.kind === 'dir') {
+    if (node.kind === 'dir' && !node.muted && node.children.length === 1 && child.kind === 'dir' &&
+        !semantics?.has(node.path!) && !semantics?.has(child.path!)) {
       node.aliases = [node.id, ...(child.aliases ?? [])];
       node.name += '/' + child.name;
       node.id = child.id;
@@ -59,6 +75,8 @@ export function makeTree(repo: string, snapshot: Snapshot): Node[] {
   return [{ id: owner, name: owner, kind: 'org', children: [project] }];
 }
 
+export const nodeName = (node: Node) => node.semantic?.name ?? node.name;
+
 export function findPath(roots: Node[], id: string): Node[] {
   for (const node of roots) {
     if (node.id === id || node.aliases?.includes(id)) return [node];
@@ -70,7 +88,7 @@ export function findPath(roots: Node[], id: string): Node[] {
 
 export function getLevels(path: Node[]) {
   return path.filter(node => node.kind === 'repo' || node.kind === 'dir')
-    .map(node => ({ id: node.id, title: node.name, items: node.children }));
+    .map(node => ({ id: node.id, title: nodeName(node), items: node.children }));
 }
 
 // 宽屏优先用 220px 的目录列，为正文尽量留出 700px。

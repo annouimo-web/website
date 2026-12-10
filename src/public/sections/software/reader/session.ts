@@ -1,6 +1,7 @@
 import { type Reader, type Repository, type Branch, type Snapshot, type FileChange } from '@annouimo-web/reader';
 import { loadPreferences, savePreferences, type Position } from './preferences';
 import { makeTree, findPath, type Node } from './navigation/model';
+import { readSemantic, type SemanticMap } from './navigation/semantic';
 import { comparisonView, type NodeMark, type ChangeCounts } from './git/comparison';
 
 export type Active = () => boolean;
@@ -26,6 +27,9 @@ export class ReadingSession {
   marks?: ReadonlyMap<string, NodeMark>;
   totals: ChangeCounts = { A:0, M:0, D:0 };
   navigationSnapshot?: Snapshot;
+  semantics?: SemanticMap;
+  semanticEnabled = true;
+  navigationRevision = 0;
   full = false;
   source = false;
   wrap = true;
@@ -81,16 +85,28 @@ export class ReadingSession {
     const {changes, marks, totals, entries} = comparisonView(this.snapshot, this.baseline);
     this.changes=changes; this.marks=marks; this.totals=totals;
     this.navigationSnapshot={...this.snapshot, entries};
-    this.roots=makeTree(this.repo, this.navigationSnapshot);
+    this.rebuildNavigation(previousPath);
+    this.difference=this.current?.kind==='file' ? changes.find(change=>change.path===this.currentPath) : undefined;
+    this.full=this.source=false;
+    this.persist();
+  }
+
+  private rebuildNavigation(previousPath = this.currentPath) {
+    if (!this.navigationSnapshot) return;
+    this.roots=makeTree(this.repo, this.navigationSnapshot, this.semantics, this.semanticEnabled);
+    this.navigationRevision++;
     let candidate=previousPath;
     for (;;) {
       this.path=findPath(this.roots,candidate ? this.repo+'/'+candidate : this.repo);
       if(this.path.length || !candidate) break;
       candidate=candidate.includes('/') ? candidate.slice(0,candidate.lastIndexOf('/')) : '';
     }
-    this.difference=this.current?.kind==='file' ? changes.find(change=>change.path===this.currentPath) : undefined;
-    this.full=this.source=false;
-    this.persist();
+  }
+
+  toggleSemantic() {
+    if (!this.semantics) return;
+    this.semanticEnabled=!this.semanticEnabled;
+    this.rebuildNavigation();
   }
 
   // 离开仓库或确认失去访问权限时，清空旧版本及其目录和比较结果。
@@ -99,10 +115,13 @@ export class ReadingSession {
     this.difference=this.marks=undefined;
     this.changes=[]; this.totals={A:0,M:0,D:0};
     this.roots=[]; this.path=[];
+    this.semantics=undefined;this.semanticEnabled=true;this.navigationRevision++;
   }
 
   // 切换阅读提交统一经过 installSnapshot，再恢复阅读路径。
-  installSnapshot(next:Snapshot, branch:string, head:string, path:string) {
+  installSnapshot(next:Snapshot, branch:string, head:string, path:string, semantics?:SemanticMap) {
+    if (this.snapshot?.repository !== next.repository) this.semanticEnabled=true;
+    this.semantics=semantics;
     this.snapshot=next; this.tracked=branch; this.tip=head;
     if(this.baseline && this.baseline.repository!==this.repo) this.baseline=undefined;
     this.rebuild(path);
@@ -110,7 +129,9 @@ export class ReadingSession {
 
   async openCommit(commit:string,active:Active) {
     const next=await this.core.open(this.repo,commit);
-    if(active())this.installSnapshot(next,this.tracked,this.tip,this.currentPath);
+    if(!active())return;
+    const semantics=await readSemantic(next);
+    if(active())this.installSnapshot(next,this.tracked,this.tip,this.currentPath,semantics);
   }
 
   rememberedPosition(repo:string) { return this.remembered.get(repo); }

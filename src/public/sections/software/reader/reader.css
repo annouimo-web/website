@@ -83,5 +83,6 @@
 .reader-more-actions{position:absolute;inset-inline-end:0;top:calc(100% + 4px);z-index:21;display:grid;min-width:170px;padding:4px;background:var(--ann-paper);border:1px solid var(--ann-border);border-radius:var(--ann-control-radius);box-shadow:0 5px 16px #0001}
 .reader .reader-more-actions :is(button,a){display:block;text-align:start;text-decoration:none;font:inherit;font-size:13px;color:var(--ann-text);padding:8px 10px;border:0;background:transparent;min-height:36px;border-radius:3px}
 .reader .reader-more-actions :is(button,a):hover{background:var(--ann-hover)}
+.reader-more-actions [data-semantic-toggle][aria-pressed=true]::after{content:'✓';margin-inline-start:1em;color:var(--ann-accent)}
 .git-panel-tracked{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:700px){.reader-toolbar .topbar{flex-basis:100%;min-width:0}.reader-toolbar .topbar-inner{max-width:100%}.reader-toolbar .reader-context{flex:1 1 200px}.reader-toolbar .reader-actions{margin-inline-start:auto}.reader-context ann-select{max-width:65vw}}

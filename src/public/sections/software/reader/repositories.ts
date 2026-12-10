@@ -1,6 +1,7 @@
 import { GitHubError, type Snapshot, type Repository } from '@annouimo-web/reader';
 import type { ReadingSession, Active } from './session';
 import type { ReadingTarget } from './links';
+import { readSemantic } from './navigation/semantic';
 
 // 直接打开仓库时，从默认分支的最新提交和根目录开始；
 // 链接另有指定时按链接打开，只有恢复阅读才沿用旧记录。指定的分支和提交找不到时不回退。
@@ -27,11 +28,13 @@ export async function browseRepository(s:ReadingSession,target:string,active:Act
     next=await s.core.open(target,branch.commit);
   }
   if(!active())return;
+  const semantics=await readSemantic(next);
+  if(!active())return;
   s.owner=owner;s.repos=repos;s.repo=target;s.branches=available;s.baseline=undefined;
   const path=explicit?.path??saved?.path??'';
   // 通过链接打开文件或目录时，找不到该路径就显示根目录，并告诉用户原因。
   const missing=!!explicit&&!!path&&!next.entries.some(entry=>entry.path===path);
-  s.installSnapshot(next,branch.name,branch.commit,missing?'':path);
+  s.installSnapshot(next,branch.name,branch.commit,missing?'':path,semantics);
   if(missing)s.notice('找不到指定路径：'+path+'，已打开根目录。');
 }
 

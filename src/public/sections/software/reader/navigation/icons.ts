@@ -54,7 +54,7 @@ const extensions: Record<string, IconKind> = {
 };
 
 export function iconKind(node: Node): IconKind {
-  if (node.kind === 'dir') return node.muted || node.name.split('/').at(-1) === 'agents' ? 'agents' : 'dir';
+  if (node.kind === 'dir') return node.semantic?.leaf ? 'model' : node.muted ? 'agents' : 'dir';
   if (node.kind !== 'file') return node.kind;
   const name = (node.path ?? node.name).split('/').at(-1)!.toLowerCase();
   if (['.gitignore','.gitattributes','.gitmodules'].includes(name)) return 'git';

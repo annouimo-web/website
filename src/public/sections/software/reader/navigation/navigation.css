@@ -6,7 +6,11 @@
 .reader-column-title{font-size:12px;color:var(--ann-muted);padding:2px 8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reader-node{display:flex;width:100%;min-width:0;min-height:32px;gap:7px;align-items:center;text-align:start;padding:4px 8px;border:0;border-radius:4px;color:var(--ann-text);background:transparent;font:inherit;cursor:pointer}
 .reader-node[aria-current]{background:var(--ann-hover);color:var(--ann-accent);font-weight:600;box-shadow:inset 2px 0 var(--ann-accent)}
-.reader-node [data-name]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-node [data-label]{flex:1;min-width:0;display:grid;gap:1px}
+.reader-node [data-name]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-node [data-method]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:var(--ann-muted)}
+.reader-node:has([data-method]:not([hidden])){min-height:44px}
+.reader-tree .reader-node:has([data-method]:not([hidden])){min-height:40px}
 .reader-node [data-icon]{flex:none;width:15px;height:15px;color:var(--ann-muted)}
 .reader-node [data-icon] svg{width:15px;height:15px;display:block}
 .reader-node [data-arrow]{flex:none;font-size:14px;color:var(--ann-muted)}

@@ -82,6 +82,7 @@ files."Navigation.astro" = { name = "导航界面" }
 files."model.ts" = { name = "目录模型", method = "Core 快照、本地树转换" }
 files."navigation.ts" = { name = "多列导航", method = "独立实现" }
 files."icons.ts" = { name = "文件图标", method = "SVG" }
+files."semantic.ts" = { name = "工程语义读取", method = "smol-toml；固定快照与真实路径" }
 
 ["src/public/sections/software/reader/reading"]
 name = "文件阅读"

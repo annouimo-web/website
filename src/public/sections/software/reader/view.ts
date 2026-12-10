@@ -1,5 +1,5 @@
 import type { ReadingSession } from './session';
-import type { Node } from './navigation/model';
+import { nodeName, type Node } from './navigation/model';
 import type { AnnSelect } from '../../../../shared/design/controls/agents/select';
 import { FileView } from './reading/view';
 import { fileKind, githubUrl } from './reading/reading';
@@ -53,7 +53,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
     separator.setAttribute('aria-hidden', 'true');
     crumb.append(separator);
    }
-   crumb.append(button(node.name, () => actions.select(node)));
+   const label=button(nodeName(node), () => actions.select(node));label.title=node.name;crumb.append(label);
   }
   crumb.scrollLeft = crumb.scrollWidth;
   const owners=[...new Set([...settings.owners,...(owner?[owner]:[])])].map(value=>({value,label:value}));
@@ -73,6 +73,9 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   const link = $<HTMLAnchorElement>('[data-github]');
   const copy=$<HTMLButtonElement>('[data-copy-link]');
   link.hidden=copy.hidden=!snapshot;copy.disabled=busy;
+  const semantic=$<HTMLButtonElement>('[data-semantic-toggle]');
+  semantic.hidden=!s.semantics;semantic.disabled=busy;
+  semantic.setAttribute('aria-pressed',String(s.semanticEnabled));
   const target=linkTarget();
   if(target)link.href=githubUrl(target.snapshot,target.path,target.tree);
   $('[data-status]').textContent = snapshot
@@ -141,7 +144,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
 
  function drawNav(animate:boolean){
   navigation({path:s.path,reading:s.current?.kind==='file'||!!s.difference,full:s.full,
-    version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??''),animate,marks:s.baseline?s.marks:undefined});
+    version:(s.snapshot?.commit??'')+':'+(s.baseline?.commit??'')+':'+s.navigationRevision,animate,marks:s.baseline?s.marks:undefined});
  }
  function render(animate:boolean){updateToolbar();drawFile();drawNav(animate);}
  function bind(commands:{settings:()=>void;openRepository:()=>void;endComparison:()=>void;escape:()=>void}){
@@ -159,6 +162,7 @@ export function mountReaderView(root:HTMLElement,s:ReadingSession,actions:Action
   document.addEventListener('pointerdown',event=>{if(!(event.target instanceof window.Node)||!more.parentElement?.contains(event.target))closeMore();});
   more.parentElement?.addEventListener('focusout',event=>{if(!more.parentElement?.contains((event as FocusEvent).relatedTarget as globalThis.Node|null))closeMore();});
   root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();closeMore(true);}});
+  $('[data-semantic-toggle]').onclick=()=>{s.toggleSemantic();actions.render();};
   $('[data-copy-link]').onclick=async()=>{
    const target=linkTarget();
    if(!target)return;

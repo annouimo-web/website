@@ -1,4 +1,4 @@
-import { getLevels, layout, type Node } from './model';
+import { getLevels, layout, nodeName, type Node } from './model';
 
 import { iconKind, nodeIcon } from './icons';
 
@@ -32,22 +32,24 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
  let expanded = new Set<string>();
  function makeNode(n:Node,depth=0,compressed=false){
   const el=$<HTMLTemplateElement>('[data-node-template]').content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
-  el.dataset.node=n.id;el.title=n.name;el.style.setProperty('--depth',String(depth));
+  el.dataset.node=n.id;el.title=[n.name,n.semantic?.name,n.semantic?.method].filter(Boolean).join(' · ');el.style.setProperty('--depth',String(depth));
   el.dataset.iconKind=iconKind(n);
   el.querySelector('[data-icon]')!.innerHTML=nodeIcon(n);
-  el.querySelector('[data-name]')!.textContent=n.name;
+  el.querySelector('[data-name]')!.textContent=nodeName(n);
+  const method=el.querySelector<HTMLElement>('[data-method]')!;
+  method.textContent=n.semantic?.method??'';method.hidden=!n.semantic?.method;
  const mark = expanded.has(n.id) ? undefined : marks?.get(n.id);
   if (typeof mark==='string') {
    el.dataset.change=mark;el.classList.add(tones[mark]);
    const label=document.createElement('span');label.className='reader-change-mark';label.textContent=mark;
-   el.title=n.name+' · '+names[mark];el.setAttribute('aria-label',el.title);
+   el.title+=' · '+names[mark];el.setAttribute('aria-label',el.title);
    el.insertBefore(label,el.querySelector('[data-arrow]'));
   } else if (mark) {
    el.dataset.changedDir='';
    const kinds=(['A','M','D'] as const).filter(kind=>mark[kind]>0);
    if(kinds.length===1){el.dataset.dirChange=kinds[0];el.classList.add(tones[kinds[0]]);}
    const group=changeCountsElement(mark);
-   el.title=n.name+' · '+group.title;
+   el.title+=' · '+group.title;
    el.setAttribute('aria-label',el.title);
    el.insertBefore(group,el.querySelector('[data-arrow]'));
   }
@@ -90,7 +92,7 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   if(state.tree){
    tree.dataset.scrollKey='tree';
    const project=path.find(n=>n.kind==='repo')!;
-   tree.setAttribute('aria-label',project.name+' 工程树');
+   tree.setAttribute('aria-label',nodeName(project)+' 工程树');
    list(tree,project.children,0,treeExpanded);
   }
   for(const level of levels.slice(state.cut,state.cut+state.cols)){
