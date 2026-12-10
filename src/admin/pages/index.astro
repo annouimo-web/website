@@ -2,7 +2,7 @@
 import Site from '../../shared/design/layout/Site.astro';
 import Home from '../../shared/design/layout/Home.astro';
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
-const entries=[{name:'陈列室',description:'作品与进度管理',href:base+'/gallery/'}];
+const entries=[{name:'陈列室',description:'作品与进度管理',href:base+'/gallery/'},{name:'网站部署',description:'构建与发布公开网站',href:base+'/deployment/'}];
 ---
 <Site title="管理端 · Annouimo" noindex>
   <Home title="管理端" {entries} navigationLabel="管理应用" />

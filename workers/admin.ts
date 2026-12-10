@@ -1,10 +1,12 @@
 import { isAdmin, type AccessEnv } from './access.ts';
 import { json, privateResponse, readJson } from './http.ts';
+import { deployment } from './deployment.ts';
 
 type RPC = Record<string, (...args: any[]) => Promise<unknown>>;
 interface Env extends AccessEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
   GALLERY_ADMIN: RPC;
+  WEBSITE_DEPLOY_HOOK?: string;
 }
 
 // Route names and positional RPC arguments are controlled by this Worker.
@@ -17,12 +19,13 @@ const actions = {
 } as const;
 
 async function handle(request: Request, env: Env) {
-  if (!await isAdmin(request, env)) return json({ message: '需要具有陈列室管理权限的 Access 身份' }, 403);
+  if (!await isAdmin(request, env)) return json({ message: '需要具有管理权限的 Access 身份' }, 403);
   const { pathname, searchParams } = new URL(request.url);
   if (pathname !== '/api' && !pathname.startsWith('/api/')) {
     if (!['GET', 'HEAD'].includes(request.method)) return json({ message: '方法不允许' }, 405);
     return env.ASSETS.fetch(request);
   }
+  if (pathname.startsWith('/api/deployment/')) return deployment(request, env);
   // Read routes are explicit and use only authenticated, page-specific RPCs.
   const reads = {
     overview: ['getOverview', false],

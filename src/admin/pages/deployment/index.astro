@@ -1,0 +1,10 @@
+---
+import Page from '../../../shared/design/layout/Page.astro';
+import Heading from '../../../shared/design/layout/Heading.astro';
+import Deployment from '../../sections/deployment/Deployment.astro';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<Page title="网站部署" breadcrumb={[{name:'管理端',href:base+'/'},{name:'网站部署',href:base+'/deployment/'}]} noindex>
+  <Heading title="网站部署" />
+  <Deployment />
+</Page>

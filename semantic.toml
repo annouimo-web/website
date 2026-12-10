@@ -129,6 +129,10 @@ name = "管理路由"
 method = "Astro 文件路由，调用业务界面"
 leaf = true
 
+["src/admin/sections/deployment"]
+name = "公开站部署管理"
+method = "展示实际构建版本与源版本，手动触发既有 Workers Builds；预览模拟"
+
 ["src/admin/sections/gallery"]
 name = "陈列室管理"
 method = "公共 Gallery API；预览使用模拟数据"
@@ -231,6 +235,7 @@ leaf = true
 name = "服务接入与授权"
 method = "Cloudflare Workers / Service Bindings"
 files."public.ts" = { name = "公开站与目录接口", method = "Gallery 只读 RPC" }
-files."admin.ts" = { name = "管理站与业务接口", method = "Access 授权 + Gallery 管理 RPC" }
+files."admin.ts" = { name = "管理站与业务接口", method = "Access 授权、Gallery 管理 RPC 与公开站部署入口" }
+files."deployment.ts" = { name = "公开站部署接口", method = "读取构建信息与 GitHub main；服务端 Hook 仅触发，不伪造部署状态" }
 files."access.ts" = { name = "管理端身份验证", method = "jose / Cloudflare Access JWT" }
 files."http.ts" = { name = "公共 HTTP 响应处理" }

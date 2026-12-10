@@ -161,7 +161,7 @@ try {
     assert.equal(requests.length,0);
     await page.locator('#reader-repository .ann-select-trigger').click();
     await page.locator('#reader-repository [data-value="__open__"]').click();
-    await page.getByLabel('仓库',{exact:true}).waitFor();
+    await page.getByRole('textbox',{name:'仓库',exact:true}).waitFor();
     await page.locator('[data-panel-close]').click();
     assert.deepEqual((await preferences()).owners??[],[]);
     await page.goto(appUrl+'?branch=dev');
@@ -176,7 +176,7 @@ try {
     await page.goto(appUrl+'?branch=dev');
     await waitText('[data-notice]','请输入 GitHub 仓库');
     await page.locator('[data-empty-open]').click();
-    await page.getByLabel('仓库',{exact:true}).fill('https://github.com/'+repo);
+    await page.getByRole('textbox',{name:'仓库',exact:true}).fill('https://github.com/'+repo);
     await button('打开').click();
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')??'{}').lastReading?.commit==='3'.repeat(40));
     assert.deepEqual((await preferences()).owners,[]);

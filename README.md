@@ -6,7 +6,7 @@ Annouimo 网站的统一前端工程。公开页面静态生成，内容与独�
 - [预览总入口](https://annouimo-web.github.io/website/) · [公开网站](https://annouimo-web.github.io/website/public/) · [管理端](https://annouimo-web.github.io/website/admin/) · [写作](https://annouimo-web.github.io/website/public/writing/) · [Reader](https://annouimo-web.github.io/website/public/software/reader/) · [设计](https://annouimo-web.github.io/website/design/) · [构建版本](https://annouimo-web.github.io/website/build-info.json)
 - [网站重构总纲](https://github.com/annouimo-web/.github/blob/main/docs/architecture.md) · [协作约定](https://github.com/annouimo-web/.github/blob/main/docs/collaboration.md)
 
-当前：主页、写作和陈列室已正式上线；软件与研究已在候选版本接入精选入口。公开目录和私人管理端通过 [Gallery](https://github.com/annouimo-web/gallery) 的独立 RPC 读取或维护正式业务数据，历史迁移、正式修改方案和 GitHub 备份已经验收，转入按需维护。GitHub Pages 预览仍使用模拟业务数据。本阶段收尾 Reader、软件与研究入口，写作手动发布机制待确定。
+当前：主页、写作和陈列室已正式上线；软件与研究已在候选版本接入精选入口。公开目录和私人管理端通过 [Gallery](https://github.com/annouimo-web/gallery) 的独立 RPC 读取或维护正式业务数据，历史迁移、正式修改方案和 GitHub 备份已经验收，转入按需维护。GitHub Pages 预览仍使用模拟业务数据。本阶段收尾 Reader、软件与研究入口，管理端已在候选版本提供公开站部署入口，待正式配置与验收。
 
 [陈列室正式上线交接](https://github.com/annouimo-web/gallery/blob/main/docs/agents/production-handoff.md) · [陈列室隔离联调记录](docs/agents/gallery-integration-delivery.md) · [维护页面设计预览](https://annouimo-web.github.io/website/admin/gallery/maintenance/)
 

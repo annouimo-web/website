@@ -29,6 +29,8 @@ jobs:
         run: node --test src/admin/sections/gallery/agents/progress.test.ts
       - name: Gallery reference, detail and library tests
         run: node --test src/admin/sections/gallery/agents/remark-work-reference.test.mjs src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts src/admin/sections/gallery/agents/demo-store.test.ts
+      - name: Website deployment unit tests
+        run: node --test scripts/agents/deployment.test.mjs
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
@@ -79,6 +81,9 @@ jobs:
           assert info["website"] == os.environ["GITHUB_SHA"]
           assert info["branch"] == os.environ["GITHUB_REF_NAME"]
           assert (dist / "revision.txt").read_text().strip() == os.environ["GITHUB_SHA"]
+          assert (dist / "admin/deployment/index.html").is_file()
+          assert "data-preview=\"true\"" in (dist / "admin/deployment/index.html").read_text()
+          assert not (dist / "public/deployment/index.html").exists()
           assert not (dist / "admin/writing/index.html").exists()
           assert not (dist / "public/admin/index.html").exists()
           collection = (dist / "admin/gallery/collections/example/index.html").read_text()
@@ -155,6 +160,8 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           html = Path("dist/admin/index.html").read_text()
+          assert 'href="/deployment/"' in html
+          assert 'data-preview="false"' in Path("dist/admin/deployment/index.html").read_text()
           assert 'href="/gallery/"' in html, "production admin must link to Gallery"
           assert "管理应用尚未接入正式服务" not in html
           PY
