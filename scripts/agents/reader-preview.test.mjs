@@ -76,8 +76,8 @@ try {
     await page.locator('[data-node="annouimo-web/website/README.md"]').first().click({ timeout: 25_000 });
     await page.locator('[data-file] .prose h1').waitFor();
     assert.equal(await page.locator('[data-file] .prose h1').first().textContent(), 'Website');
-    const status = await page.locator('[data-status]').textContent();
-    assert.match(status, /annouimo-web\/website · dev · [a-f0-9]{7}/);
+    const status = await page.evaluate(()=>JSON.parse(localStorage.getItem('annouimo.reader.preferences.v1')).lastReading);
+    assert.equal(status.repo, repo);assert.equal(status.branch,'dev');assert.match(status.commit,/^[a-f0-9]{40}$/);
     const link = await page.locator('[data-github]').getAttribute('href');
     assert.match(link, /\/blob\/[a-f0-9]{40}\/README.md$/);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -146,6 +146,8 @@ try {
     assert.equal(requests.length,0);
     await page.goto(appUrl);
     await page.locator('[data-empty]').waitFor({state:'visible'});
+    assert.equal(await page.locator('[data-breadcrumb]').count(),0);
+    assert.deepEqual(errors, [], 'Reader must initialize without the removed breadcrumb');
     assert.equal(requests.length,0);
     await page.locator('#reader-repository .ann-select-trigger').click();
     await page.locator('#reader-repository [data-value="__open__"]').click();

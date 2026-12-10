@@ -78,8 +78,6 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   path = visiblePath;
   const levels=getLevels(path);
   const state=layout(stage.clientWidth,levels.length,reading,full);
-  // 工程路径提供返回根目录的稳定入口，不再另设根目录按钮。
-  $('[data-breadcrumb]').hidden=!path.length;
   const signature=JSON.stringify([path.map(n=>n.id),state,version]);
   if(lastLayout===signature)return;
   lastLayout=signature;
@@ -90,7 +88,6 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   tree.replaceChildren();columns.replaceChildren();
   tree.hidden=!state.tree;navigation.hidden=!state.tree&&!state.cols;
   // 同时检查树和目录列：折叠的目录显示内部变更统计，展开后由可见子节点承担提示。
-  // Git 面板的全局统计不受影响。
   const dirs=path.filter(n=>n.kind==='dir');
   const treeExpanded=new Set(dirs.slice(0,Math.max(0,state.cut-1)).map(n=>n.id));
   expanded=new Set([...levels.slice(state.cut,state.cut+state.cols).map(level=>level.id),
@@ -103,6 +100,14 @@ export function mountNavigation(root: HTMLElement, select: (node: Node) => void)
   }
   for(const level of levels.slice(state.cut,state.cut+state.cols)){
    const col=document.createElement('section');col.className='reader-column';col.dataset.scrollKey=level.id;col.setAttribute('aria-label',level.title);
+    // 窄屏只显示当前目录列；移除顶栏路径后，需要在目录内返回上级。
+    if(state.cut>0&&!state.tree&&level.id===levels[state.cut]?.id){
+      const parent=path.find(n=>n.id===levels[state.cut-1]?.id);
+      if(parent){
+        const back=document.createElement('button');back.type='button';back.className='reader-node';
+        back.textContent='‹ 上一级';back.onclick=()=>select(parent);col.append(back);
+      }
+    }
     list(col,level.items);columns.append(col);
   }
   for(const el of navigation.querySelectorAll<HTMLElement>('[data-scroll-key]'))el.scrollTop=scroll.get(el.dataset.scrollKey!)||0;
