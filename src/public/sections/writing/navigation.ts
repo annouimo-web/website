@@ -6,7 +6,7 @@ export function writingNavigation(category?: Category, articleTitle?: string) {
   const breadcrumb: BreadcrumbItem[] = [{name:'Annouimo',href:sitePath()},writing];
   if(articleTitle) breadcrumb.push({name:articleTitle,collapse:true});
   const navigation: NavigationItem[] = categories.map(({slug:key,name})=>({
-    name, href:categoryHref(key as Category), current:key===category?(articleTitle?'location':'page'):undefined,
+    name, href:categoryHref(key), current:key===category?(articleTitle?'location':'page'):undefined,
   }));
   return {breadcrumb,navigation};
 }

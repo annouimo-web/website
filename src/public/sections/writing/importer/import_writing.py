@@ -54,8 +54,9 @@ def import_articles(source, prefix):
             if images.setdefault(image.name, image) != image:
                 raise ValueError(f"Duplicate image filename: {image.name}")
         meta = article["meta"]
-        keep = ("title", "date")
-        front = json.dumps({**{k: meta[k] for k in keep if k in meta}, "category": article["section"], "slug": article["slug"]}, ensure_ascii=False) + "\n"
+        fields = {**meta, "category": article["section"], "slug": article["slug"]}
+        # JSON string literals are valid YAML scalars for Astro’s generated Markdown.
+        front = "".join(f"{key}: {json.dumps(value, ensure_ascii=False)}\n" for key, value in fields.items())
         filename = Path(article["section"]) / f"{article['slug']}.md"
         outputs[filename] = f"---\n{front}---\n{body}"
     content = MODULE.parent / "generated"

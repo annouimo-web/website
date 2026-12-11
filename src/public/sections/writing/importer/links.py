@@ -64,10 +64,12 @@ def process_body(body: str, info: dict, slug_index: dict, name_index: dict, conf
         target = (src_file.parent / unquote(path)).resolve()
         if target not in slug_index:
             target_name = Path(unquote(path)).name
-            for k in slug_index:
-                if k.name == target_name:
-                    target = k
-                    break
+            matches = [k for k in slug_index if k.name == target_name]
+            if len(matches) == 1:
+                target = matches[0]
+            elif len(matches) > 1:
+                warnings.append(f"链接目标不唯一: {path}")
+                return m.group(0)
         ref = make_ref(target, text)
         return ref if ref else m.group(0)
 

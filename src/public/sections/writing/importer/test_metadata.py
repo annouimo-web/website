@@ -26,6 +26,11 @@ class MetadataTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_metadata(config, {"技术/标题.md": "正文"})
 
+    def test_duplicate_article_route(self):
+        config = CONFIG + '\n[articles."技术/另一个标题.md"]\nslug = "my-title"\ndate = 2026-12-11\n'
+        with self.assertRaisesRegex(ValueError, "Duplicate article route"):
+            load_metadata(config, {"技术/标题.md": "正文", "技术/另一个标题.md": "正文"})
+
     def test_scope(self):
         for path in ("AGENTS.md", ".hidden/a.md", "随笔/.private/a.md"):
             self.assertFalse(visible_markdown(path))
