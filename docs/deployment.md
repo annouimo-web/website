@@ -25,7 +25,7 @@ Reader 位于 `/software/reader/`，随公开站静态构建，在浏览器中�
 | Build variable NODE_VERSION | 24 |
 | Build variable PYTHON_VERSION | 3.12 |
 
-公开站构建仍只导入公开的 Writing 内容。Gallery 接入版本使用 `wrangler.public.jsonc` 将静态公开产物和公开读取 Service Binding 一起部署。接入前先完成隔离环境验收及审批，当前生产流程以 `main` 的实际版本为准。
+公开站构建读取 writing/main 中的正式文章和 publishing.toml；不读取 dev 草稿或执行内容仓库代码。Gallery 接入版本使用 `wrangler.public.jsonc` 将静态公开产物和公开读取 Service Binding 一起部署。接入前先完成隔离环境验收及审批，当前生产流程以 `main` 的实际版本为准。
 
 ## 管理端
 

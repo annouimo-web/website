@@ -2,12 +2,12 @@
 import Page from '../../../shared/design/layout/Page.astro';
 import Heading from '../../../shared/design/layout/Heading.astro';
 import { writingNavigation } from './navigation';
-import { articles, categories, writing, type Category } from './index';
+import { articles, categoryName, writing, type Category } from './index';
 interface Props { category?: Category; }
 const { category } = Astro.props;
 const entries = category ? articles.filter(article => article.category === category) : articles;
 const years = [...new Set(entries.map(article => article.date.slice(0, 4)))];
-const title = category ? categories[category] : writing.name;
+const title = category ? categoryName(category) : writing.name;
 ---
 <Page {...writingNavigation(category)} {title}>
   <Heading title={title}>
@@ -20,7 +20,7 @@ const title = category ? categories[category] : writing.name;
         {entries.filter(article => article.date.startsWith(year)).map(article => (
           <li class="publication-entry">
             <a href={article.href}>{article.title}</a>
-            <span class="meta">{!category && <>{categories[article.category]} · </>}<time datetime={article.date}>{article.date.slice(5)}</time></span>
+            <span class="meta">{!category && <>{categoryName(article.category)} · </>}<time datetime={article.date}>{article.date.slice(5)}</time></span>
           </li>
         ))}
       </ul>

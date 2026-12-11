@@ -118,11 +118,11 @@ files."Archive.astro" = { name = "文章归档", method = "公共 Page / Heading
 files."index.ts" = { name = "文章索引", method = "Astro Markdown 模块" }
 files."navigation.ts" = { name = "写作导航" }
 
-["src/public/sections/writing/agents"]
+["src/public/sections/writing/importer"]
 name = "内容导入"
-files."import_writing.py" = { name = "公开文章导入", method = "Writing 仓库三字段 YAML；文件名即标题；构建时严格校验" }
-files."metadata.py" = { name = "写作元数据校验", method = "与 Writing Hook 同版；不执行内容仓库代码" }
-files."obsidian_links.py" = { name = "Markdown 与历史 Obsidian 链接转换" }
+files."import_writing.py" = { name = "公开文章导入", method = "Writing/main + publishing.toml；文件名即标题；构建时校验" }
+files."metadata.py" = { name = "写作元数据校验", method = "标准库 tomllib；文件与元数据一一对应" }
+files."links.py" = { name = "Markdown 与历史 Obsidian 链接转换" }
 
 ["src/admin"]
 name = "授权管理端"

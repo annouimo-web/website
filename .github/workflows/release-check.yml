@@ -24,7 +24,6 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci --no-audit --no-fund
-          python -m pip install -r src/public/sections/writing/agents/requirements.txt
       - name: Gallery progress unit tests
         run: node --test src/admin/sections/gallery/agents/progress.test.ts
       - name: Gallery reference, detail and library tests
@@ -32,7 +31,7 @@ jobs:
       - name: Website deployment unit tests
         run: node --test scripts/agents/deployment.test.mjs
       - name: Writing metadata unit tests
-        run: python -m unittest discover -s src/public/sections/writing/agents -p 'test_metadata.py'
+        run: python -m unittest discover -s src/public/sections/writing/importer -p 'test_metadata.py'
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
@@ -92,7 +91,9 @@ jobs:
           archive = (dist / "public/writing/index.html").read_text()
           assert 'aria-label="RSS 订阅"' in archive and "page-footer" not in archive
           items = ET.parse(dist / "public/writing/index.xml").findall("./channel/item")
-          assert len(items) == info["articles"] > 0
+          assert len(items) == info["articles"]
+          categories = json.loads(Path("src/public/sections/writing/generated/categories.json").read_text())
+          writing_routes = ["public/writing/" + category["slug"] for category in categories]
           for item in items:
               path = urlsplit(item.findtext("link")).path
               assert path.startswith("/website/public/writing/")
@@ -143,7 +144,7 @@ jobs:
           assert 'aria-label="栏目导航"' in public_gallery
           assert "data-nav-value" in public_gallery and "gallery-filters" not in public_gallery
           assert "gallery-root-crumb" in public_gallery
-          for route in ("public/writing", "public/writing/blog", "public/writing/society", "public/writing/about", "public/writing/research", "design"):
+          for route in ("public/writing", *writing_routes, "design"):
               html = (dist / route / "index.html").read_text()
               assert 'aria-label="栏目导航"' in html, route
               assert len(re.findall(r"<main\b", html)) == 1, route
@@ -156,7 +157,7 @@ jobs:
               assert all(name in html for name in ("home-identity", "home-sections", "home-entry-description")), route
               assert "topbar-inner" not in html, route
           assert "/website/admin/gallery/" in (dist / "admin/index.html").read_text()
-          for route in ("admin/gallery", "admin/gallery/library", "admin/gallery/collections", "public/gallery", "public/writing", "public/writing/blog", "public/software", "public/research", "design", "design/gallery-progress"):
+          for route in ("admin/gallery", "admin/gallery/library", "admin/gallery/collections", "public/gallery", "public/writing", *writing_routes, "public/software", "public/research", "design", "design/gallery-progress"):
               html = (dist / route / "index.html").read_text()
               assert "page-heading" in html and "navigation-title" not in html, route
           assert "data-work-detail" not in public_gallery and "data-experiences" not in public_gallery

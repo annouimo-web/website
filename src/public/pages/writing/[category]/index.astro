@@ -1,8 +1,8 @@
 ---
 import Archive from '../../../sections/writing/Archive.astro';
-import { categories, type Category } from '../../../sections/writing/index';
+import { categories } from '../../../sections/writing/index';
 export function getStaticPaths() {
-  return (Object.keys(categories) as Category[]).map(category => ({ params: { category }, props: { category } }));
+  return categories.map(({slug: category}) => ({ params: { category }, props: { category } }));
 }
 const { category } = Astro.props;
 ---

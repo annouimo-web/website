@@ -78,9 +78,13 @@ def process_body(body: str, info: dict, slug_index: dict, name_index: dict, conf
         text = parts[1].strip() if len(parts) > 1 else name
         if name.endswith(md_ext):
             name = name[: -len(md_ext)]
-        if name in name_index:
-            ref = make_ref(name_index[name], text)
+        matches = name_index.get(name, [])
+        if len(matches) == 1:
+            ref = make_ref(matches[0], text)
             return ref if ref else m.group(0)
+        if len(matches) > 1:
+            warnings.append(f"wikilink 目标不唯一: {name}")
+            return m.group(0)
         warnings.append(f"wikilink 目标未找到: {name}")
         return m.group(0)
 

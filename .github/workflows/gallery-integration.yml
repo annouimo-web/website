@@ -39,7 +39,6 @@ jobs:
       - name: Build separate Website targets
         run: |
           npm ci --no-audit --no-fund
-          python -m pip install -r src/public/sections/writing/agents/requirements.txt
           npm run build:public
           npm run build:admin
           npm run build:preview

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { articles, categories, writing } from '../../sections/writing/index';
+import { articles, categoryName, writing } from '../../sections/writing/index';
 
 const xml = (text: string) => text.replace(/[<>&"']/g, char =>
   ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[char]!);
@@ -20,7 +20,7 @@ export const GET: APIRoute = ({ site }) => {
       <link>${xml(absolute(article.href))}</link>
       <guid isPermaLink="true">${xml(absolute(article.href))}</guid>
       <pubDate>${new Date(article.date).toUTCString()}</pubDate>
-      <category>${xml(categories[article.category])}</category>
+      <category>${xml(categoryName(article.category))}</category>
     </item>`).join('\n')}
   </channel>
 </rss>`;

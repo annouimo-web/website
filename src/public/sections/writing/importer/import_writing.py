@@ -1,4 +1,4 @@
-"""Import explicitly published Markdown articles into the Astro build."""
+"""Import the published Writing snapshot into the Astro build."""
 import argparse
 from datetime import datetime
 from pathlib import Path
@@ -9,46 +9,36 @@ import subprocess
 import tempfile
 from types import SimpleNamespace
 
-import yaml
-
-from obsidian_links import process_body
-from metadata import visible_markdown, validate_articles
+from links import process_body
+from metadata import visible_markdown, load_metadata
 
 ROOT = Path(__file__).resolve().parents[5]
 MODULE = Path(__file__).resolve().parent
 WRITING_URL = "https://github.com/annouimo-web/writing.git"
 # Writing is data, never executable code. Keep the reviewed validator local.
 def load_articles(source):
-    entries, errors = [], []
+    entries = {}
     for path in sorted(source.rglob("*.md")):
         relative = path.relative_to(source).as_posix()
         if not visible_markdown(relative):
             continue
         if path.is_symlink() or not path.resolve().is_relative_to(source):
-            errors.append(f"{relative}: unsupported symbolic link")
-            continue
-        try:
-            entries.append((relative, path.read_text(encoding="utf-8-sig")))
-        except (OSError, UnicodeError) as exc:
-            errors.append(f"{relative}: {exc}")
-    records, problems = validate_articles(entries)
-    errors.extend(problems)
-    if errors:
-        raise ValueError("Writing 元数据检查失败（" + str(len(errors)) + " 项）：\n" + "\n".join(errors))
-    if not records:
-        raise ValueError("No publishable articles")
-    return [dict(src=source / path, meta=meta, body=body.lstrip("\n"), section=section, slug=slug)
-            for path, meta, body, section, slug in records]
+            raise ValueError(f"{relative}: unsupported symbolic link")
+        entries[relative] = path.read_text(encoding="utf-8-sig")
+    config = source / "publishing.toml"
+    if config.is_symlink():
+        raise ValueError("publishing.toml must be a regular file")
+    categories, records = load_metadata(config.read_text(encoding="utf-8"), entries)
+    return categories, [dict(src=source / path, meta=meta, body=body, section=section, slug=slug)
+                        for path, meta, body, section, slug in records]
 
 
 def import_articles(source, prefix):
-    articles = load_articles(source)
+    categories, articles = load_articles(source)
     index = {a["src"]: (a["section"], a["slug"]) for a in articles}
     names = {}
     for path in index:
-        if path.stem in names:
-            raise ValueError(f"Ambiguous article filename: {path.stem}")
-        names[path.stem] = path
+        names.setdefault(path.stem, []).append(path)
     config = SimpleNamespace(obsidian_dir=source, image_url_prefix=f"{prefix}/writing-assets/", article_url_prefix=f"{prefix}/writing", md_ext=".md")
     images = {}
     outputs = {}
@@ -65,14 +55,15 @@ def import_articles(source, prefix):
                 raise ValueError(f"Duplicate image filename: {image.name}")
         meta = article["meta"]
         keep = ("title", "date")
-        front = yaml.safe_dump({**{k: meta[k] for k in keep if k in meta}, "category": article["section"], "slug": article["slug"]}, allow_unicode=True)
+        front = json.dumps({**{k: meta[k] for k in keep if k in meta}, "category": article["section"], "slug": article["slug"]}, ensure_ascii=False) + "\n"
         filename = Path(article["section"]) / f"{article['slug']}.md"
         outputs[filename] = f"---\n{front}---\n{body}"
-    content = MODULE / "generated"
+    content = MODULE.parent / "generated"
     assets = ROOT / "src/public/assets/writing-assets"
     for directory in (content, assets):
         shutil.rmtree(directory, ignore_errors=True)
         directory.mkdir(parents=True)
+    (content / "categories.json").write_text(json.dumps(categories, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for filename, text in outputs.items():
         destination = content / filename
         destination.parent.mkdir(exist_ok=True)
@@ -87,7 +78,7 @@ def git_sha(directory):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Import explicitly published writing for each build")
+    parser = argparse.ArgumentParser(description="Import writing/main for each build")
     parser.add_argument("--source", type=Path, default=os.environ.get("WEBSITE_WRITING_SOURCE"), help="Optional clean local Git checkout (or WEBSITE_WRITING_SOURCE); default fetches writing/main")
     args = parser.parse_args()
     prefix = "/website/public" if os.environ.get("WEBSITE_PAGES_PREVIEW") == "1" else ""

@@ -29,7 +29,6 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci --no-audit --no-fund
-          python -m pip install -r src/public/sections/writing/agents/requirements.txt
       - name: Build static preview
         run: npm run build:preview
       - uses: actions/upload-pages-artifact@v4
