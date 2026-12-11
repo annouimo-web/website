@@ -21,6 +21,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # One-time validation of the exact migrated content, before writing/main switches.
+      - name: Checkout migrated Writing candidate
+        run: |
+          git clone --quiet https://github.com/annouimo-web/writing.git "$RUNNER_TEMP/writing-migration"
+          git -C "$RUNNER_TEMP/writing-migration" checkout --quiet bf16cb5be10873d010ec115fa8ff9533b6de5889
+          echo "WEBSITE_WRITING_SOURCE=$RUNNER_TEMP/writing-migration" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: |
           npm ci --no-audit --no-fund
