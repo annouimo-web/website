@@ -30,16 +30,6 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           python -m pip install -r src/public/sections/writing/agents/requirements.txt
-      # 迁移期间仅候选分支使用已审阅的 Writing 提交；main 永远读取 writing/main。
-      - name: Prepare writing migration candidate
-        if: github.ref_name == 'feature/simplify-publishing' || github.head_ref == 'feature/simplify-publishing'
-        run: |
-          source="$RUNNER_TEMP/writing-candidate"
-          git init -q "$source"
-          git -C "$source" fetch --quiet --depth=1 https://github.com/annouimo-web/writing.git ad8bdcc20b7f2f621cd3cd2b0e12106b8b36997e
-          git -C "$source" checkout --quiet --detach FETCH_HEAD
-          cmp "$source/.publishing/metadata.py" src/public/sections/writing/agents/metadata.py
-          echo "WEBSITE_WRITING_SOURCE=$source" >> "$GITHUB_ENV"
       - name: Build static preview
         run: npm run build:preview
       - uses: actions/upload-pages-artifact@v4
