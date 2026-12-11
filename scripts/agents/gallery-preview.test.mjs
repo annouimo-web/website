@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import assert from 'node:assert/strict';
 const root=resolve('dist/preview');
+const writingCategories=JSON.parse(await readFile(new URL('../../src/public/sections/writing/generated/categories.json',import.meta.url),'utf8'));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{
   try {
@@ -88,23 +89,28 @@ try {
     await page.setViewportSize({width,height:844});
     await page.goto(base+'public/writing/');
     let nav=page.getByRole('navigation',{name:'栏目导航'});
-    assert.deepEqual(await nav.getByRole('link').allTextContents(),['随笔','社会','个人经历','研究']);
+    assert.deepEqual(await nav.getByRole('link').allTextContents(),writingCategories.map(category=>category.name));
     assert.equal(await nav.locator('[aria-current]').count(),0);
-    await checkTopbar(width,'writing');
     assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'写作');
-    await nav.getByRole('link',{name:'随笔',exact:true}).click();
-    assert.equal(await nav.locator('[aria-current]').textContent(),'随笔');
-    await checkTopbar(width,'writing category');
-    assert.equal(await page.locator('main .page-heading h1:visible').textContent(),'随笔');
-    await page.getByRole('navigation',{name:'当前位置'}).getByRole('link',{name:'写作',exact:true}).click();
-    assert.equal(await nav.locator('[aria-current]').count(),0);
-    const first=page.locator('.publication-entry a').first();
-    await first.waitFor();
-    const articleTitle=await first.textContent();
-    await first.click();
-    assert.equal(await nav.locator('[aria-current="location"]').count(),1);
-    assert.equal(await page.locator('main article h1').textContent(),articleTitle);
-    await checkTopbar(width,'article');
+    if(writingCategories.length){
+      const category=writingCategories[0];
+      await checkTopbar(width,'writing');
+      const link=nav.getByRole('link',{name:category.name,exact:true});
+      assert.equal(await link.getAttribute('href'),'/website/public/writing/'+category.slug+'/');
+      await link.click();
+      assert.equal(await nav.locator('[aria-current]').textContent(),category.name);
+      await checkTopbar(width,'writing category');
+      assert.equal(await page.locator('main .page-heading h1:visible').textContent(),category.name);
+      await page.getByRole('navigation',{name:'当前位置'}).getByRole('link',{name:'写作',exact:true}).click();
+      assert.equal(await nav.locator('[aria-current]').count(),0);
+      const first=page.locator('.publication-entry a').first();
+      await first.waitFor();
+      const articleTitle=await first.textContent();
+      await first.click();
+      assert.equal(await nav.locator('[aria-current="location"]').count(),1);
+      assert.equal(await page.locator('main article h1').textContent(),articleTitle);
+      await checkTopbar(width,'article');
+    }
     await page.goto(base+'public/gallery/');
     nav=page.getByRole('navigation',{name:'栏目导航'});
     await page.locator('[data-public-gallery][data-loaded]').waitFor();
