@@ -123,7 +123,11 @@ try {
         '/users/annouimo-web/repos': [project,{...project,full_name:'annouimo-web/legacy',archived:true}],
         '/users/octocat/repos': [],
         [prefix]: project,
-        [prefix + '/actions/runs']: {workflow_runs:[{id:123,name:'Website check',head_branch:'main',status:'completed',conclusion:'success',updated_at:'2026-12-10T00:00:00Z'}]},
+        [prefix + '/actions/runs']: {workflow_runs:[
+          {id:125,workflow_id:2,name:'Website preview',head_branch:'dev',status:'in_progress',conclusion:null,updated_at:'2026-12-10T00:05:00Z'},
+          {id:124,workflow_id:2,name:'Website preview',head_branch:'main',status:'completed',conclusion:'success',updated_at:'2026-12-10T00:04:00Z'},
+          {id:123,workflow_id:1,name:'Website check',head_branch:'main',status:'completed',conclusion:'success',updated_at:'2026-12-10T00:00:00Z'}
+        ]},
         [prefix + '/pages']: {html_url:'https://annouimo-web.github.io/website/',status:'built'},
         [prefix + '/branches']: [{ name: 'dev', commit: { sha: liveTip } }, { name: 'main', commit: { sha: third } }],
         [prefix + '/branches/dev']: { name: 'dev', commit: { sha: liveTip } },
@@ -260,10 +264,29 @@ try {
     assert.equal(await page.getByRole('link',{name:'GitHub issue',exact:true}).getAttribute('href'),'https://github.com/annouimo-web/website/issues/1');
     const beforeStatus=(await preferences()).lastReading;
     assert.equal(requests.filter(p=>p.endsWith('/actions/runs')||p.endsWith('/pages')).length,0);
-    await button('更多操作').click();await button('工程状态').click();
+    const statusIcon=await button('工程状态').evaluate(el=>({html:el.innerHTML,title:el.title,color:getComputedStyle(el).color}));
+    assert.equal(await button('工程状态').getAttribute('data-state'),null);
+    await button('更多操作').click();
+    assert.equal(await page.locator('[data-more-actions] [data-repository-status]').count(),0);
+    assert.equal(await page.locator('[data-more-actions]').getByText('刷新分支列表').count(),0);
+    await button('更多操作').click();
+    await button('工程状态').click();
     await waitText('[data-panel-body]','Website check');
     await waitText('[data-panel-body]','annouimo-web.github.io/website/');
-    assert.equal(await page.getByRole('link',{name:'查看 ↗',exact:true}).getAttribute('href'),'https://github.com/annouimo-web/website/actions/runs/123');
+    assert.equal(await page.locator('.reader-status-workflow').count(),2);
+    assert.equal(await page.locator('.reader-status-latest').count(),2);
+    const history=page.locator('.reader-status-workflow details');
+    assert.equal(await history.locator('summary').count(),1);
+    assert.equal(await history.locator('.reader-status-history').isVisible(),false);
+    await history.locator('summary').click();
+    assert.equal(await history.locator('.reader-status-history').isVisible(),true);
+    assert.equal(await page.getByRole('link',{name:'Website check · main · 成功 · 运行详情',exact:true}).getAttribute('href'),'https://github.com/annouimo-web/website/actions/runs/123');
+    assert.equal(await page.getByRole('link',{name:'打开网站 ↗',exact:true}).getAttribute('href'),'https://annouimo-web.github.io/website/');
+    assert.equal(await button('工程状态').getAttribute('data-state'),null);
+    assert.deepEqual(await button('工程状态').evaluate(el=>({html:el.innerHTML,title:el.title,color:getComputedStyle(el).color})),statusIcon);
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await page.locator('[data-panel]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.setViewportSize({width:1440,height:900});
     assert.deepEqual((await preferences()).lastReading,beforeStatus);
     await page.locator('[data-panel-close]').click();
     await page.goto(externalHref);
@@ -411,8 +434,8 @@ try {
     assert.equal(requests.filter(path => path.endsWith('/git/blobs/other')).length, 1, 'IndexedDB reused blob after reload');
     unavailable = true;
     // The tracked tip is newer; refresh the branch list without leaving the fixed snapshot.
-    await button('更多操作').click();
-    await button('刷新分支列表').click();
+    await page.locator('#git-branch .ann-select-trigger').click();
+    await page.locator('#git-branch [data-value=":refresh"]').click();
     await waitText('[data-notice]', 'GitHub 请求已达限额');
     await waitText('[data-file] pre', '<script>');
     unavailable = false;
@@ -425,8 +448,8 @@ try {
     await page.locator('[data-panel-close]').click();
     // Open while the public repository is still available, then explicitly recheck it.
     revoked = true;
-    await button('更多操作').click();
-    await button('刷新分支列表').click();
+    await page.locator('#git-branch .ann-select-trigger').click();
+    await page.locator('#git-branch [data-value=":refresh"]').click();
     await page.locator('[data-reading]').waitFor({ state: 'hidden' });
     await waitText('[data-notice]', '404');
     await followOwner('octocat');

@@ -22,8 +22,10 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   function sync(){
     const s=host.state();reset(s);
     if(!s.current)close();
-    const choices=s.branches.map(item=>({value:item.name,label:item.name}));
-    if(s.tracked&&!choices.some(item=>item.value===s.tracked))choices.unshift({value:s.tracked,label:s.tracked+'（已移除）'});
+    const choices:{value:string;label:string;group?:string}[]=s.branches.map(item=>({value:item.name,label:item.name,group:'分支'}));
+    if(s.tracked&&!choices.some(item=>item.value===s.tracked))choices.unshift({value:s.tracked,label:s.tracked+'（已移除）',group:'分支'});
+    // 冒号不允许出现在 Git ref 中，操作项不会与真实分支冲突。
+    if(s.current)choices.push({value:':refresh',label:'刷新分支列表',group:'操作'});
     if(typeof branch.setOptions==='function'){
       const value=JSON.stringify(choices);
       if(branch.dataset.signature!==value){branch.setOptions(choices,s.tracked);branch.dataset.signature=value;}
@@ -31,7 +33,7 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
       branch.querySelector<HTMLButtonElement>('.ann-select-trigger')!.disabled=s.busy||!choices.length;
     }
     const disable=(selector:string,disabled=false)=>{$<HTMLButtonElement>(selector).disabled=s.busy||!s.current||disabled;};
-    disable('[data-git-confirm]',s.baseline===s.current);disable('[data-git-refresh]');disable('[data-git-toggle]');
+    disable('[data-git-confirm]',s.baseline===s.current);disable('[data-git-toggle]');
     disable('[data-git-remove-base]',!s.baseline);
     const update=!!s.tip&&s.tip!==s.current;
     primary.textContent=update?'阅读最新版':'获取更新';
@@ -63,9 +65,11 @@ export function mountGitPanel(root:HTMLElement,core:Reader,host:Host){
   }
   $('[data-git-toggle]').onclick=()=>{if(!panel.open){panel.showModal();sync();void host.run(active=>load(active));}};
   $('[data-git-close]').onclick=close;
-  branch.addEventListener('change',()=>host.track(branch.value));
+  branch.addEventListener('change',()=>{
+    if(branch.value===':refresh'){branch.value=host.state().tracked;host.refresh();}
+    else host.track(branch.value);
+  });
   $('[data-git-confirm]').onclick=()=>host.setBaseline(host.state().current);
-  $('[data-git-refresh]').onclick=host.refresh;
   $('[data-git-more]').onclick=()=>void host.run(active=>load(active,true));
   graph.addEventListener('scroll',()=>{const more=$<HTMLButtonElement>('[data-git-more]');if(panel.open&&!more.hidden&&!more.disabled&&graph.scrollTop+graph.clientHeight>=graph.scrollHeight-80)more.click();});
   $('[data-git-remove-base]').onclick=()=>{close();host.removeBaseline();};
