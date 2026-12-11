@@ -12,7 +12,6 @@ const { Content } = article;
     <Fragment slot="meta">
       <time datetime={article.date}>{article.date}</time>
     </Fragment>
-    {article.description && <Fragment slot="description">{article.description}</Fragment>}
     <Content />
   </Article>
 </Page>

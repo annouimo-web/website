@@ -21,7 +21,6 @@ export const GET: APIRoute = ({ site }) => {
       <guid isPermaLink="true">${xml(absolute(article.href))}</guid>
       <pubDate>${new Date(article.date).toUTCString()}</pubDate>
       <category>${xml(categories[article.category])}</category>
-      ${article.description || article.summary ? `<description>${xml(article.description || article.summary || '')}</description>` : ''}
     </item>`).join('\n')}
   </channel>
 </rss>`;

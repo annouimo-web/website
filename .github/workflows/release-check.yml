@@ -31,6 +31,8 @@ jobs:
         run: node --test src/admin/sections/gallery/agents/work-reference.test.ts src/admin/sections/gallery/agents/detail-model.test.ts src/admin/sections/gallery/agents/library-model.test.ts src/admin/sections/gallery/agents/demo-data.test.ts src/admin/sections/gallery/agents/demo-store.test.ts
       - name: Website deployment unit tests
         run: node --test scripts/agents/deployment.test.mjs
+      - name: Writing metadata unit tests
+        run: python -m unittest discover -s src/public/sections/writing/agents -p 'test_metadata.py'
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
