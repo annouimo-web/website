@@ -32,6 +32,12 @@ def load_metadata(source, entries):
     extra = articles.keys() - paths
     if missing or extra:
         raise ValueError(f"Writing metadata mismatch: missing={sorted(missing)}, extra={sorted(extra)}")
+    # A published category must have published Markdown, not just a TOML entry.
+    actual_categories = {PurePosixPath(path).parts[0] for path in paths if visible_markdown(path)}
+    missing_categories = actual_categories - categories.keys()
+    extra_categories = categories.keys() - actual_categories
+    if missing_categories or extra_categories:
+        raise ValueError(f"Writing category mismatch: missing={sorted(missing_categories)}, extra={sorted(extra_categories)}")
     records, routes = [], set()
     for path, body in entries.items():
         p = PurePosixPath(path)
