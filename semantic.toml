@@ -148,7 +148,7 @@ leaf = true
 ["src/shared/design/controls"]
 name = "公共控件"
 files."Select.astro" = { name = "选择控件", method = "原生 Web Component" }
-files."controls.css" = { name = "公共控件样式", method = "按钮变体、菜单、弹窗、设置列表与工具密度" }
+files."controls.css" = { name = "公共控件样式", method = "按钮变体、菜单、弹窗与工具密度" }
 
 ["src/shared/design/controls/agents"]
 name = "选择控件实现"
