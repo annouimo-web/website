@@ -1,7 +1,8 @@
 import { defineConfig } from 'astro/config';
 import createMarkdownConfig from './src/shared/markdown/agents/config.mjs';
 
-// public 承载所有公开页面及软件，包括 Reader；admin 负责授权访问的管理功能。
+// public 承载所有公开页面；软件栏目链接独立应用，不再建设 Web Reader。
+// admin 负责授权访问的管理功能。
 // preview 只生成开发预览入口与设计示例，不作为正式站点发布。
 const target = process.env.WEBSITE_TARGET || 'public';
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1';
