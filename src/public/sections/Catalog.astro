@@ -6,41 +6,29 @@ import { sitePath } from './index';
 
 interface Props { section: { slug: 'software' | 'research'; name: string } }
 const { section } = Astro.props;
-const reader = sitePath('software/reader/');
-const repoLink = (repo: string) => reader + '?' + new URLSearchParams({ repo });
-const downloads = 'https://github.com/Routilet/routilet/releases';
-const research = 'Annouimo/electric-propulsion-lab';
+const arbor = 'https://github.com/Annouimo/Arbor';
+const routilet = 'https://github.com/Routilet/routilet';
+const research = 'https://github.com/Annouimo/electric-propulsion-lab';
 
-// 软件条目对应实际软件，保持现有列表设计。
-// 已确认的退役方向：Reader 改为 Arbor，主入口与下载图标指向
-// https://github.com/Annouimo/Arbor/releases/latest，GitHub 图标指向其仓库。
-// Routilet 保留下载与 GitHub 入口；电推进研究的名称与 GitHub 入口直接指向研究仓库。
-// 删除全部旧 Web Reader 阅读链接及其专用入口，不建设产品介绍页或桌面联动。
-// 当前下方仍为旧实现，待本轮开发统一落实。
 const entries = section.slug === 'software' ? [
   {
-    name: 'Reader', description: '面向人与 AI 协作的工程阅读器', href: reader,
+    name: 'Arbor', description: '面向人与 AI 协作的工程阅读器', href: arbor + '/releases/latest',
     actions: [
-      { icon: 'open', label: '打开 Reader 软件', href: reader },
-      { icon: 'reader', label: '阅读 Reader 源码', href: repoLink('annouimo-web/reader') },
-      { icon: 'github', label: '打开 Reader GitHub 仓库', href: 'https://github.com/annouimo-web/reader' },
+      { icon: 'download', label: '下载 Arbor', href: arbor + '/releases/latest' },
+      { icon: 'github', label: '打开 Arbor GitHub 仓库', href: arbor },
     ],
   },
   {
-    name: 'Routilet', description: '减少重复劳动的实用工具', href: downloads,
+    name: 'Routilet', description: '减少重复劳动的实用工具', href: routilet + '/releases',
     actions: [
-      { icon: 'download', label: '下载 Routilet', href: downloads },
-      { icon: 'reader', label: '阅读 Routilet 源码', href: repoLink('Routilet/routilet') },
-      { icon: 'github', label: '打开 Routilet GitHub 仓库', href: 'https://github.com/Routilet/routilet' },
+      { icon: 'download', label: '下载 Routilet', href: routilet + '/releases' },
+      { icon: 'github', label: '打开 Routilet GitHub 仓库', href: routilet },
     ],
   },
 ] as const : [
   {
-    name: '电推进研究', description: '等离子体物理与电推进数值仿真', href: repoLink(research),
-    actions: [
-      { icon: 'reader', label: '阅读研究仓库', href: repoLink(research) },
-      { icon: 'github', label: '打开 GitHub 仓库', href: 'https://github.com/' + research },
-    ],
+    name: '电推进研究', description: '等离子体物理与电推进数值仿真', href: research,
+    actions: [{ icon: 'github', label: '打开 GitHub 仓库', href: research }],
   },
 ] as const;
 ---

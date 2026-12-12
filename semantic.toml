@@ -47,7 +47,7 @@ files."index.xml.ts" = { name = "RSS 订阅", method = "Astro XML 路由" }
 
 ["src/public/sections"]
 name = "公开栏目"
-files."Catalog.astro" = { name = "栏目目录", method = "软件使用与源码入口指向实际软件；研究条目指向研究仓库" }
+files."Catalog.astro" = { name = "栏目目录", method = "软件链接发布页与源码仓库；研究条目指向研究仓库" }
 files."index.ts" = { name = "栏目与站内路径定义" }
 
 ["src/public/sections/home"]
@@ -59,57 +59,6 @@ leaf = true
 name = "公开陈列室"
 method = "分类总览与完整横向目录；沿用 Gallery 经历顺序"
 leaf = true
-
-["src/public/sections/software"]
-name = "软件"
-
-["src/public/sections/software/reader"]
-name = "仓库阅读器"
-method = "Reader Core + 浏览器界面"
-files."Reader.astro" = { name = "阅读器界面与顶栏", method = "独立应用顶栏、公共 Select" }
-
-["src/public/sections/software/reader/app"]
-name = "应用协调与布局"
-files."bootstrap.ts" = { name = "应用协调" }
-files."session.ts" = { name = "阅读会话与版本状态", method = "Reader Core 快照与按需变化分析" }
-files."app-view.ts" = { name = "应用界面与操作菜单", method = "仓库选择器按当前所有者、关注来源、添加入口分组" }
-files."layout.css" = { name = "阅读器布局与控件样式", method = "局部 CSS" }
-
-["src/public/sections/software/reader/workspace"]
-name = "阅读工作区"
-files."repositories.ts" = { name = "仓库与分支选择", method = "Reader Core" }
-files."preferences.ts" = { name = "阅读设置", method = "localStorage" }
-files."links.ts" = { name = "阅读链接", method = "URL 参数；GitHub 仓库、分支、提交路径安全解析" }
-files."repository-status.ts" = { name = "工程状态", method = "顶栏入口；最近 Actions 按工作流分组，运行中仅弹窗内低频刷新；使用 Core 认证与额度" }
-files."credentials.ts" = { name = "浏览器凭证", method = "独立 localStorage 键，不进入缓存或分享链接" }
-files."dialogs.ts" = { name = "添加阅读来源与设置", method = "打开仓库与关注所有者共用入口；设置管理已有来源、Token 与缓存" }
-
-["src/public/sections/software/reader/navigation"]
-name = "目录导航"
-files."Navigation.astro" = { name = "导航界面" }
-files."classification.ts" = { name = "通用工程内容分类", method = "按人的阅读价值识别入口和外围内容" }
-files."model.ts" = { name = "目录模型", method = "Core 快照、语义登记与自然排序" }
-files."navigation.ts" = { name = "多列导航", method = "阅读路径与版本变化动态提升外围内容" }
-files."icons.ts" = { name = "文件图标", method = "共享分类规则、SVG 与类型配色" }
-files."semantic.ts" = { name = "工程语义读取", method = "smol-toml；固定快照与语义属性比较" }
-
-["src/public/sections/software/reader/reading"]
-name = "文件阅读"
-files."Reading.astro" = { name = "阅读区域" }
-files."content.ts" = { name = "文件读取、文本差异与行数统计", method = "Reader Core + diff；限制批量读取" }
-files."markdown.ts" = { name = "Markdown 渲染", method = "公共 Markdown-it；仓库资源延迟加载" }
-files."highlight.ts" = { name = "代码高亮", method = "公共运行时 Shiki" }
-files."code.ts" = { name = "源码与差异展示" }
-files."file-view.ts" = { name = "文件展示与资源读取", method = "固定版本资源、按需加载图片" }
-
-["src/public/sections/software/reader/git"]
-name = "Git 历史与版本比较"
-files."GitPanel.astro" = { name = "版本历史弹窗", method = "原生 dialog" }
-files."controller.ts" = { name = "版本操作与协作流程" }
-files."panel.ts" = { name = "提交历史界面", method = "Reader Core" }
-files."graph-layout.ts" = { name = "提交图布局", method = "独立计算" }
-files."graph.ts" = { name = "提交图绘制", method = "SVG 与实际行高" }
-files."comparison.ts" = { name = "版本差异与目录汇总", method = "Reader Core + 本地汇总" }
 
 ["src/public/sections/writing"]
 name = "写作"

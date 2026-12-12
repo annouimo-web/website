@@ -1,5 +1,5 @@
 /* Shiki emits both token colors. CSS color-scheme follows the manual theme. */
-/* Astro 构建期使用 astro-code，Reader 运行时使用 shiki，两者共用主题变量和网站背景。 */
+/* Astro 构建期使用 astro-code，陈列室运行时使用 shiki，两者共用主题变量和网站背景。 */
 pre:is(.astro-code, .shiki) { background: var(--ann-hover) !important; }
 pre:is(.astro-code, .shiki), pre:is(.astro-code, .shiki) span {
   color: light-dark(var(--ann-code-light, var(--shiki-light, var(--ann-text))), var(--ann-code-dark, var(--shiki-dark, var(--ann-text))));

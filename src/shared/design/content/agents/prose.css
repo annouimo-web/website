@@ -1,6 +1,3 @@
-/* 将高亮配色及背景适配样式抽至 shared 公共高亮样式，
-   同时覆盖公开站代码块及 Reader 源码、Markdown 代码块。
-   明暗主题跟随网站主题，不维护 Reader 专用配色。 */
 @import "../../../highlight/highlight.css";
 
 /* 参考 Kami：正文标题统一字重与正文色，通过字号和段前留白表达层级。

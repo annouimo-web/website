@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// public 一次构建公开内容与软件；只有这个目标导入已发表的 Writing 内容。
+// public 一次构建公开页面；只有这个目标导入已发表的 Writing 内容。
 const target = process.argv[2] || 'public';
 if (!['public', 'admin', 'preview'].includes(target)) throw new Error('Unknown build target: ' + target);
 

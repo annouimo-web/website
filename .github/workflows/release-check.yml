@@ -43,35 +43,30 @@ jobs:
           from urllib.parse import urlsplit
           import os
           dist = Path("dist/preview")
-          for route in ("", "public", "admin", "design", "public/software/reader", "design/reader-git", "public/writing"):
+          for route in ("", "public", "admin", "design", "public/software", "public/research", "public/writing"):
               assert (dist / route / "index.html").is_file(), route
           entry = (dist / "index.html").read_text()
-          for route in ("public", "admin", "design", "public/software/reader", "design/gallery-progress", "design/reader-git"):
+          for route in ("public", "admin", "design", "design/gallery-progress"):
               assert f'href="/website/{route}/"' in entry, route
           assert 'aria-label="应用预览"' in entry and 'aria-label="设计预览"' in entry
           assert 'data-preview-return' not in entry
-          for route in ('public','admin','public/gallery','public/software','public/software/reader','admin/gallery/library','admin/gallery/collections/item','design','design/reader-git'):
+          for route in ('public','admin','public/gallery','public/software','public/research','admin/gallery/library','admin/gallery/collections/item','design','design/gallery-progress'):
               html=(dist / route / 'index.html').read_text()
               assert 'data-preview-return' in html and 'href="/website/"' in html, route
           software=(dist / 'public/software/index.html').read_text()
           assert 'Annouimo Web' not in software
-          assert 'repo=annouimo-web%2Freader' in software and 'https://github.com/annouimo-web/reader' in software
-          assert 'repo=Routilet%2Froutilet' in software and 'https://github.com/Routilet/routilet' in software
+          for route in ('public/software/reader', 'design/reader-git'):
+              assert not (dist / route).exists(), route
+              assert route not in entry, route
           assert f'https://github.com/annouimo-web/website/commit/{os.environ["GITHUB_SHA"]}' in entry
-          for route in ("design", "design/gallery-progress", "design/reader-git"):
+          for route in ("design", "design/gallery-progress"):
               html = (dist / route / "index.html").read_text()
               assert 'aria-label="栏目导航"' in html, route
-              for link in ("design", "design/gallery-progress", "design/reader-git"):
+              for link in ("design", "design/gallery-progress"):
                   assert f'href="/website/{link}/"' in html, (route, link)
           assert not (dist / "public/design/index.html").exists()
           assert not (dist / "reader").exists()
-          reader = (dist / "public/software/reader/index.html").read_text()
-          demo = (dist / "design/reader-git/index.html").read_text()
-          assert "data-reader" in reader and "data-git-demo" not in reader
-          assert "data-reader" in demo and "data-git-demo" in demo
-          assert 'href="/website/public/software/"' in reader
-          assert 'href="/website/public/software/"' in demo
-          for route in ("", "public", "admin", "public/software/reader"):
+          for route in ("", "public", "admin", "public/software", "public/research"):
               html = (dist / route / "index.html").read_text()
               from html.parser import HTMLParser
               class Icons(HTMLParser):
@@ -172,7 +167,6 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node scripts/agents/gallery-preview.test.mjs
-          node scripts/agents/reader-preview.test.mjs
       - name: Build production targets after verification
         run: |
           npm run build:public
@@ -189,18 +183,26 @@ jobs:
           assert "管理应用尚未接入正式服务" not in html
           PY
           npm run build:workers
-      - name: Check Reader production boundary
+      - name: Check public and preview catalog links
         run: |
           python - <<'PY'
           from pathlib import Path
-          dist = Path("dist/public")
-          reader = (dist / "software/reader/index.html").read_text()
-          assert "data-reader" in reader and "data-git-demo" not in reader
-          assert 'href="/software/"' in reader
-          assert not (dist / "reader").exists()
-          assert not (dist / "design").exists()
-          assert not (dist / "software/reader/git-preview").exists()
-          # 模拟会话由 preview 页面单独导入，正式公开站不得包含其数据。
-          for asset in dist.rglob("*.js"):
-              assert "demo/reader" not in asset.read_text(), asset
+          assert not Path("dist/public/design").exists()
+          for dist in (Path("dist/public"), Path("dist/preview/public")):
+              assert not (dist / "reader").exists()
+              assert not (dist / "software/reader").exists()
+              software = (dist / "software/index.html").read_text()
+              research = (dist / "research/index.html").read_text()
+              for repo, release in (("Annouimo/Arbor", "releases/latest"), ("Routilet/routilet", "releases")):
+                  url = "https://github.com/" + repo
+                  assert software.count(f'href="{url}/{release}"') == 2, repo
+                  assert software.count(f'href="{url}"') == 1, repo
+              assert research.count('href="https://github.com/Annouimo/electric-propulsion-lab"') == 2
+              for asset in dist.rglob("*.js"):
+                  assert "demo/reader" not in asset.read_text(), asset
+          for root in ("dist/preview", "dist/public", "dist/admin"):
+              for path in Path(root).rglob("*.html"):
+                  html = path.read_text()
+                  for marker in ("/software/reader", "/design/reader-git", "data-reader", "data-git-demo"):
+                      assert marker not in html, (path, marker)
           PY

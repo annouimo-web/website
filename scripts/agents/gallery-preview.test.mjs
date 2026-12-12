@@ -27,13 +27,25 @@ try {
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   // 预览入口由公共 Site 提供，正式页面布局不依赖它。
-  for(const route of ['public/','admin/','public/software/','public/software/reader/','admin/gallery/library/','design/reader-git/']){
+  for(const route of ['public/','admin/','public/software/','public/research/','admin/gallery/library/','design/gallery-progress/']){
     await page.goto(base+route);
     const back=page.getByRole('link',{name:'返回工程预览首页',exact:true});
     assert.equal(await back.getAttribute('href'),'/website/');
     await back.click();
     assert.equal(page.url(),base);
     assert.equal(await page.locator('[data-preview-return]').count(),0);
+  }
+  const arbor='https://github.com/Annouimo/Arbor';
+  const routilet='https://github.com/Routilet/routilet';
+  const lab='https://github.com/Annouimo/electric-propulsion-lab';
+  for(const [section,name,links] of [
+    ['software','Arbor',[arbor+'/releases/latest',arbor+'/releases/latest',arbor]],
+    ['software','Routilet',[routilet+'/releases',routilet+'/releases',routilet]],
+    ['research','电推进研究',[lab,lab]],
+  ]){
+    await page.goto(base+'public/'+section+'/');
+    const row=page.getByRole('listitem').filter({has:page.getByText(name,{exact:true})});
+    assert.deepEqual(await row.getByRole('link').evaluateAll(items=>items.map(a=>a.href)),links,name);
   }
   await page.setViewportSize({width:1280,height:844});
   for(const [route,expected] of [['public/writing/',1080],['public/software/',1080],['public/gallery/',1080],['admin/gallery/library/',1080],['admin/gallery/',720],['admin/gallery/work/?id=demo-02',720],['admin/gallery/collections/item/?id=demo-collection',720]]){

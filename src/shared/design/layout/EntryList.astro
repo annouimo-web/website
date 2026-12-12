@@ -1,7 +1,7 @@
 ---
 import EntryIcon from './EntryIcon.astro';
 
-type Action = { href: string; label: string; icon: 'open' | 'download' | 'reader' | 'github' };
+type Action = { href: string; label: string; icon: 'download' | 'github' };
 interface Props {
   entries: readonly { name: string; description: string; href: string; actions?: readonly Action[] }[];
   navigationLabel: string;

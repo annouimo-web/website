@@ -1,4 +1,4 @@
-// Reader 在浏览器中使用 Shiki，和公开站共用主题与配色，但不共用高亮流程。
+// 陈列室在浏览器中使用 Shiki，和公开站共用主题与配色，但不共用高亮流程。
 // 使用 JavaScript 正则引擎，不下载 WebAssembly；Astro 使用 Shiki 自带的语法规则。
 // 第一次需要高亮时才初始化引擎和主题，之后重复使用；每种语言也在需要时才加载。
 import { codeThemes } from './themes.mjs';
@@ -64,11 +64,11 @@ async function createHighlighter() {
 }
 let highlighter: ReturnType<typeof createHighlighter> | undefined;
 
-// 高亮完整文件，而不是单独处理差异行，这样能保留多行语法的上下文。
+// 高亮整个代码块，这样能保留多行语法的上下文。
 // 同时生成明暗两套颜色，切换主题时不用重新解析；合并颜色和样式相同的相邻 token，以减少 DOM 节点。
-// 文件达到 100,000 个 UTF-16 码元时不高亮，单行高亮长度限制为 2,000。
+// 代码块达到 100,000 个 UTF-16 码元时不高亮，单行高亮长度限制为 2,000。
 // 不猜测未知语言，逐行核对高亮结果与原文；失败就保留原文。
-export async function highlightSource(text: string, language: string) {
+async function highlightSource(text: string, language: string) {
   const name = language.toLowerCase();
   const lang = Object.hasOwn(aliases, name) ? aliases[name] : name;
   if (!text || text.length >= 100_000 || !Object.hasOwn(languages, lang)) return;

@@ -1,7 +1,6 @@
 const pages = [
   { id:'index', name:'公共设计', description:'排版、控件与组件', path:'/design/' },
   { id:'gallery-progress', name:'陈列室', description:'进度交互设计', path:'/design/gallery-progress/' },
-  { id:'reader-git', name:'Reader', description:'Git 与版本比较', path:'/design/reader-git/' },
 ] as const;
 
 export function designEntries(base:string) {
