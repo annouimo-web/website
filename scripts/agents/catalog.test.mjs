@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+export async function checkCatalog(page, base) {
+  const catalog=JSON.parse(await readFile(new URL('../../src/public/sections/catalog.json', import.meta.url),'utf8'));
+  for(const [section,projects] of Object.entries(catalog)){
+    await page.goto(base+'public/'+section+'/');
+    const rows=page.locator('main .entry-list').getByRole('listitem');
+    assert.equal(await rows.count(),projects.length,section);
+    for(const [index,project] of projects.entries()){
+      const row=rows.nth(index);
+      assert.equal(await row.locator('.home-entry-name').textContent(),project.name);
+      assert.equal(await row.locator('.home-entry-description').textContent(),project.description);
+      const repo='https://github.com/'+project.repository;
+      const download=repo+(project.release==='all'?'/releases':'/releases/latest');
+      const links=section==='software'?[download,download,repo]:[repo,repo];
+      assert.deepEqual(await row.getByRole('link').evaluateAll(items=>items.map(a=>a.href)),links,project.name);
+    }
+  }
+}

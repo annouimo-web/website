@@ -39,7 +39,7 @@ jobs:
       - name: Website navigation and Gallery browser integration
         run: |
           npx playwright install --with-deps chromium
-          node scripts/agents/gallery-preview.test.mjs
+          node scripts/agents/website-preview.test.mjs
       - name: Build production targets after verification
         run: |
           npm run build:public
