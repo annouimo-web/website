@@ -25,6 +25,7 @@ leaf = true
 
 ["scripts"]
 name = "构建与验证"
+files."verify-build.py" = { name = "预览与生产产物检查" }
 files."build.mjs" = { name = "构建编排", method = "Astro 分目标构建；公开站同步 Writing" }
 
 ["scripts/agents"]
@@ -47,6 +48,7 @@ files."index.xml.ts" = { name = "RSS 订阅", method = "Astro XML 路由" }
 
 ["src/public/sections"]
 name = "公开栏目"
+files."catalog.json" = { name = "软件与研究项目清单" }
 files."Catalog.astro" = { name = "栏目目录", method = "软件链接发布页与源码仓库；研究条目指向研究仓库" }
 files."index.ts" = { name = "栏目与站内路径定义" }
 

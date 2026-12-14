@@ -10,7 +10,7 @@ Annouimo 网站的统一前端工程。公开页面静态生成，内容与独�
 
 [陈列室正式上线交接](https://github.com/annouimo-web/gallery/blob/main/docs/agents/production-handoff.md) · [陈列室隔离联调记录](docs/agents/gallery-integration-delivery.md) · [维护页面设计预览](https://annouimo-web.github.io/website/admin/gallery/maintenance/)
 
-软件栏目提供 [Arbor](https://github.com/Annouimo/Arbor/releases/latest) 和 [Routilet](https://github.com/Routilet/routilet/releases) 的下载与源码入口；研究栏目直接链接[电推进研究仓库](https://github.com/Annouimo/electric-propulsion-lab)。
+软件和研究条目仅维护 [catalog.json](src/public/sections/catalog.json)，按数组顺序展示。填写名称、简介及 GitHub 的 `owner/repo`。软件默认链接最新发布，`"release": "all"` 指向全部版本。研究条目直接链接仓库。
 
 日常开发以 `dev` 为集成分支；`dev` 与 `feature/*` 推送均构建并发布到同一 GitHub Pages 预览，入口显示当前分支及提交。重要阶段经人工确认后合入 `main`。正式公开站沿用 Cloudflare Workers Builds；管理端使用独立的 Access Worker 配置。[部署说明](docs/deployment.md)。
 

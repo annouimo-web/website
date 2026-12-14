@@ -35,17 +35,20 @@ try {
     assert.equal(page.url(),base);
     assert.equal(await page.locator('[data-preview-return]').count(),0);
   }
-  const arbor='https://github.com/Annouimo/Arbor';
-  const routilet='https://github.com/Routilet/routilet';
-  const lab='https://github.com/Annouimo/electric-propulsion-lab';
-  for(const [section,name,links] of [
-    ['software','Arbor',[arbor+'/releases/latest',arbor+'/releases/latest',arbor]],
-    ['software','Routilet',[routilet+'/releases',routilet+'/releases',routilet]],
-    ['research','电推进研究',[lab,lab]],
-  ]){
+  const catalog=JSON.parse(await readFile(new URL('../../src/public/sections/catalog.json', import.meta.url),'utf8'));
+  for(const [section,projects] of Object.entries(catalog)){
     await page.goto(base+'public/'+section+'/');
-    const row=page.getByRole('listitem').filter({has:page.getByText(name,{exact:true})});
-    assert.deepEqual(await row.getByRole('link').evaluateAll(items=>items.map(a=>a.href)),links,name);
+    const rows=page.locator('main .entry-list').getByRole('listitem');
+    assert.equal(await rows.count(),projects.length,section);
+    for(const [index,project] of projects.entries()){
+      const row=rows.nth(index);
+      assert.equal(await row.locator('.home-entry-name').textContent(),project.name);
+      assert.equal(await row.locator('.home-entry-description').textContent(),project.description);
+      const repo='https://github.com/'+project.repository;
+      const download=repo+(project.release==='all'?'/releases':'/releases/latest');
+      const links=section==='software'?[download,download,repo]:[repo,repo];
+      assert.deepEqual(await row.getByRole('link').evaluateAll(items=>items.map(a=>a.href)),links,project.name);
+    }
   }
   await page.setViewportSize({width:1280,height:844});
   for(const [route,expected] of [['public/writing/',1080],['public/software/',1080],['public/gallery/',1080],['admin/gallery/library/',1080],['admin/gallery/',720],['admin/gallery/work/?id=demo-02',720],['admin/gallery/collections/item/?id=demo-collection',720]]){

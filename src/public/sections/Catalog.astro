@@ -4,33 +4,20 @@ import Heading from '../../shared/design/layout/Heading.astro';
 import EntryList from '../../shared/design/layout/EntryList.astro';
 import { sitePath } from './index';
 
+import catalog from "./catalog.json";
+
 interface Props { section: { slug: 'software' | 'research'; name: string } }
 const { section } = Astro.props;
-const arbor = 'https://github.com/Annouimo/Arbor';
-const routilet = 'https://github.com/Routilet/routilet';
-const research = 'https://github.com/Annouimo/electric-propulsion-lab';
-
-const entries = section.slug === 'software' ? [
-  {
-    name: 'Arbor', description: '面向人与 AI 协作的工程阅读器', href: arbor + '/releases/latest',
-    actions: [
-      { icon: 'download', label: '下载 Arbor', href: arbor + '/releases/latest' },
-      { icon: 'github', label: '打开 Arbor GitHub 仓库', href: arbor },
-    ],
-  },
-  {
-    name: 'Routilet', description: '减少重复劳动的实用工具', href: routilet + '/releases',
-    actions: [
-      { icon: 'download', label: '下载 Routilet', href: routilet + '/releases' },
-      { icon: 'github', label: '打开 Routilet GitHub 仓库', href: routilet },
-    ],
-  },
-] as const : [
-  {
-    name: '电推进研究', description: '等离子体物理与电推进数值仿真', href: research,
-    actions: [{ icon: 'github', label: '打开 GitHub 仓库', href: research }],
-  },
-] as const;
+const entries = catalog[section.slug].map(project => {
+  const { name, description, repository } = project;
+  const repo = 'https://github.com/' + repository;
+  const github = { icon: 'github', label: '打开' + (section.slug === 'software' ? ' ' + name + ' ' : '') + 'GitHub 仓库', href: repo } as const;
+  if (section.slug === 'research') return { name, description, href: repo, actions: [github] };
+  const all = 'release' in project && project.release === 'all';
+  const href = repo + (all ? '/releases' : '/releases/latest');
+  const download = { icon: 'download', label: '下载 ' + name, href } as const;
+  return { name, description, href, actions: [download, github] };
+});
 ---
 <Page breadcrumb={[{name:"Annouimo",href:sitePath()},{name:section.name,href:sitePath(section.slug + "/")}]} title={section.name}>
   <Heading title={section.name} />
