@@ -6,6 +6,11 @@
       "repository": "Annouimo/Arbor"
     },
     {
+      "name": "Folio",
+      "description": "以日记为核心的本地 Markdown 写作软件",
+      "repository": "Annouimo/Folio"
+    },
+    {
       "name": "Routilet",
       "description": "减少重复劳动的实用工具",
       "repository": "Routilet/routilet",
