@@ -13,7 +13,6 @@ const title = category ? categoryName(category) : writing.name;
   <Heading title={title}>
     {!category && <Fragment slot="title-actions"><a class="rss-link" href={writing.href + "index.xml"} aria-label="RSS 订阅" title="RSS 订阅"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a></Fragment>}
   </Heading>
-  {category === "notes" && <p class="meta">以 AI 为主建设、由人参与讨论与审阅的内容。</p>}
   {years.map(year => (
     <section class="year-group" aria-labelledby={`year-${year}`}>
       <h2 id={`year-${year}`} class="year">{year}</h2>

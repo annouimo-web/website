@@ -32,9 +32,9 @@ export async function checkWriting(page, base, checkTopbar) {
   }
   // The fixture exists only while the old notes source is awaiting migration.
   const info=JSON.parse(await readFile(new URL('../../dist/preview/public/build-info.json',import.meta.url),'utf8'));
-  if(info.notesFixture){
+  if(info.fixtures.includes('notes')){
     await page.setViewportSize({width:390,height:844});
-    await page.goto(base+'public/writing/notes/html-embed-preview/');
+    await page.goto(base+'public/writing/research/html-embed-preview/');
     const embeds=page.locator('iframe.ann-embed');
     assert.equal(await embeds.count(),2);
     assert.ok((await page.locator('article .meta').first().textContent()).includes('AI'));
@@ -42,7 +42,7 @@ export async function checkWriting(page, base, checkTopbar) {
     await wave.scrollIntoViewIfNeeded();
     const waveFrame=page.frameLocator('iframe.ann-embed').nth(0);
     await waveFrame.locator('canvas').waitFor();
-    await waveFrame.locator('input').fill('1.5');
+    await waveFrame.locator('input').evaluate(el=>{el.value='1.5';el.dispatchEvent(new Event('input',{bubbles:true}));});
     assert.equal(await waveFrame.locator('output').textContent(),'1.50');
     await waveFrame.getByRole('button',{name:'重置'}).click();
     assert.equal(await waveFrame.locator('output').textContent(),'0.00');

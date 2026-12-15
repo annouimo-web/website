@@ -27,7 +27,7 @@ leaf = true
 ["scripts"]
 name = "构建与验证"
 files."verify-build.py" = { name = "预览与生产产物检查" }
-files."build.mjs" = { name = "构建编排", description = "Astro 分目标构建；公开站同步 Writing 与 Notes" }
+files."build.mjs" = { name = "构建编排", description = "Astro 分目标构建；公开站同步已配置内容源" }
 
 ["scripts/agents"]
 name = "本地联调与回归测试"
@@ -72,9 +72,9 @@ files."navigation.ts" = { name = "写作导航" }
 
 ["src/public/sections/writing/importer"]
 name = "内容导入"
-files."import_writing.py" = { name = "公开内容导入入口", description = "Writing/main + publishing.toml；调用 Notes 导入并生成统一索引" }
-files."import_notes.py" = { name = "笔记导入", description = "Notes/main；Markdown 与独立 HTML 资源；保持资源相对路径" }
-files."metadata.py" = { name = "写作元数据校验", description = "标准库 tomllib；文件与元数据一一对应" }
+files."import_content.py" = { name = "统一内容导入", description = "同一 publishing.toml 格式；合并分类、生成文章索引；按来源和文章保留资源路径" }
+files."content.md" = { name = "内容源接口约定" }
+files."metadata.py" = { name = "内容元数据校验", description = "标准库 tomllib；文件与元数据一一对应" }
 files."links.py" = { name = "Markdown 与历史 Obsidian 链接转换" }
 
 ["src/admin"]
