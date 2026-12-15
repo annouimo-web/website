@@ -11,6 +11,7 @@ const { Content } = article;
   <Article title={article.title} headings={article.getHeadings()}>
     <Fragment slot="meta">
       <time datetime={article.date}>{article.date}</time>
+      {article.source === "notes" && <> · AI 为主建设，人参与讨论与审阅</>}
     </Fragment>
     <Content />
   </Article>

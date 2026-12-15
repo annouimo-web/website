@@ -5,6 +5,7 @@
 ["."]
 name = "Website"
 description = "Astro 静态站点 + Cloudflare Workers"
+columns = ["src/public/sections/writing", "src/shared/markdown", "src/shared/design"]
 files."astro.config.mjs" = { name = "站点构建配置", description = "按公开站、管理端与预览分目标构建" }
 files."package.json" = { name = "依赖与构建命令" }
 files."wrangler.public.jsonc" = { name = "公开站部署配置" }
@@ -26,7 +27,7 @@ leaf = true
 ["scripts"]
 name = "构建与验证"
 files."verify-build.py" = { name = "预览与生产产物检查" }
-files."build.mjs" = { name = "构建编排", description = "Astro 分目标构建；公开站同步 Writing" }
+files."build.mjs" = { name = "构建编排", description = "Astro 分目标构建；公开站同步 Writing 与 Notes" }
 
 ["scripts/agents"]
 name = "本地联调与回归测试"
@@ -71,7 +72,8 @@ files."navigation.ts" = { name = "写作导航" }
 
 ["src/public/sections/writing/importer"]
 name = "内容导入"
-files."import_writing.py" = { name = "公开文章导入", description = "Writing/main + publishing.toml；文件名即标题；构建时校验" }
+files."import_writing.py" = { name = "公开内容导入入口", description = "Writing/main + publishing.toml；调用 Notes 导入并生成统一索引" }
+files."import_notes.py" = { name = "笔记导入", description = "Notes/main；Markdown 与独立 HTML 资源；保持资源相对路径" }
 files."metadata.py" = { name = "写作元数据校验", description = "标准库 tomllib；文件与元数据一一对应" }
 files."links.py" = { name = "Markdown 与历史 Obsidian 链接转换" }
 
@@ -144,7 +146,7 @@ files."navigation.ts" = { name = "导航数据定义" }
 
 ["src/shared/design/content"]
 name = "公共正文排版"
-description = "Article + prose CSS；标题统一正文色与字重，以字号和留白分级，不自动生成章节分割线"
+description = "Article + prose CSS；独立 HTML 嵌入与尺寸同步；标题统一正文色与字重，以字号和留白分级，不自动生成章节分割线"
 leaf = true
 
 ["src/shared/design/controls"]
@@ -164,7 +166,7 @@ leaf = true
 
 ["src/shared/markdown"]
 name = "Markdown"
-description = "构建期 Remark / Rehype；运行时 Markdown-it；共享 KaTeX 与高亮"
+description = "构建期 Remark / Rehype（含 HTML 嵌入）；运行时 Markdown-it；共享 KaTeX 与高亮"
 leaf = true
 
 ["src/shared/gallery"]
