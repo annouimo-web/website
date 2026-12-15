@@ -30,4 +30,48 @@ export async function checkWriting(page, base, checkTopbar) {
       await checkTopbar(width,'article');
     }
   }
+  // The fixture exists only while the old notes source is awaiting migration.
+  const info=JSON.parse(await readFile(new URL('../../dist/preview/public/build-info.json',import.meta.url),'utf8'));
+  if(info.notesFixture){
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'public/writing/notes/html-embed-preview/');
+    const embeds=page.locator('iframe.ann-embed');
+    assert.equal(await embeds.count(),2);
+    assert.ok((await page.locator('article .meta').first().textContent()).includes('AI'));
+    const wave=embeds.nth(0), height=embeds.nth(1);
+    await wave.scrollIntoViewIfNeeded();
+    const waveFrame=page.frameLocator('iframe.ann-embed').nth(0);
+    await waveFrame.locator('canvas').waitFor();
+    await waveFrame.locator('input').fill('1.5');
+    assert.equal(await waveFrame.locator('output').textContent(),'1.50');
+    await waveFrame.getByRole('button',{name:'重置'}).click();
+    assert.equal(await waveFrame.locator('output').textContent(),'0.00');
+    for(const colorScheme of ['light','dark']){
+      await page.emulateMedia({colorScheme});
+      await page.waitForFunction(()=>{
+        const f=document.querySelector('iframe.ann-embed');
+        return !!f?.contentDocument?.body && getComputedStyle(document.body).color===f.contentWindow.getComputedStyle(f.contentDocument.body).color;
+      });
+      const size=await wave.boundingBox();
+      assert.ok(size.width<=390);
+    }
+    await height.scrollIntoViewIfNeeded();
+    const heightFrame=page.frameLocator('iframe.ann-embed').nth(1);
+    const summary=heightFrame.getByText('展开说明');
+    await summary.waitFor();
+    const syncHeight=()=>page.waitForFunction(()=>{
+      const f=document.querySelectorAll('iframe.ann-embed')[1];
+      return !!f?.contentDocument?.body && Math.abs(f.getBoundingClientRect().height-Math.ceil(f.contentDocument.body.getBoundingClientRect().height))<=2;
+    });
+    await syncHeight();
+    const before=(await height.boundingBox()).height;
+    await summary.click();
+    await syncHeight();
+    assert.ok((await height.boundingBox()).height>before+30);
+    await summary.click();
+    await syncHeight();
+    assert.ok(Math.abs((await height.boundingBox()).height-before)<=2);
+    await page.emulateMedia({colorScheme:'no-preference'});
+  }
+
 }
