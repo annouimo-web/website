@@ -87,7 +87,7 @@ leaf = true
 
 ["src/admin/sections/deployment"]
 name = "公开站部署管理"
-description = "展示实际构建版本与源版本，手动触发既有 Workers Builds；预览模拟"
+description = "展示 Website、Writing、Notes 实际构建版本与源版本，手动触发既有 Workers Builds；预览模拟"
 
 ["src/admin/sections/gallery"]
 name = "陈列室管理"

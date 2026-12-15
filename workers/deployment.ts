@@ -15,12 +15,12 @@ async function read(url:string,http:Http) {
 async function deployed(http:Http) {
   try {
     const value=await read(publicSite+'/build-info.json',http);
-    const website=sha(value.website),writing=sha(value.writing);
+    const website=sha(value.website),writing=sha(value.writing),notes=sha(value.notes);
     const builtAt=typeof value.builtAt==='string'&&Number.isFinite(Date.parse(value.builtAt))?value.builtAt:null;
-    return website&&writing&&builtAt?{website,writing,builtAt}:null;
+    return website&&writing&&builtAt?{website,writing,notes,builtAt}:null;
   }catch{return null;}
 }
-async function latest(repo:'website'|'writing',http:Http) {
+async function latest(repo:'website'|'writing'|'notes',http:Http) {
   try{return sha((await read(api+repo+'/commits/main',http)).sha);}catch{return null;}
 }
 function hookUrl(secret?:string) {
@@ -38,8 +38,8 @@ export async function deployment(request:Request,env:Env,http:Http=fetch) {
   const hook=hookUrl(env.WEBSITE_DEPLOY_HOOK);
   if(path==='/api/deployment/status'){
     if(request.method!=='GET')return json({message:'方法不允许'},405);
-    const [current,website,writing]=await Promise.all([deployed(http),latest('website',http),latest('writing',http)]);
-    return json({current,latest:{website,writing},configured:!!hook});
+    const [current,website,writing,notes]=await Promise.all([deployed(http),latest('website',http),latest('writing',http),latest('notes',http)]);
+    return json({current,latest:{website,writing,notes},configured:!!hook});
   }
   if(path!=='/api/deployment/trigger')return json({message:'接口不存在'},404);
   if(request.method!=='POST')return json({message:'方法不允许'},405);

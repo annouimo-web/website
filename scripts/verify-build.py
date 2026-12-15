@@ -85,6 +85,11 @@ def preview():
         path = urlsplit(item.findtext("link")).path
         assert path.startswith("/website/public/writing/")
         assert (dist / path.removeprefix("/website/") / "index.html").is_file(), path
+    assert re.fullmatch(r"[a-f0-9]{40}", info["notes"])
+    if info["notesFixture"]:
+        demo = dist / "public/writing/notes/html-embed-preview/index.html"
+        assert demo.is_file() and demo.read_text().count("ann-embed") >= 2
+        assert (dist / "public/notes-assets/html-embed-preview/wave.js").is_file()
     assert info["website"] == revision
     assert info["branch"] == branch
     assert (dist / "revision.txt").read_text().strip() == revision
@@ -156,6 +161,9 @@ def preview():
 
 def production():
     assert not Path("dist/public/design").exists()
+    info = json.loads(Path("dist/public/build-info.json").read_text())
+    assert info["notesFixture"] is False
+    assert not Path("dist/public/writing/notes/html-embed-preview/index.html").exists()
     check_catalog(Path("dist/public"))
     html = Path("dist/admin/index.html").read_text()
     assert 'href="/deployment/"' in html
