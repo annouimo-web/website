@@ -163,7 +163,7 @@ def main():
     parser.parse_args()
     preview = os.environ.get("WEBSITE_PAGES_PREVIEW") == "1"
     prefix = "/website/public" if preview else ""
-    names = os.environ.get("WEBSITE_CONTENT_SOURCES", "writing").split(",")
+    names = os.environ.get("WEBSITE_CONTENT_SOURCES", "writing,notes").split(",")
     if len(names) != len(set(names)) or not all(SLUG.fullmatch(name) for name in names):
         parser.error("Invalid or duplicate content source names")
     with tempfile.TemporaryDirectory(prefix="annouimo-content-") as temp:

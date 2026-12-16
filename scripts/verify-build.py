@@ -55,7 +55,7 @@ def verify_content_assets(root, prefix, items):
             assert asset.is_file(), url
             if asset.suffix == ".svg":
                 ET.parse(asset)
-    for key in os.environ.get("WEBSITE_CONTENT_SOURCES", "writing").split(","):
+    for key in os.environ.get("WEBSITE_CONTENT_SOURCES", "writing,notes").split(","):
         info = json.loads((root / "build-info.json").read_text())
         assert re.fullmatch(r"[a-f0-9]{40}", info[key]), key
 

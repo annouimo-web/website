@@ -15,4 +15,4 @@ date = 2026-12-16
 
 两种来源都支持 `![演示](assets/demo.html)`。完整 HTML 文档的 head 自动接入公共主题、控件和嵌入基础样式。建议一个文章目录容纳正文及 assets/，HTML 及其 JS、CSS、数据放在同一资源目录，构建保留该目录内相对路径；单独放在正文旁的 HTML 应自包含。图片资源按来源、分类、文章及相对路径组织。主题使用 --ann-* 变量；body 不使用固定视口高度，以便外层自动调整高度。
 
-构建使用 `WEBSITE_CONTENT_SOURCES`（逗号分隔仓库名）选择内容源。每个来源默认读取 main；开发联调可使用 `WEBSITE_WRITING_REF` 等指定候选分支，或 `WEBSITE_WRITING_SOURCE` 等指向干净的本地 Git checkout。构建信息记录实际读取的 Git 提交。当前候选分支的预览和验证使用两个真实内容仓库，待 Notes 正式迁移合并后将默认来源改为 `writing,notes`，移除联调分支配置。
+构建默认读取 `writing,notes` 的 main，可通过 `WEBSITE_CONTENT_SOURCES`（逗号分隔仓库名）选择内容源。开发联调可使用 `WEBSITE_WRITING_REF` 等指定候选分支，或 `WEBSITE_WRITING_SOURCE` 等指向干净的本地 Git checkout。构建信息记录实际读取的 Git 提交。
