@@ -36,7 +36,7 @@ jobs:
       - name: Build static preview
         run: |
           npm run build:preview
-          python -c 'import json; assert json.load(open("dist/preview/public/build-info.json"))["notes"] == "0b21ba2f2281d5ffd7f65a95cbd960b13448d6b0"'
+          python -c 'import json; assert json.load(open("dist/preview/public/build-info.json"))["notes"] == "c634f766002d4ebab0871e1589caa5b2da666c29"'
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
         with:
