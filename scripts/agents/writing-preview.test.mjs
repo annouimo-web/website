@@ -1,5 +1,25 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkMath from 'remark-math';
+
+const markdown=unified().use(remarkParse).use(remarkMath);
+async function expectedEmbeds(url){
+  const route=new URL(url).pathname.split('/writing/')[1].replace(/\/$/,'');
+  const text=await readFile(new URL('../../src/public/sections/writing/generated/'+route+'.md',import.meta.url),'utf8');
+  const counts={html:0,svg:0};
+  function visit(node){
+    if(node.type==='image'&&/^\/(?:website\/public\/)?content-assets\//.test(node.url)){
+      const path=new URL(node.url,'https://content.invalid').pathname;
+      if(/\.html?$/i.test(path))counts.html++;
+      if(/\.svg$/i.test(path))counts.svg++;
+    }
+    for(const child of node.children||[])visit(child);
+  }
+  visit(markdown.parse(text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'')));
+  return counts;
+}
 const writingCategories=JSON.parse(await readFile(new URL('../../src/public/sections/writing/generated/categories.json',import.meta.url),'utf8'));
 
 export async function checkWriting(page, base, checkTopbar) {
@@ -34,13 +54,21 @@ export async function checkWriting(page, base, checkTopbar) {
 }
 
 // Validate the actual published articles at desktop and narrow viewport widths.
-export async function checkInlineContent(page,base){
+export async function checkInlineContent(page,base,engine='chromium'){
+  await page.addInitScript(()=>{
+    const supported=PerformanceObserver.supportedEntryTypes?.includes('layout-shift')||false;
+    window.__inlineLayout={supported,entries:[]};
+    if(supported)new PerformanceObserver(list=>{
+      for(const entry of list.getEntries())if(!entry.hadRecentInput)window.__inlineLayout.entries.push({time:entry.startTime,value:entry.value});
+    }).observe({type:'layout-shift',buffered:true});
+  });
   await page.goto(base+'public/writing/');
   const urls=await page.locator('.publication-entry a').evaluateAll(links=>links.map(link=>link.href));
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:844});
     let htmlCount=0,svgCount=0;
     for(const url of urls){
+      const expected=await expectedEmbeds(url);
       const requests=[];
       const observe=request=>requests.push(request.url());
       page.on('request',observe);
@@ -51,6 +79,8 @@ export async function checkInlineContent(page,base){
         assert.equal(await page.locator('.prose iframe').count(),0);
         const embeds=page.locator('.prose [data-inline-kind="html"]');
         const figures=page.locator('.prose [data-inline-kind="svg"]');
+        assert.equal(await embeds.count(),expected.html,url+' HTML reference count');
+        assert.equal(await figures.count(),expected.svg,url+' SVG reference count');
         htmlCount+=await embeds.count();svgCount+=await figures.count();
         if(await embeds.count()+await figures.count())assert.match(raw,/shadowrootmode="open"/);
         // Before any scroll or interaction: every graph and all HTML must be ready.
@@ -67,11 +97,27 @@ export async function checkInlineContent(page,base){
         for(const host of await figures.all()){
           assert.ok(await host.evaluate(el=>{const svg=el.shadowRoot?.querySelector('svg');return !!svg&&svg.getBoundingClientRect().height>0&&svg.getBoundingClientRect().width<=innerWidth}));
         }
+        // Measure first-load layout shifts before test-driven scrolling/interaction.
+        if(expected.html||expected.svg){
+          const layout=await page.evaluate(async()=>{
+            await document.fonts.ready;
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            const {supported,entries}=window.__inlineLayout;
+            let cls=0,session=0,start=-1,last=-1;
+            for(const e of entries){
+              if(start<0||e.time-last>1000||e.time-start>5000){start=e.time;session=0;}
+              session+=e.value;last=e.time;cls=Math.max(cls,session);
+            }
+            return {supported,cls:supported?cls:null};
+          });
+          console.log('INLINE LAYOUT',JSON.stringify({engine,width,route:new URL(url).pathname,...layout}));
+        }
         assert.equal(await page.evaluate(()=>scrollY),0);
         assert.ok(!requests.some(url=>/\/content-assets\/.*\.(?:html?|svg)(?:[?#]|$)/i.test(url)),requests.join('\n'));
         const bitmaps=page.locator('.prose img[src*="/content-assets/"]');
         for(const image of await bitmaps.all()){await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());assert.ok(await image.evaluate(el=>el.naturalWidth>0));}
         for(const host of await embeds.all()){
+          const otherState=await embeds.evaluateAll((all,current)=>all.filter(el=>el!==current).map(el=>el.shadowRoot?.querySelector('continuity-box')?.getAttribute('data-state')),await host.elementHandle());
           const continuity=host.locator('continuity-box');
           if(await continuity.count()){
             if(await continuity.getAttribute('data-kind')==='square'){
@@ -87,8 +133,14 @@ export async function checkInlineContent(page,base){
               const before=await delta.textContent();
               const narrow=host.getByRole('button',{name:'收窄'});
               const widen=host.getByRole('button',{name:'加宽'});
-              if(await narrow.isEnabled()){await narrow.click();assert.notEqual(await delta.textContent(),before);}
-              else if(await widen.isEnabled()){await widen.click();assert.notEqual(await delta.textContent(),before);}
+              if(await narrow.count()&&await narrow.isEnabled()){await narrow.click();assert.notEqual(await delta.textContent(),before);}
+              else if(await widen.count()&&await widen.isEnabled()){await widen.click();assert.notEqual(await delta.textContent(),before);}
+              const position=host.locator('[data-view-scale]');
+              const oldPosition=await position.textContent();
+              const right=host.getByRole('button',{name:'小框右移'});
+              const left=host.getByRole('button',{name:'小框左移'});
+              if(await right.isEnabled()){await right.click();assert.notEqual(await position.textContent(),oldPosition);}
+              else if(await left.isEnabled()){await left.click();assert.notEqual(await position.textContent(),oldPosition);}
             }
             await host.getByRole('button',{name:'重置'}).click();
           }
@@ -102,6 +154,7 @@ export async function checkInlineContent(page,base){
             assert.equal(await host.locator('[data-time]').textContent(),'1.50');
             await host.locator('[data-wave-reset]').click();assert.equal(await host.locator('[data-time]').textContent(),'0.00');
           }
+          assert.deepEqual(await embeds.evaluateAll((all,current)=>all.filter(el=>el!==current).map(el=>el.shadowRoot?.querySelector('continuity-box')?.getAttribute('data-state')),await host.elementHandle()),otherState,'independent experiment state');
         }
         // All hosts independently inherit the document's theme.
         for(const scheme of ['light','dark']){
@@ -114,7 +167,6 @@ export async function checkInlineContent(page,base){
         if(await fold.count()){await fold.locator('summary').click();assert.ok(await fold.evaluate(el=>el.open));await fold.locator('summary').click();}
       }finally{page.off('request',observe);}
     }
-    assert.equal(htmlCount,10);assert.equal(svgCount,18);
-    console.log('INLINE CONTENT',JSON.stringify({width,htmlCount,svgCount}));
+    console.log('INLINE CONTENT',JSON.stringify({engine,width,htmlCount,svgCount}));
   }
 }
