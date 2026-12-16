@@ -41,7 +41,7 @@ jobs:
       - name: Build static preview
         run: |
           npm run build:preview
-          python -c 'import json; assert json.load(open("dist/preview/public/build-info.json"))["notes"] == "89af75c5426d6fb0eebe193d75ead8e65d6922ba"'
+          python -c 'import json; assert json.load(open("dist/preview/public/build-info.json"))["notes"] == "006ac693ab77a4777e973e7f4b478ef171bdf616"'
       - name: Check entry, generated writing and RSS
         run: python scripts/verify-build.py preview
       - name: Website navigation and Gallery browser integration
