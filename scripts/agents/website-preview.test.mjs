@@ -1,8 +1,8 @@
 // 在同一预览服务器和浏览器会话中检查公共导航及各栏目。
 import { checkCatalog } from './catalog.test.mjs';
-import { checkWriting } from './writing-preview.test.mjs';
+import { checkWriting, checkInlineContent } from './writing-preview.test.mjs';
 import { checkGallery } from './gallery-preview.test.mjs';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
@@ -92,4 +92,12 @@ try {
   await checkGallery(page, base, checkTopbar);
   assert.deepEqual(errors,[]);
   console.log('Website browser workflow passed');
+  await browser.close();
+  browser=await webkit.launch({headless:true});
+  const webkitPage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  const webkitErrors=[];
+  webkitPage.on('pageerror',error=>webkitErrors.push(error.message));
+  await checkInlineContent(webkitPage,base,'webkit');
+  assert.deepEqual(webkitErrors,[]);
+  console.log('WebKit inline content workflow passed');
 } finally { await browser?.close(); await new Promise(r=>server.close(r)); }

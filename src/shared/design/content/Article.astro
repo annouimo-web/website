@@ -26,10 +26,6 @@ const contents = headings.filter(heading => heading.depth === 2);
   <slot name="contents" />
   <div class="prose"><slot /></div>
 </article>
-<script>
-  import { mountEmbeds } from './agents/embeds';
-  mountEmbeds();
-</script>
 <style>
   .prose { min-width: 0; overflow-wrap: break-word; }
 </style>

@@ -15,6 +15,6 @@ date = 2026-12-16
 
 行内公式用 `$...$`；块级公式的起止 `$$` 必须各自独占一行，公式内容写在两者之间。静态页面的数学渲染错误会直接使构建失败，不以错误文本代替公式继续发布。
 
-两种来源都支持 `![演示](assets/demo.html)`。完整 HTML 文档的 head 自动接入公共主题、控件和嵌入基础样式。建议一个文章目录容纳正文及 assets/，HTML 及其 JS、CSS、数据放在同一资源目录，构建保留该目录内相对路径；单独放在正文旁的 HTML 应自包含。图片资源按来源、分类、文章及相对路径组织。主题使用 --ann-* 变量；body 不使用固定视口高度，以便外层自动调整高度。
+两种来源都支持 `![图示](assets/figure.svg)` 与 `![演示](assets/demo.html)`。SVG 与 HTML 正文、CSS 在构建时嵌入文章，以声明式 Shadow DOM 隔离样式和局部 ID；普通位图仍为图片资源。HTML 使用普通 head/body、局部 CSS、body 末尾的本地外部 JavaScript module；脚本通过原生自定义元素或其他局部根节点操作自身 DOM，不依赖全局 document 查询。构建将 :root、body 等简单文档选择器映射到 :host；CSS 使用本地资源，不使用 @import。HTML、CSS、JS 和数据放在文章自己的 assets/ 中，保留相对资源路径。主题使用 --ann-* 变量。源文件可以独立打开，发布页面无 iframe，不提供 JavaScript 安全沙箱，仅接受可信内容。
 
 构建默认读取 `writing,notes` 的 main，可通过 `WEBSITE_CONTENT_SOURCES`（逗号分隔仓库名）选择内容源。开发联调可使用 `WEBSITE_WRITING_REF` 等指定候选分支，或 `WEBSITE_WRITING_SOURCE` 等指向干净的本地 Git checkout。构建信息记录实际读取的 Git 提交。

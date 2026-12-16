@@ -1,6 +1,5 @@
-/* Shared embedded-document baseline; local component styles can override it. */
+/* Shared baseline inside an embedded content shadow root. */
 *, *::before, *::after { box-sizing:border-box; }
-html { background:transparent; }
-body { margin:0; display:flow-root; background:transparent; color:var(--ann-text); font:var(--ann-body-size)/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+:host { display:block; margin:0; background:transparent; color:var(--ann-text); font:var(--ann-body-size)/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
 button,input,select { font:inherit; color:inherit; accent-color:var(--ann-accent); }
 a { color:var(--ann-accent); }

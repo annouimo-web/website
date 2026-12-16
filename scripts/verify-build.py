@@ -44,17 +44,21 @@ def verify_content_assets(root, prefix, items):
             self.urls = []
         def handle_starttag(self, tag, attrs):
             value = dict(attrs).get("src", "")
-            if tag in ("img", "iframe") and value.startswith(prefix + "/content-assets/"):
+            if tag in ("img", "script", "source", "video", "audio") and value.startswith(prefix + "/content-assets/"):
                 self.urls.append(value)
     for item in items:
         route = urlsplit(item.findtext("link")).path.removeprefix(prefix).strip("/")
         parser = Assets()
-        parser.feed((root / route / "index.html").read_text())
+        html = (root / route / "index.html").read_text()
+        assert 'class="ann-embed"' not in html, route
+        parser.feed(html)
         for url in parser.urls:
             asset = root / unquote(urlsplit(url).path.removeprefix(prefix).lstrip("/"))
             assert asset.is_file(), url
             if asset.suffix == ".svg":
                 ET.parse(asset)
+    for asset in (root / "content-assets").rglob("*.svg"):
+        ET.parse(asset)
     for key in os.environ.get("WEBSITE_CONTENT_SOURCES", "writing,notes").split(","):
         info = json.loads((root / "build-info.json").read_text())
         assert re.fullmatch(r"[a-f0-9]{40}", info[key]), key

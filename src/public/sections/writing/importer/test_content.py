@@ -35,7 +35,7 @@ class ContentTests(unittest.TestCase):
                 self.assertIn(f'/website/public/content-assets/{name}/research/{slug}/assets/demo.html', text)
                 self.assertIn(f'source: "{name}"',text)
                 html=(root/f"assets/{name}/research/{slug}/assets/demo.html").read_text()
-                self.assertIn('/website/public/content-assets/_shared/theme.css',html)
+                self.assertEqual(html, '<html><head></head><body><script src="demo.js"></script></body></html>')
                 self.assertTrue((root/f"assets/{name}/research/{slug}/assets/demo.js").is_file())
 
     def test_only_declared_categories_are_published(self):
