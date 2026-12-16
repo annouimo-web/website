@@ -37,7 +37,11 @@ export async function checkWriting(page, base, checkTopbar) {
     await page.goto(base+'public/writing/research/html-embed-preview/');
     const embeds=page.locator('iframe.ann-embed');
     assert.equal(await embeds.count(),2);
-    assert.ok((await page.locator('article .meta').first().textContent()).includes('AI'));
+    assert.equal((await page.locator('article .meta').first().textContent()).trim(),'2026-12-16');
+    await page.goto(base+'public/writing/research/');
+    const entry=page.locator('.publication-entry').filter({has:page.getByRole('link',{name:'HTML 嵌入实验（仅开发预览）',exact:true})});
+    assert.equal((await entry.locator('.meta').textContent()).trim(),'12-16');
+    await page.goto(base+'public/writing/research/html-embed-preview/');
     const wave=embeds.nth(0), height=embeds.nth(1);
     await wave.scrollIntoViewIfNeeded();
     const waveFrame=page.frameLocator('iframe.ann-embed').nth(0);

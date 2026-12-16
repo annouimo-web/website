@@ -20,7 +20,7 @@ const title = category ? categoryName(category) : writing.name;
         {entries.filter(article => article.date.startsWith(year)).map(article => (
           <li class="publication-entry">
             <a href={article.href}>{article.title}</a>
-            <span class="meta">{!category && <>{categoryName(article.category)} · </>}{article.source === "notes" && <>AI 协作 · </>}<time datetime={article.date}>{article.date.slice(5)}</time></span>
+            <span class="meta">{!category && <>{categoryName(article.category)} · </>}<time datetime={article.date}>{article.date.slice(5)}</time></span>
           </li>
         ))}
       </ul>
