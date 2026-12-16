@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 
 from links import process_body
-from metadata import SLUG, visible_markdown, load_metadata
+from metadata import SLUG, visible_markdown, read_config, load_metadata
 
 ROOT = Path(__file__).resolve().parents[5]
 MODULE = Path(__file__).resolve().parent
@@ -21,18 +21,25 @@ HTML_TYPES = {".html", ".htm"}
 
 
 def load_articles(source):
-    entries = {}
-    for path in sorted(source.rglob("*.md")):
-        relative = path.relative_to(source).as_posix()
-        if not visible_markdown(relative):
-            continue
-        if path.is_symlink() or not path.resolve().is_relative_to(source):
-            raise ValueError(f"{relative}: unsupported symbolic link")
-        entries[relative] = path.read_text(encoding="utf-8-sig")
-    config = source / "publishing.toml"
-    if config.is_symlink():
+    config_path = source / "publishing.toml"
+    if config_path.is_symlink():
         raise ValueError("publishing.toml must be a regular file")
-    categories, records = load_metadata(config.read_text(encoding="utf-8"), entries)
+    config = read_config(config_path.read_text(encoding="utf-8"))
+    entries = {}
+    # Only declared category directories contain published Markdown. Other material
+    # (research records, documentation, experiments) belongs to the repository, not the site.
+    for name in config["categories"]:
+        category = source / name
+        if category.is_symlink():
+            raise ValueError(f"{name}: unsupported symbolic link")
+        for path in sorted(category.rglob("*.md")):
+            relative = path.relative_to(source).as_posix()
+            if not visible_markdown(relative):
+                continue
+            if path.is_symlink() or not path.resolve().is_relative_to(source):
+                raise ValueError(f"{relative}: unsupported symbolic link")
+            entries[relative] = path.read_text(encoding="utf-8-sig")
+    categories, records = load_metadata(config, entries)
     return categories, [dict(src=source / path, meta=meta, body=body, section=section, slug=slug)
                         for path, meta, body, section, slug in records]
 

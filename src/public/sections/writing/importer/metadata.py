@@ -12,7 +12,7 @@ def visible_markdown(path):
     return len(parts) > 1 and path.endswith(".md") and not any(p.startswith(".") for p in parts)
 
 
-def load_metadata(source, entries):
+def read_config(source):
     config = tomllib.loads(source)
     if type(config.get("version")) is not int or config["version"] != 1:
         raise ValueError("Unsupported publishing.toml version")
@@ -27,6 +27,13 @@ def load_metadata(source, entries):
         if not isinstance(slug, str) or not SLUG.fullmatch(slug) or slug in slugs:
             raise ValueError(f"Invalid or duplicate category slug: {slug}")
         slugs.add(slug)
+    return config
+
+
+def load_metadata(source, entries):
+    config = read_config(source) if isinstance(source, str) else source
+    categories = config["categories"]
+    articles = config.get("articles", {})
     paths = set(entries)
     missing = paths - articles.keys()
     extra = articles.keys() - paths

@@ -74,7 +74,7 @@ files."navigation.ts" = { name = "写作导航" }
 name = "内容导入"
 files."import_content.py" = { name = "统一内容导入", description = "同一 publishing.toml 格式；合并分类、生成文章索引；按来源和文章保留资源路径" }
 files."content.md" = { name = "内容源接口约定" }
-files."metadata.py" = { name = "内容元数据校验", description = "标准库 tomllib；文件与元数据一一对应" }
+files."metadata.py" = { name = "内容元数据校验", description = "标准库 tomllib；仅声明分类参与发表，正文与元数据一一对应" }
 files."links.py" = { name = "Markdown 与历史 Obsidian 链接转换" }
 
 ["src/admin"]

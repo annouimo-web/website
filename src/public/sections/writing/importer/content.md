@@ -11,7 +11,7 @@ slug = "example"
 date = 2026-12-16
 ```
 
-一级目录决定分类，Markdown 文件名决定标题。同名且同 slug 的分类跨来源合并；同名异 slug、同 slug 异名、重复文章 URL 均报错。来源由导入器确定，不由原稿填写。已有 Markdown 与 Obsidian 链接规则在各自仓库内解析。
+只扫描 `[categories]` 声明的一级目录；目录内非隐藏 Markdown 与 `[articles]` 一一对应。未声明目录（如 records/、docs/、tests/）与根目录说明不参与发表，且不得登记为文章。一级目录决定分类，Markdown 文件名决定标题。同名且同 slug 的分类跨来源合并；同名异 slug、同 slug 异名、重复文章 URL 均报错。来源由导入器确定，不由原稿填写。已有 Markdown 与 Obsidian 链接规则在各自仓库内解析。
 
 两种来源都支持 `![演示](assets/demo.html)`。完整 HTML 文档的 head 自动接入公共主题、控件和嵌入基础样式。建议一个文章目录容纳正文及 assets/，HTML 及其 JS、CSS、数据放在同一资源目录，构建保留该目录内相对路径；单独放在正文旁的 HTML 应自包含。图片资源按来源、分类、文章及相对路径组织。主题使用 --ann-* 变量；body 不使用固定视口高度，以便外层自动调整高度。
 

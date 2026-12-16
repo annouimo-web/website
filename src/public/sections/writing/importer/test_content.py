@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from import_content import import_sources, MODULE
+from import_content import import_sources, load_articles, MODULE
 from links import process_body
 from types import SimpleNamespace
 
@@ -37,6 +37,37 @@ class ContentTests(unittest.TestCase):
                 html=(root/f"assets/{name}/research/{slug}/assets/demo.html").read_text()
                 self.assertIn('/website/public/content-assets/_shared/theme.css',html)
                 self.assertTrue((root/f"assets/{name}/research/{slug}/assets/demo.js").is_file())
+
+    def test_only_declared_categories_are_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = source(root, "notes")
+            for folder in ("records", "docs", "tests"):
+                (repo / folder).mkdir()
+                (repo / folder / "未发表.md").write_text("不属于正文", encoding="utf-8")
+            (repo / "README.md").write_text("仓库说明", encoding="utf-8")
+            (repo / "研究" / ".draft.md").write_text("草稿", encoding="utf-8")
+            categories, articles = load_articles(repo)
+            self.assertEqual(categories, [{"name": "研究", "slug": "research"}])
+            self.assertEqual(len(articles), 1)
+            self.assertEqual(articles[0]["slug"], "example")
+            extra = repo / "研究" / "未登记.md"
+            extra.write_text("分类内正文必须登记", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+                load_articles(repo)
+            extra.unlink()
+            cfg = repo / "publishing.toml"
+            with cfg.open("a", encoding="utf-8") as f:
+                f.write('\n[articles."records/未发表.md"]\nslug = "outside"\ndate = 2026-12-16\n')
+            with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+                load_articles(repo)
+
+    def test_invalid_category_rejected_before_scanning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "publishing.toml").write_text('version = 1\n[categories]\n"../outside" = "outside"\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Invalid category directory"):
+                load_articles(repo)
 
     def test_conflicts(self):
         for cat, cat_slug, slug, error in (("研究","other","two","Conflicting category"),
