@@ -7,7 +7,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 
 
 def check_catalog(root):
@@ -35,6 +35,29 @@ def check_catalog(root):
             if section == "software":
                 release = "releases" if project.get("release") == "all" else "releases/latest"
                 assert html.count(f'href="{url}/{release}"') == 2, (root, url)
+
+
+def verify_content_assets(root, prefix, items):
+    class Assets(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.urls = []
+        def handle_starttag(self, tag, attrs):
+            value = dict(attrs).get("src", "")
+            if tag in ("img", "iframe") and value.startswith(prefix + "/content-assets/"):
+                self.urls.append(value)
+    for item in items:
+        route = urlsplit(item.findtext("link")).path.removeprefix(prefix).strip("/")
+        parser = Assets()
+        parser.feed((root / route / "index.html").read_text())
+        for url in parser.urls:
+            asset = root / unquote(urlsplit(url).path.removeprefix(prefix).lstrip("/"))
+            assert asset.is_file(), url
+            if asset.suffix == ".svg":
+                ET.parse(asset)
+    for key in os.environ.get("WEBSITE_CONTENT_SOURCES", "writing,notes").split(","):
+        info = json.loads((root / "build-info.json").read_text())
+        assert re.fullmatch(r"[a-f0-9]{40}", info[key]), key
 
 
 def preview():
@@ -85,6 +108,7 @@ def preview():
         path = urlsplit(item.findtext("link")).path
         assert path.startswith("/website/public/writing/")
         assert (dist / path.removeprefix("/website/") / "index.html").is_file(), path
+    verify_content_assets(dist / "public", "/website/public", items)
     assert info["website"] == revision
     assert info["branch"] == branch
     assert (dist / "revision.txt").read_text().strip() == revision
@@ -156,6 +180,10 @@ def preview():
 
 def production():
     assert not Path("dist/public/design").exists()
+    info = json.loads(Path("dist/public/build-info.json").read_text())
+    items = ET.parse(Path("dist/public/writing/index.xml")).findall("./channel/item")
+    assert len(items) == info["articles"]
+    verify_content_assets(Path("dist/public"), "", items)
     check_catalog(Path("dist/public"))
     html = Path("dist/admin/index.html").read_text()
     assert 'href="/deployment/"' in html

@@ -30,4 +30,73 @@ export async function checkWriting(page, base, checkTopbar) {
       await checkTopbar(width,'article');
     }
   }
+  // Validate real content rather than publishing a sample article.
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'public/writing/');
+  const articleUrls=await page.locator('.publication-entry a').evaluateAll(links=>links.map(link=>link.href));
+  for(const url of articleUrls){
+    await page.goto(url);
+    const images=page.locator('.prose img[src*="/content-assets/"]');
+    for(const image of await images.all()){
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate(el=>el.decode());
+      assert.ok(await image.evaluate(el=>el.naturalWidth>0));
+    }
+    const embeds=page.locator('iframe.ann-embed');
+    for(let i=0;i<await embeds.count();i++){
+      const frame=embeds.nth(i);
+      await frame.scrollIntoViewIfNeeded();
+      const child=page.frameLocator('iframe.ann-embed').nth(i);
+      await page.waitForFunction(i=>{
+        const f=document.querySelectorAll('iframe.ann-embed')[i];
+        return !!f?.contentDocument?.body && f.contentDocument.URL!=='about:blank' && Math.abs(f.getBoundingClientRect().height-Math.ceil(f.contentDocument.body.getBoundingClientRect().height))<=2;
+      },i);
+      assert.ok((await frame.boundingBox()).width<=390);
+      const continuity=child.locator('continuity-box');
+      if(await continuity.count()){
+        await child.locator('.main-plot .function-path').waitFor({state:'attached'});
+        if(await continuity.getAttribute('data-kind')==='square'){
+          const right=child.getByRole('button',{name:'小框右移'});
+          for(let step=0;step<18 && await continuity.getAttribute('data-state')!=='failed';step++) await right.click();
+          assert.equal(await continuity.getAttribute('data-state'),'failed');
+          await child.getByRole('button',{name:'收窄'}).click();
+          assert.equal(await continuity.getAttribute('data-state'),'safe');
+          for(let step=0;step<18 && await continuity.getAttribute('data-state')!=='failed';step++) await right.click();
+          assert.equal(await continuity.getAttribute('data-state'),'failed');
+        }
+        await child.getByRole('button',{name:'重置'}).click();
+      }
+      const field=child.locator('.maxwell-lab[data-kind="field"]');
+      if(await field.count()){
+        await child.locator('[data-field="both"]').click();
+        assert.match(await child.locator('[data-result]').textContent(),/散度为 2，旋度为 2/);
+      }
+      const cap=child.locator('.maxwell-lab[data-kind="capacitor"]');
+      if(await cap.count()){
+        await child.locator('[data-surface="two"]').click();
+        assert.match(await child.locator('[data-result]').textContent(),/传导电流为 0/);
+      }
+      const wave=child.locator('.maxwell-lab[data-kind="wave"]');
+      if(await wave.count()){
+        await child.locator('[data-phase]').evaluate(el=>{el.value='1.5';el.dispatchEvent(new Event('input',{bubbles:true}));});
+        assert.equal(await child.locator('[data-time]').textContent(),'1.50');
+        await child.locator('[data-wave-reset]').click();
+        assert.equal(await child.locator('[data-time]').textContent(),'0.00');
+      }
+      for(const colorScheme of ['light','dark']){
+        await page.emulateMedia({colorScheme});
+        await page.waitForFunction(i=>{
+          const f=document.querySelectorAll('iframe.ann-embed')[i];
+          return !!f?.contentDocument?.body && getComputedStyle(document.body).color===f.contentWindow.getComputedStyle(f.contentDocument.body).color;
+        },i);
+      }
+      await page.emulateMedia({colorScheme:'no-preference'});
+    }
+    const fold=page.locator('.prose details.callout').first();
+    if(await fold.count()){
+      await fold.locator('summary').click();
+      assert.ok(await fold.evaluate(el=>el.open));
+      await fold.locator('summary').click();
+    }
+  }
 }

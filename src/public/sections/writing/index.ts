@@ -11,7 +11,7 @@ export const categoryHref = (category: Category) => sitePath(`writing/${category
 
 interface Frontmatter {
   title: string; date: string;
-  category: Category; slug: string;
+  category: Category; slug: string; source: 'writing' | 'notes';
 }
 const sources = import.meta.glob<MarkdownInstance<Frontmatter>>('./generated/*/*.md', { eager: true });
 

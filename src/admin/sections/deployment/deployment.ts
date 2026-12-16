@@ -1,5 +1,5 @@
-type Versions={current:{website:string;writing:string;builtAt:string}|null;latest:{website:string|null;writing:string|null};configured:boolean};
-const mock:Versions={current:{website:'1'.repeat(40),writing:'2'.repeat(40),builtAt:'2026-12-10T08:00:00Z'},latest:{website:'1'.repeat(40),writing:'3'.repeat(40)},configured:true};
+type Versions={current:{website:string;writing:string;notes:string|null;builtAt:string}|null;latest:{website:string|null;writing:string|null;notes:string|null};configured:boolean};
+const mock:Versions={current:{website:'1'.repeat(40),writing:'2'.repeat(40),notes:'4'.repeat(40),builtAt:'2026-12-10T08:00:00Z'},latest:{website:'1'.repeat(40),writing:'3'.repeat(40),notes:'4'.repeat(40)},configured:true};
 
 export function mountDeployment(root:HTMLElement){
   const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
@@ -17,7 +17,7 @@ export function mountDeployment(root:HTMLElement){
     try{
       const data:Versions=preview?mock:await api('status');
       ready=data.configured;
-      for(const key of ['website','writing'] as const){
+      for(const key of ['website','writing','notes'] as const){
         const current=data.current?.[key],latest=data.latest[key];
         const before=$('[data-current-'+key+']'),after=$('[data-latest-'+key+']');
         for(const [cell,value] of [[before,current],[after,latest]] as const){
@@ -27,9 +27,10 @@ export function mountDeployment(root:HTMLElement){
       }
       const time=$<HTMLTimeElement>('[data-built-at]');time.dateTime=data.current?.builtAt??'';
       time.textContent=data.current?new Date(data.current.builtAt).toLocaleString():'未知';
-      const known=!!data.current&&!!data.latest.website&&!!data.latest.writing;
-      const differs=known&&(data.current!.website!==data.latest.website||data.current!.writing!==data.latest.writing);
-      $('[data-version-status]').textContent=!ready?'尚未配置 Deploy Hook':!known?'部分版本信息无法读取；可按需部署':differs?'源版本与当前部署不同':'源版本与当前部署一致';
+      const keys=['website','writing','notes'] as const;
+      const known=!!data.current&&keys.every(key=>!!data.current?.[key]&&!!data.latest[key]);
+      const differs=keys.some(key=>!!data.current?.[key]&&!!data.latest[key]&&data.current[key]!==data.latest[key]);
+      $('[data-version-status]').textContent=!ready?'尚未配置 Deploy Hook':differs?'源版本与当前部署不同':!known?'部分版本信息无法读取；可按需部署':'源版本与当前部署一致';
     }catch{
       ready=false;$('[data-version-status]').textContent='无法读取部署状态，请刷新重试。';
     }finally{busy=false;sync();}

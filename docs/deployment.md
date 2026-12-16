@@ -25,7 +25,7 @@
 | Build variable NODE_VERSION | 24 |
 | Build variable PYTHON_VERSION | 3.12 |
 
-公开站构建读取 writing/main 中的正式文章和 publishing.toml；不读取 dev 草稿或执行内容仓库代码。Gallery 接入版本使用 `wrangler.public.jsonc` 将静态公开产物和公开读取 Service Binding 一起部署。接入前先完成隔离环境验收及审批，当前生产流程以 `main` 的实际版本为准。
+公开站构建读取 writing/main 与 notes/main 中的正式文章和 publishing.toml；不读取 dev 草稿；构建时仅导入正文和资源，不执行内容仓库的构建程序。Gallery 接入版本使用 `wrangler.public.jsonc` 将静态公开产物和公开读取 Service Binding 一起部署。接入前先完成隔离环境验收及审批，当前生产流程以 `main` 的实际版本为准。
 
 ## 管理端
 
@@ -33,7 +33,7 @@
 
 ## 手动部署公开站
 
-在 annouimo-website 的 Settings → Builds → Deploy Hooks 创建绑定 main 的 admin-deploy Hook。将 URL 作为 annouimo-admin 的运行时 Secret `WEBSITE_DEPLOY_HOOK` 保存（不是构建变量）；不要写入 Git 或传给浏览器。管理端 /deployment/ 对照公开站 build-info.json 与 website/main、writing/main，手动 POST 触发构建。返回构建 ID 只表示请求已接受，最终结果以 Cloudflare 构建记录与实际 build-info.json 为准。GitHub Pages 预览只模拟请求；不配置 Hook 时生产按钮禁用。无需新增 Token、数据库或 Worker。
+在 annouimo-website 的 Settings → Builds → Deploy Hooks 创建绑定 main 的 admin-deploy Hook。将 URL 作为 annouimo-admin 的运行时 Secret `WEBSITE_DEPLOY_HOOK` 保存（不是构建变量）；不要写入 Git 或传给浏览器。管理端 /deployment/ 对照公开站 build-info.json 与 website/main、writing/main、notes/main，手动 POST 触发构建。返回构建 ID 只表示请求已接受，最终结果以 Cloudflare 构建记录与实际 build-info.json 为准。GitHub Pages 预览只模拟请求；不配置 Hook 时生产按钮禁用。无需新增 Token、数据库或 Worker。
 
 ## 正式发布与验收
 
@@ -41,9 +41,9 @@
 
 1. 涉及 Gallery 接口变更时，先部署兼容的新后端并验证管理端；必要时临时暂停公开站自动构建，验收后恢复。
 2. 经人工批准的 main 提交触发 Workers Builds；`wrangler.public.jsonc` 在部署时配置 `GALLERY` → `annouimo-gallery` 的 `GalleryPublic` 入口，无需手工增加绑定或密钥。
-3. 构建成功后在 www.annouimo.com 检查主页、写作归档及正文、软件与研究精选入口（核对软件发布页、源码与研究仓库链接）、陈列室、/writing/index.xml、/build-info.json。确认 website SHA 对应发布提交，writing SHA 对应构建所取内容；不得出现预览前缀或管理端预览。
+3. 构建成功后在 www.annouimo.com 检查主页、写作归档及正文、软件与研究精选入口（核对软件发布页、源码与研究仓库链接）、陈列室、/writing/index.xml、/build-info.json。确认 website SHA 对应发布提交，writing 与 notes SHA 对应构建所取内容；不得出现预览前缀或管理端预览。
 4. 检查 /api/gallery/catalog 仅返回符合公开条件的作品摘要，不暴露未产生经历的作品、私人清单或历史记录；管理 API 不得通过公开站访问。
 5. 保持 www 的现有域名绑定和根域名跳转；workers.dev 与 preview URLs 关闭。验收失败时可回退公开站 Worker 版本；旧陈列室已退役，不再依赖旧 Worker 或旧域名；旧 D1 暂留，仅经人工确认后清理。
-6. 后续 main 更新触发正式构建；writing 提交本身不触发；需要同步内容时在管理端手动重新部署公开站。
+6. 后续 main 更新触发正式构建；writing 与 notes 提交本身不触发；需要同步内容时在管理端手动重新部署公开站。
 
 Cloudflare 配置由管理员执行；实际部署与验收结果以正式环境为准。

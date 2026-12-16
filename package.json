@@ -13,7 +13,7 @@
     "build:public": "node scripts/build.mjs public",
     "build:admin": "node scripts/build.mjs admin",
     "build:preview": "node scripts/build.mjs preview",
-    "content:sync": "python3 src/public/sections/writing/importer/import_writing.py",
+    "content:sync": "python3 src/public/sections/writing/importer/import_content.py",
     "predev": "npm run content:sync",
     "build:cloudflare": "npm run build:public",
     "deploy:cloudflare": "wrangler deploy -c wrangler.public.jsonc",

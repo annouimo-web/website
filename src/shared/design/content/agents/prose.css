@@ -63,3 +63,6 @@
 /* 阅读排版独立于应用布局。原文的 hr 保持原样。 */
 .prose {line-height:1.75;}
 .prose :is(ul,ol) > li {margin-block:.15em;}
+
+/* Embedded HTML is part of the reading flow, not a nested application shell. */
+.prose iframe.ann-embed { display:block; width:100%; height:180px; border:0; background:transparent; }
