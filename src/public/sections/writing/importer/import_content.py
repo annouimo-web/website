@@ -55,17 +55,9 @@ def merge_categories(merged, categories):
             merged.append(category)
 
 
-def copy_asset(src, dst, theme_url):
+def copy_asset(src, dst):
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if src.suffix.lower() in HTML_TYPES:
-        html = src.read_text(encoding="utf-8")
-        head = re.search(r"<head\b[^>]*>", html, re.I)
-        if not head:
-            raise ValueError(f"Embedded HTML needs a head: {src}")
-        shared = "".join(f'\n<link rel="stylesheet" href="{theme_url}/{name}.css">' for name in ("theme", "controls", "embed")) + "\n"
-        dst.write_text(html[:head.end()] + shared + html[head.end():], encoding="utf-8")
-    else:
-        shutil.copyfile(src, dst)
+    shutil.copyfile(src, dst)
 
 
 def article_assets(used, folder, source):
@@ -136,16 +128,8 @@ def import_sources(sources, prefix, content, assets):
         destination = content / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(text, encoding="utf-8")
-    theme_url = prefix + "/content-assets/_shared"
     for relative, src in resources.items():
-        copy_asset(src, assets / relative, theme_url)
-    if any(src.suffix.lower() in HTML_TYPES for src in resources.values()):
-        shared = assets / "_shared"
-        shared.mkdir(parents=True, exist_ok=True)
-        design = ROOT / "src/shared/design"
-        for src, name in ((design / "theme.css", "theme.css"), (design / "controls/controls.css", "controls.css"),
-                          (design / "content/agents/embed.css", "embed.css")):
-            shutil.copyfile(src, shared / name)
+        copy_asset(src, assets / relative)
     return counts, sum(src.suffix.lower() in IMAGE_TYPES for src in resources.values())
 
 

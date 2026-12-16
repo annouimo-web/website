@@ -64,5 +64,5 @@
 .prose {line-height:1.75;}
 .prose :is(ul,ol) > li {margin-block:.15em;}
 
-/* Embedded HTML is part of the reading flow, not a nested application shell. */
-.prose iframe.ann-embed { display:block; width:100%; height:180px; border:0; background:transparent; }
+/* Source assets are composed into the article at build time. */
+.prose .ann-inline { display:block; width:100%; min-width:0; max-width:100%; }

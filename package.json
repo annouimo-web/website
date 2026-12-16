@@ -30,6 +30,8 @@
     "jose": "^6.3.1",
     "katex": "0.16.47",
     "markdown-it": "15.0.3",
+    "parse5": "8.1.1",
+    "postcss": "8.5.34",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
     "shiki": "4.6.1"
