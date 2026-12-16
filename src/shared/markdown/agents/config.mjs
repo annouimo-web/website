@@ -4,6 +4,7 @@
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeStrictMath from './rehype-strict-math.mjs';
 import remarkCallouts from './remark-callouts.mjs';
 import remarkHtmlEmbed from './remark-html-embed.mjs';
 import { codeThemes } from '../../highlight/themes.mjs';
@@ -30,7 +31,7 @@ export default function createMarkdownConfig({ remarkPlugins = [] } = {}) {
   return {
     processor: unified({
       remarkPlugins: [remarkMath, remarkCallouts, remarkHtmlEmbed, ...remarkPlugins],
-      rehypePlugins: [rehypeKatex, rehypeTableScroll],
+      rehypePlugins: [rehypeKatex, rehypeStrictMath, rehypeTableScroll],
     }),
     syntaxHighlight: 'shiki',
     shikiConfig: {

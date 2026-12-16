@@ -14,6 +14,9 @@ concurrency:
 
 jobs:
   build:
+    # Temporary: validate the corrected Writing manuscript before merging.
+    env:
+      WEBSITE_WRITING_REF: fix/math-delimiters
     if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
     runs-on: ubuntu-latest
     steps:

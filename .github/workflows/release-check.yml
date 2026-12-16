@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   verify:
+    # Temporary: validate the corrected Writing manuscript before merging.
+    env:
+      WEBSITE_WRITING_REF: fix/math-delimiters
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -32,6 +35,8 @@ jobs:
         run: node --test scripts/agents/deployment.test.mjs
       - name: Writing and Notes importer unit tests
         run: python -m unittest discover -s src/public/sections/writing/importer -p 'test_*.py'
+      - name: Static Markdown math regression tests
+        run: node --test src/shared/markdown/agents/math-rendering.test.mjs
       - name: Build static preview
         run: npm run build:preview
       - name: Check entry, generated writing and RSS
