@@ -10,9 +10,6 @@ permissions:
 
 jobs:
   verify:
-    # Temporary: validate the corrected Writing manuscript before merging.
-    env:
-      WEBSITE_WRITING_REF: fix/math-delimiters
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
