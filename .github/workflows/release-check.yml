@@ -10,9 +10,6 @@ permissions:
 
 jobs:
   verify:
-    # Candidate content branch; remove after Notes is merged.
-    env:
-      WEBSITE_NOTES_REF: feature/inline-content
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
