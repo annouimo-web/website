@@ -51,3 +51,23 @@ test('error elements fail even without a renderer diagnostic', () => {
   ] };
   assert.throws(() => rehypeStrictMath()(tree, new VFile({ path: 'example.md' })), /KaTeX generated error output/);
 });
+
+test('Markdown parsing keeps a multiline array separate from the next paragraph', async () => {
+  const [{ unified }, { default: remarkParse }, { default: remarkMath }, { default: remarkRehype }] =
+    await Promise.all([import('unified'), import('remark-parse'), import('remark-math'), import('remark-rehype')]);
+  const processor = unified().use(remarkParse).use(remarkMath).use(remarkRehype)
+    .use(rehypeKatex).use(rehypeStrictMath);
+  const formula = String.raw`\begin{array}{c|c}
+x & 0 \\ \hline
+f'(x) & 0
+\end{array}`;
+  const markdown = ['$$', formula, '$$', '', 'Following paragraph: $f(x)$'].join('\n');
+  const file = new VFile({ path: 'array.md', value: markdown });
+  const tree = await processor.run(processor.parse(file), file);
+  assert.match(JSON.stringify(tree), /katex-display/);
+  const paragraph = tree.children.find(node => node.type === 'element' && node.tagName === 'p');
+  assert.ok(paragraph);
+  assert.match(JSON.stringify(paragraph), /Following paragraph/);
+  const broken = new VFile({ path: 'broken.md', value: ['$$' + formula.split('\n')[0], ...formula.split('\n').slice(1, -1), '\\end{array}$$', '', 'Following paragraph'].join('\n') });
+  await assert.rejects(processor.run(processor.parse(broken), broken), error => error.fatal === true && error.source === 'strict-math');
+});
