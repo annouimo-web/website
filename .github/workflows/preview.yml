@@ -5,6 +5,10 @@ on:
     branches: [dev, 'feature/*']
   workflow_dispatch:
 
+# Temporary content-release preview; do not merge this branch.
+env:
+  WEBSITE_NOTES_REF: dev
+
 permissions:
   contents: read
 
@@ -30,7 +34,9 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
       - name: Build static preview
-        run: npm run build:preview
+        run: |
+          npm run build:preview
+          python -c 'import json; assert json.load(open("dist/preview/public/build-info.json"))["notes"] == "006ac693ab77a4777e973e7f4b478ef171bdf616"'
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
         with:

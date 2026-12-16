@@ -5,6 +5,10 @@ on:
   pull_request:
     branches: [dev, main]
 
+# Temporary content-release preview; do not merge this branch.
+env:
+  WEBSITE_NOTES_REF: dev
+
 permissions:
   contents: read
 
@@ -35,7 +39,9 @@ jobs:
       - name: Static Markdown math regression tests
         run: node --test src/shared/markdown/agents/math-rendering.test.mjs src/shared/markdown/agents/inline-embed.test.mjs
       - name: Build static preview
-        run: npm run build:preview
+        run: |
+          npm run build:preview
+          python -c 'import json; assert json.load(open("dist/preview/public/build-info.json"))["notes"] == "006ac693ab77a4777e973e7f4b478ef171bdf616"'
       - name: Check entry, generated writing and RSS
         run: python scripts/verify-build.py preview
       - name: Website navigation and Gallery browser integration
