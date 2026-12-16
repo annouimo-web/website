@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from import_content import import_sources, load_articles, MODULE
+from import_content import import_sources, load_articles
 from links import process_body
 from types import SimpleNamespace
 
@@ -86,12 +86,6 @@ class ContentTests(unittest.TestCase):
             SimpleNamespace(obsidian_dir=Path("/tmp"),image_url_prefix="/assets/",article_url_prefix="/writing",md_ext=".md"))
         self.assertEqual((body,assets,warnings),(text,[],[]))
 
-    def test_standard_fixture(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp)
-            counts,_=import_sources({"notes":MODULE/"fixtures/content"},"",root/"out",root/"assets")
-            self.assertEqual(counts,{"notes":1})
-            self.assertTrue((root/"out/research/html-embed-preview.md").is_file())
 
 if __name__ == "__main__":
     unittest.main()

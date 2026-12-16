@@ -14,6 +14,11 @@ concurrency:
 
 jobs:
   build:
+    # Temporary candidate source configuration; remove after content repositories merge.
+    env:
+      WEBSITE_CONTENT_SOURCES: writing,notes
+      WEBSITE_WRITING_REF: refactor/learning-category
+      WEBSITE_NOTES_REF: refactor/content-only
     if: github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/feature/')
     runs-on: ubuntu-latest
     steps:

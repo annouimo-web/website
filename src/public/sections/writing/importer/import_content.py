@@ -160,12 +160,8 @@ def clean_checkout(directory):
 
 def main():
     parser = argparse.ArgumentParser(description="Import configured content repositories")
-    parser.add_argument("--fixture", action="append", default=[], metavar="NAME=PATH",
-                        help="Explicit development-only content source")
-    args = parser.parse_args()
+    parser.parse_args()
     preview = os.environ.get("WEBSITE_PAGES_PREVIEW") == "1"
-    if args.fixture and not preview:
-        parser.error("Fixtures are only permitted in preview builds")
     prefix = "/website/public" if preview else ""
     names = os.environ.get("WEBSITE_CONTENT_SOURCES", "writing").split(",")
     if len(names) != len(set(names)) or not all(SLUG.fullmatch(name) for name in names):
@@ -173,35 +169,28 @@ def main():
     with tempfile.TemporaryDirectory(prefix="annouimo-content-") as temp:
         sources, versions = {}, {}
         for name in names:
-            local = os.environ.get(f"WEBSITE_{name.upper().replace('-', '_')}_SOURCE")
+            key = f"WEBSITE_{name.upper().replace('-', '_')}"
+            local = os.environ.get(key + "_SOURCE")
             if local:
                 source = Path(local).resolve(strict=True)
                 clean_checkout(source)
             else:
                 source = Path(temp) / name
                 url = f"https://github.com/annouimo-web/{name}.git"
-                subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--single-branch", "--branch", "main", url, str(source)], check=True)
+                subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--single-branch", "--branch", os.environ.get(key + "_REF", "main"), url, str(source)], check=True)
             sources[name] = source
             versions[name] = git_sha(source)
-        fixtures = []
-        for spec in args.fixture:
-            name, separator, path = spec.partition("=")
-            if not separator or name in sources or not SLUG.fullmatch(name):
-                parser.error(f"Invalid or duplicate fixture: {spec}")
-            sources[name] = Path(path).resolve(strict=True)
-            fixtures.append(name)
         counts, images = import_sources(sources, prefix, MODULE.parent / "generated",
                                         ROOT / "src/public/assets/content-assets")
     build_info = {
         "website": git_sha(ROOT),
         **versions,
-        "fixtures": fixtures,
         "articles": sum(counts.values()),
         "images": images,
         "builtAt": datetime.now().astimezone().isoformat(),
     }
     (ROOT / "src/public/assets/build-info.json").write_text(json.dumps(build_info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Imported {counts}; sources {versions}; fixtures {fixtures}")
+    print(f"Imported {counts}; sources {versions}")
 
 
 if __name__ == "__main__":

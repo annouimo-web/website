@@ -1,8 +1,0 @@
-version = 1
-
-[categories]
-"研究" = "research"
-
-[articles."研究/HTML 嵌入实验（仅开发预览）/HTML 嵌入实验（仅开发预览）.md"]
-slug = "html-embed-preview"
-date = 2026-12-16

@@ -18,14 +18,7 @@ function build(app, preview = false) {
     WEBSITE_PREVIEW_BRANCH: branch,
     WEBSITE_PREVIEW_REVISION: revision,
   };
-  if (app === 'public') {
-    // Until the second repository migrates, opt into a standard-format sample explicitly.
-    // Real sources are selected by WEBSITE_CONTENT_SOURCES; the importer never guesses formats.
-    const fixture = preview && !env.WEBSITE_CONTENT_SOURCES
-      ? ' -- --fixture notes=src/public/sections/writing/importer/fixtures/content'
-      : '';
-    execSync('npm run content:sync' + fixture, { env, stdio: 'inherit' });
-  }
+  if (app === 'public') execSync('npm run content:sync', { env, stdio: 'inherit' });
   execSync('npm exec -- astro build', { env, stdio: 'inherit' });
 }
 
