@@ -30,6 +30,7 @@ export async function checkWriting(page, base, checkTopbar) {
       await checkTopbar(width,'article');
     }
   }
+  await checkInlinePrototype(page, base);
   // Validate real content rather than publishing a sample article.
   await page.setViewportSize({width:390,height:844});
   await page.goto(base+'public/writing/');
@@ -98,5 +99,68 @@ export async function checkWriting(page, base, checkTopbar) {
       assert.ok(await fold.evaluate(el=>el.open));
       await fold.locator('summary').click();
     }
+  }
+}
+
+
+async function checkInlinePrototype(page, base) {
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    const requests=[];
+    const observe=request=>requests.push(request.url());
+    page.on('request',observe);
+    try{
+      const response=await page.goto(base+'public/writing/learning/uniform-continuity/',{waitUntil:'load'});
+      const raw=await response.text();
+      assert.match(raw,/data-inline-experiment="html"/);
+      assert.match(raw,/shadowrootmode="open"/);
+      const host=page.locator('[data-inline-experiment="html"]');
+      const box=host.locator('continuity-box');
+      await host.locator('.main-plot .function-path').waitFor({state:'attached'});
+      // No scroll or separate HTML request is necessary to initialize the original experiment.
+      assert.equal(await page.evaluate(()=>scrollY),0);
+      assert.equal(requests.some(url=>url.endsWith('/square.html')),false);
+      assert.ok(await host.evaluate(el=>!!el.shadowRoot && el.getBoundingClientRect().height>250));
+      const bounds=await host.boundingBox();
+      assert.ok(bounds.width<=width);
+      const initial=await box.getAttribute('data-state');
+      const right=host.getByRole('button',{name:'小框右移'});
+      for(let step=0;step<18 && await box.getAttribute('data-state')!=='failed';step++) await right.click();
+      assert.equal(await box.getAttribute('data-state'),'failed');
+      await host.getByRole('button',{name:'收窄'}).click();
+      assert.equal(await box.getAttribute('data-state'),'safe');
+      await host.getByRole('button',{name:'重置'}).click();
+      assert.equal(await box.getAttribute('data-state'),initial);
+      const colors=[];
+      for(const colorScheme of ['light','dark']){
+        await page.emulateMedia({colorScheme});
+        const color=await host.evaluate(el=>({
+          body:getComputedStyle(document.body).color,
+          host:getComputedStyle(el).color,
+          curve:getComputedStyle(el.shadowRoot.querySelector('.function-path')).stroke
+        }));
+        assert.equal(color.host,color.body);
+        colors.push(color.curve);
+      }
+      assert.notEqual(colors[0],colors[1]);
+      await page.emulateMedia({colorScheme:'light'});
+      console.log('INLINE HTML', JSON.stringify({width,height:bounds.height,initial,colors}));
+      requests.length=0;
+      const svgResponse=await page.goto(base+'public/writing/learning/maxwell-equations/',{waitUntil:'load'});
+      assert.match(await svgResponse.text(),/data-inline-experiment="svg"/);
+      const figure=page.locator('[data-inline-experiment="svg"]');
+      assert.equal(await figure.locator('svg').count(),1);
+      assert.equal(requests.some(url=>url.endsWith('/field.svg')),false);
+      assert.equal(await page.evaluate(()=>scrollY),0);
+      const sizes=await figure.evaluate(el=>{const svg=el.shadowRoot.querySelector('svg');return {width:svg.getBoundingClientRect().width,height:svg.getBoundingClientRect().height,marker:svg.querySelector('marker').id}});
+      assert.ok(sizes.width>0&&sizes.width<=width&&sizes.height>0);
+      assert.ok(Math.abs(sizes.height/sizes.width-337/640)<.02);
+      const light=await figure.locator('svg text').first().evaluate(el=>getComputedStyle(el).fill);
+      await page.emulateMedia({colorScheme:'dark'});
+      const dark=await figure.locator('svg text').first().evaluate(el=>getComputedStyle(el).fill);
+      assert.notEqual(light,dark);
+      await page.emulateMedia({colorScheme:'no-preference'});
+      console.log('INLINE SVG',JSON.stringify({width,...sizes,light,dark}));
+    }finally{page.off('request',observe);}
   }
 }
