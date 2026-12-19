@@ -2,12 +2,17 @@
 import '../../../shared/design/controls/controls.css';
 import '../../../shared/design/content/agents/prose.css';
 import './agents/maintenance.css';
+const guideUrl = 'https://github.com/annouimo-web/gallery/blob/main/docs/maintenance.md';
 const isPreview = process.env.WEBSITE_PAGES_PREVIEW === '1' || import.meta.env.DEV;
 ---
 <div class="gallery-maintenance ann-compact" data-maintenance>
   {isPreview && <p class="meta">模拟维护 · 不连接真实数据库或备份仓库。</p>}
   <section class="maintenance-section" aria-labelledby="plan-heading">
-    <h2 id="plan-heading">修改方案</h2>
+    <div class="maintenance-row maintenance-plan-heading">
+      <h2 id="plan-heading">修改方案</h2>
+      <button type="button" class="ann-button" data-variant="quiet" data-copy-guide>复制维护约定链接</button>
+    </div>
+    <p class="meta" role="status" data-guide-fallback hidden>无法自动复制，请手动复制：<a href={guideUrl} target="_blank" rel="noopener noreferrer" data-guide-link>{guideUrl}</a></p>
     <div data-entry>
       <label for="maintenance-plan" class="meta">粘贴 AI 生成的 JSON 修改方案，或导入 JSON 文件。</label>
       <textarea id="maintenance-plan" data-plan rows="8" spellcheck="false" placeholder="在此粘贴 JSON……"></textarea>
