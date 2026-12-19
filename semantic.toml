@@ -97,7 +97,7 @@ files."Library.astro" = { name = "作品库", description = "公共 Select" }
 files."WorkDetail.astro" = { name = "作品详情与经历" }
 files."ProgressControl.astro" = { name = "进度记录控件", description = "自定义控件" }
 files."LiveCollections.astro" = { name = "清单阅读与编辑", description = "公共 Article" }
-files."Maintenance.astro" = { name = "数据维护与备份" }
+files."Maintenance.astro" = { name = "数据维护与备份", description = "维护约定入口、方案审核与备份" }
 files."navigation.ts" = { name = "管理导航" }
 
 ["src/admin/sections/gallery/agents"]

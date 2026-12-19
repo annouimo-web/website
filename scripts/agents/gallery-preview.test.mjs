@@ -117,6 +117,31 @@ export async function checkGallery(page, base, checkTopbar) {
   await page.waitForFunction(()=>document.querySelector('[data-collection-archive]')?.textContent==='归档清单');
   // 维护预览：整份审核、导入、错误回传、失败后的安全重试。
   await page.goto(base+'admin/gallery/maintenance/');
+  // The guide link uses the same URL for copying and the manual fallback.
+  const guideUrl='https://github.com/annouimo-web/gallery/blob/main/docs/maintenance.md';
+  const guide=page.locator('[data-copy-guide]');
+  assert.equal(await page.locator('[data-guide-link]').getAttribute('href'),guideUrl);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+      writeText:async value=>{ window.__copiedGuide=value; }
+    }});
+  });
+  await guide.click();
+  await page.waitForFunction(()=>document.querySelector('[data-copy-guide]').textContent==='已复制');
+  assert.equal(await page.evaluate(()=>window.__copiedGuide),guideUrl);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+      writeText:async()=>{ throw new Error('clipboard denied'); }
+    }});
+  });
+  await guide.click();
+  await page.locator('[data-guide-fallback]').waitFor();
+  assert.equal(await page.locator('[data-guide-link]').textContent(),guideUrl);
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'maintenance guide horizontal overflow '+width);
+  }
+  await page.reload();
   await page.locator('[data-example="success"]').click();
   const sample=await page.locator('[data-plan]').inputValue();
   await page.locator('[data-preview]').click();

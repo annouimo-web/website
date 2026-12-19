@@ -6,6 +6,8 @@
 .maintenance-section { min-width:0; }
 .maintenance-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
 .maintenance-row button { flex:none; }
+.maintenance-plan-heading { flex-wrap:wrap; gap:.25rem 1rem; margin-bottom:.6rem; }
+.maintenance-plan-heading h2 { margin:0; }
 .gallery-maintenance textarea { display:block; width:100%; box-sizing:border-box; resize:vertical; min-height:8rem; margin:.6rem 0; font:inherit; font-family:ui-monospace,monospace; font-size:.87rem; color:inherit; background:var(--ann-paper); border:1px solid var(--ann-control-border); border-radius:var(--ann-control-radius); padding:.7rem; }
 .gallery-maintenance textarea:focus-visible { outline:2px solid var(--ann-focus); outline-offset:1px; }
 .maintenance-actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-top:.8rem; }

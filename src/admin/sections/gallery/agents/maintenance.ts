@@ -81,6 +81,21 @@ export async function mountMaintenance(root:HTMLElement) {
   };
   input.addEventListener('input', () => { reviewed = null; });
   setBusy(false);
+  const copyGuide = get<HTMLButtonElement>('copy-guide');
+  let guideFeedback = 0;
+  copyGuide.addEventListener('click', async () => {
+    window.clearTimeout(guideFeedback);
+    const fallback = get('guide-fallback');
+    try {
+      await navigator.clipboard.writeText(get<HTMLAnchorElement>('guide-link').href);
+      fallback.hidden = true;
+      copyGuide.textContent = '已复制';
+      guideFeedback = window.setTimeout(() => { copyGuide.textContent = '复制维护约定链接'; }, 1800);
+    } catch {
+      copyGuide.textContent = '复制维护约定链接';
+      fallback.hidden = false;
+    }
+  });
   get('import').addEventListener('click', () => file.click());
   file.addEventListener('change', async () => {
     if (busy || !file.files?.[0]) return;
