@@ -2,7 +2,7 @@
 
 主动读取并遵循组织级[协作约定](https://github.com/annouimo-web/.github/blob/main/docs/collaboration.md)与[网站重构总纲](https://github.com/annouimo-web/.github/blob/main/docs/architecture.md)。
 
-- `src/` 分为 `public/`（公开页面与栏目）、`admin/`（授权管理功能）、`shared/`（共享设计、Markdown 等）、`preview/`（预览入口与设计展示）。各应用内部按需使用 `pages/`（路由入口）、`sections/`（高层页面与栏目实现）、`assets/`（静态资源）。软件栏目名称和下载图标链接 GitHub Releases，GitHub 图标链接项目仓库；研究栏目直接链接研究仓库。独立桌面应用不进入网站运行时。设计预览复用仍在维护的真实界面，独立加载模拟数据。
+- `src/` 分为 `public/`（公开页面与栏目）、`admin/`（授权管理功能）、`shared/`（共享设计、Markdown 等）、`preview/`（预览入口与设计展示）。各应用内部按需使用 `pages/`（路由入口）、`sections/`（高层页面与栏目实现）、`assets/`（静态资源）。软件栏目名称和下载图标链接 GitHub Releases，GitHub 图标链接项目仓库；研究栏目默认链接研究仓库；已发布独立静态演示的条目可通过 catalog.json 的 path 链接到站内资产，GitHub 图标仍指向源码仓库。独立桌面应用不进入网站运行时。设计预览复用仍在维护的真实界面，独立加载模拟数据。
 - 按通用约定维护根目录 `semantic.toml`，仅标注真实路径，使用 `description` 补充必要描述；开发前结合已有工程语义与真实源码了解现状。
 - 新建页面或控件前先检查共享布局、设计组件和已有业务模块。公共设计按职责分类，调用者使用明确的公共入口；已有能力不足时按实际需求完善，不另建平行实现。
 - 涉及前端体验时，使用 [GitHub Pages](https://annouimo-web.github.io/website/) 预览；核对 [预览版本](https://annouimo-web.github.io/website/revision.txt) 与 Git 提交。预览入口与公开站（public/）、管理端（admin/）、设计（design/）分开；复用真实页面，只使用可公开内容与模拟数据，绝不连接生产管理服务。入口只存在于预览构建。

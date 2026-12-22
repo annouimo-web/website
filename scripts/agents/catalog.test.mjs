@@ -13,7 +13,7 @@ export async function checkCatalog(page, base) {
       assert.equal(await row.locator('.home-entry-description').textContent(),project.description);
       const repo='https://github.com/'+project.repository;
       const download=repo+(project.release==='all'?'/releases':'/releases/latest');
-      const links=section==='software'?[download,download,repo]:[repo,repo];
+      const links=section==='software'?[download,download,repo]:[project.path?new URL("public/"+project.path,base).href:repo,repo];
       assert.deepEqual(await row.getByRole('link').evaluateAll(items=>items.map(a=>a.href)),links,project.name);
     }
   }

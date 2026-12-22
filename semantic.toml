@@ -194,3 +194,7 @@ files."admin.ts" = { name = "管理站与业务接口", description = "Access �
 files."deployment.ts" = { name = "公开站部署接口", description = "读取构建信息与 GitHub main；服务端 Hook 仅触发，不伪造部署状态" }
 files."access.ts" = { name = "管理端身份验证", description = "jose / Cloudflare Access JWT" }
 files."http.ts" = { name = "公共 HTTP 响应处理" }
+
+["src/public/assets/research/free-learning"]
+name = "自由学习启动会"
+description = "从自由学习仓库稳定版本生成的静态演示产物，独立全屏放映。源文件在 Annouimo/free-learning。"

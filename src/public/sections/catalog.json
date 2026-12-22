@@ -22,6 +22,12 @@
       "name": "电推进研究",
       "description": "等离子体物理与电推进数值仿真",
       "repository": "Annouimo/electric-propulsion-lab"
+    },
+    {
+      "name": "自由学习启动会",
+      "description": "AI 时代的学习方式探索与实践",
+      "repository": "Annouimo/free-learning",
+      "path": "research/free-learning/"
     }
   ]
 }

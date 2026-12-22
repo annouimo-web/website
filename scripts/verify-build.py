@@ -18,10 +18,13 @@ def check_catalog(root):
         names, repos = set(), set()
         for project in projects:
             fields = {"name", "description", "repository"}
-            assert fields <= project.keys() <= fields | {"release"}, project
+            assert fields <= project.keys() <= fields | {"release", "path"}, project
             assert all(isinstance(project[k], str) and project[k].strip() for k in fields), project
             if "release" in project:
                 assert section == "software" and project["release"] == "all", project
+            if "path" in project:
+                assert section == "research" and re.fullmatch(r"research/[a-z0-9-]+/", project["path"]), project
+                assert (root / project["path"] / "index.html").is_file(), project
             repo = project["repository"].lower()
             assert re.fullmatch(r"[a-z0-9-]+/[a-z0-9_.-]+", repo) and repo.split("/")[1] not in (".", ".."), repo
             assert project["name"] not in names and repo not in repos, project
@@ -30,7 +33,10 @@ def check_catalog(root):
         html = (root / section / "index.html").read_text()
         for project in projects:
             url = "https://github.com/" + project["repository"]
-            count = 2 if section == "research" else 1
+            count = 2 if section == "research" and not project.get("path") else 1
+            if project.get("path"):
+                prefix = "/website/public/" if root == Path("dist/preview/public") else "/"
+                assert html.count(f'href="{prefix}{project["path"]}"') == 1, project
             assert html.count(f'href="{url}"') == count, (root, url)
             if section == "software":
                 release = "releases" if project.get("release") == "all" else "releases/latest"
