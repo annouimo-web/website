@@ -27,7 +27,8 @@
       "name": "自由学习启动会",
       "description": "AI 时代的学习方式探索与实践",
       "repository": "Annouimo/free-learning",
-      "path": "research/free-learning/"
+      "path": "research/free-learning/",
+      "download": "research/free-learning/kickoff.html"
     }
   ]
 }

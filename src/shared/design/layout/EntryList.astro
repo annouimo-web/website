@@ -1,7 +1,7 @@
 ---
 import EntryIcon from './EntryIcon.astro';
 
-type Action = { href: string; label: string; icon: 'download' | 'github' };
+type Action = { href: string; label: string; icon: 'download' | 'github'; download?: boolean };
 interface Props {
   entries: readonly { name: string; description: string; href: string; actions?: readonly Action[] }[];
   navigationLabel: string;
@@ -20,7 +20,7 @@ const { entries, navigationLabel } = Astro.props;
             </a>
             <div class="entry-actions">
               {entry.actions.map(action => (
-                <a href={action.href} title={action.label} aria-label={entry.name + '：' + action.label}>
+                <a href={action.href} download={action.download} title={action.label} aria-label={entry.name + '：' + action.label}>
                   <EntryIcon kind={action.icon} />
                 </a>
               ))}
