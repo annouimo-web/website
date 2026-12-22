@@ -2,7 +2,7 @@
 
 公开网站为 Astro 静态站点，部署至 Workers Static Assets Worker `annouimo-website`，正式域名为 www.annouimo.com。陈列室通过独立公开 RPC 读取业务数据；管理端使用 admin.annouimo.com。
 
-软件和研究栏目通常使用外部链接。自由学习启动会作为已构建静态产物置于 src/public/assets/research/free-learning/，随公开站部署；不执行该仓库的构建程序。独立桌面软件无需网站部署或业务数据迁移。
+软件和研究栏目通常使用外部链接。自由学习启动会作为已构建静态产物置于 src/public/assets/research/free-learning/，随公开站部署；不执行该仓库的构建程序；同目录保存单文件离线版 kickoff.html，研究栏目下载图标直接下载该文件，与正式演示一同更新。独立桌面软件无需网站部署或业务数据迁移。
 
 ## 开发预览与发布前验证
 

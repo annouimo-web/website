@@ -13,7 +13,14 @@ export async function checkCatalog(page, base) {
       assert.equal(await row.locator('.home-entry-description').textContent(),project.description);
       const repo='https://github.com/'+project.repository;
       const download=repo+(project.release==='all'?'/releases':'/releases/latest');
-      const links=section==='software'?[download,download,repo]:[project.path?new URL("public/"+project.path,base).href:repo,repo];
+      const links=section==='software'?[download,download,repo]:[project.path?new URL("public/"+project.path,base).href:repo,...(project.download?[new URL("public/"+project.download,base).href]:[]),repo];
+      if (project.download) {
+        const link=row.locator('a[download]');
+        assert.equal(await link.count(),1,project.name);
+        const response=await page.request.get(new URL("public/"+project.download,base).href);
+        assert.equal(response.status(),200,project.name);
+        assert.ok((await response.body()).length>100000,project.name);
+      }
       assert.deepEqual(await row.getByRole('link').evaluateAll(items=>items.map(a=>a.href)),links,project.name);
     }
   }
