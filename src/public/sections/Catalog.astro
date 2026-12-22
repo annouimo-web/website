@@ -12,7 +12,7 @@ const entries = catalog[section.slug].map(project => {
   const { name, description, repository } = project;
   const repo = 'https://github.com/' + repository;
   const github = { icon: 'github', label: '打开' + (section.slug === 'software' ? ' ' + name + ' ' : '') + 'GitHub 仓库', href: repo } as const;
-  if (section.slug === 'research') return { name, description, href: repo, actions: [github] };
+  if (section.slug === 'research') return { name, description, href: 'path' in project && typeof project.path === 'string' ? sitePath(project.path) : repo, actions: [github] };
   const all = 'release' in project && project.release === 'all';
   const href = repo + (all ? '/releases' : '/releases/latest');
   const download = { icon: 'download', label: '下载 ' + name, href } as const;
