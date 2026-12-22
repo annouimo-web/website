@@ -197,4 +197,4 @@ files."http.ts" = { name = "公共 HTTP 响应处理" }
 
 ["src/public/assets/research/free-learning"]
 name = "自由学习启动会"
-description = "从自由学习仓库稳定版本生成的静态演示产物，独立全屏放映。源文件在 Annouimo/free-learning。"
+description = "从自由学习仓库稳定版本生成的静态演示与单文件离线下载产物，源文件在 Annouimo/free-learning。"

@@ -10,9 +10,9 @@ Annouimo 网站的统一前端工程。公开页面静态生成，内容与独�
 
 [陈列室正式上线交接](https://github.com/annouimo-web/gallery/blob/main/docs/agents/production-handoff.md) · [陈列室隔离联调记录](docs/agents/gallery-integration-delivery.md) · [维护页面设计预览](https://annouimo-web.github.io/website/admin/gallery/maintenance/)
 
-软件和研究条目仅维护 [catalog.json](src/public/sections/catalog.json)，按数组顺序展示。填写名称、简介及 GitHub 的 `owner/repo`。软件默认链接最新发布，`"release": "all"` 指向全部版本。研究条目直接链接仓库。
+软件和研究条目仅维护 [catalog.json](src/public/sections/catalog.json)，按数组顺序展示。填写名称、简介及 GitHub 的 `owner/repo`。软件默认链接最新发布，`"release": "all"` 指向全部版本。研究条目默认链接仓库；独立静态演示可指定站内 `path`，需要离线下载时指定 `download`，源码图标仍链接仓库。
 
-日常开发以 `dev` 为集成分支；`dev` 与 `feature/*` 推送均构建并发布到同一 GitHub Pages 预览，入口显示当前分支及提交。重要阶段经人工确认后合入 `main`。正式公开站沿用 Cloudflare Workers Builds；管理端使用独立的 Access Worker 配置。[部署说明](docs/deployment.md)。
+按需创建 `dev` 或 `feature/*` 分支，不要求长期保留开发分支；推送到这些分支均构建并发布到同一 GitHub Pages 预览，入口显示当前分支及提交。正式发布检查通过并经人工确认后合入 `main`。正式公开站沿用 Cloudflare Workers Builds；管理端使用独立的 Access Worker 配置。[部署说明](docs/deployment.md)。
 
 本地开发需 Node.js 24、Python 3.12+（仅标准库）及 Git。安装 npm 依赖后，`npm run dev` 或 `npm run build` 会拉取 writing/main 与 notes/main 并按 `publishing.toml` 导入全部正式文章，生成内容不提交。Writing 与 Notes 采用相同内容格式；分类由各自 publishing.toml 定义，同名同 slug 合并。预览及正式构建默认均读取两个内容仓库的 main。具体规则见 [统一导入器](src/public/sections/writing/importer/import_content.py) 与 [内容导入约定](src/public/sections/writing/importer/content.md)。
 
